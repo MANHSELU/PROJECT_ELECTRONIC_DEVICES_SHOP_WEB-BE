@@ -76,7 +76,11 @@ public enum ErrorCode {
     REVIEW_PAGING_INVALID(16000, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
     GOOGLE_NOT_CONFIGURED(15000, "Đăng nhập Google chưa được cấu hình", HttpStatus.BAD_REQUEST),
     GOOGLE_TOKEN_INVALID(15001, "Token Google không hợp lệ", HttpStatus.BAD_REQUEST),
-    GOOGLE_EMAIL_NOT_VERIFIED(15002, "Email Google chưa được xác minh", HttpStatus.BAD_REQUEST);
+    GOOGLE_EMAIL_NOT_VERIFIED(15002, "Email Google chưa được xác minh", HttpStatus.BAD_REQUEST),
+    ADDRESS_NOT_FOUND(14000, "Không tìm thấy địa chỉ", HttpStatus.NOT_FOUND),
+    ADDRESS_LIMIT_REACHED(14001, "Mỗi tài khoản chỉ có tối đa 10 địa chỉ", HttpStatus.BAD_REQUEST),
+    ADDRESS_INVALID_PHONE(14002, "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0", HttpStatus.BAD_REQUEST),
+    ADDRESS_INVALID_FIELD(14003, "Tên người nhận và địa chỉ không được để trống", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
