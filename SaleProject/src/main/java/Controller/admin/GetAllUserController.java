@@ -21,7 +21,7 @@ public class GetAllUserController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getAllUsers() {
         try {
-            List<Users> usersList = getAllUserServices.findAllUser();
+            List<DTO.AdminUserDTO> usersList = getAllUserServices.findAllUser();
             return ResponseEntity.ok(Map.of("users", usersList));
         }catch (Exception ex){
             return ResponseEntity.badRequest().body(ex.getMessage());
