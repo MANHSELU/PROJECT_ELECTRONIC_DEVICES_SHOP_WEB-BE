@@ -442,9 +442,9 @@ Mục tiêu: người học Java cơ bản đọc là hiểu, có thể giải t
 - Mỗi hàm làm **một việc**, ngắn (khoảng ≤ 30 dòng); chia nhỏ thành hàm phụ có tên dễ hiểu.
 - Tên biến, tên hàm nói rõ ý nghĩa (ví dụ `findProductById`, `totalPrice`), không viết tắt khó hiểu.
 - Kiểm tra dữ liệu **ở đầu hàm** (if sai thì ném lỗi ngay), phần xử lý chính viết sau.
-- Mỗi bước chính có **một dòng comment tiếng Việt** giải thích đang làm gì và vì sao.
+- **Không viết comment trong code** (không `//`, không `/* */`, không `{/* */}`, không Javadoc). Code phải tự đọc hiểu nhờ tên biến, tên hàm rõ nghĩa và hàm ngắn một việc. Nếu một đoạn cần chú thích mới hiểu được thì tách thành hàm có tên mô tả đúng việc đó.
 - Giữ nguyên kiểu code **đã có trong dự án**: `Controller → Service (interface + impl) → Repository`, `@Autowired` trên field, getter/setter viết tay, DTO và Mapper riêng, `AppException` + `ErrorCode` cho lỗi nghiệp vụ.
-- Truy vấn: ưu tiên phương thức đặt tên của Spring Data (`findByNameContaining`) hoặc `@Query` ngắn. Riêng phần lọc động nhiều điều kiện thì dùng Specification nhưng viết **từng bước**: tạo danh sách điều kiện, có tham số nào thì `if` thêm điều kiện đó vào, mỗi bước có comment.
+- Truy vấn: ưu tiên phương thức đặt tên của Spring Data (`findByNameContaining`) hoặc `@Query` ngắn. Riêng phần lọc động nhiều điều kiện thì dùng Specification nhưng viết **từng bước**: tạo danh sách điều kiện, có tham số nào thì `if` thêm điều kiện đó vào, tên hàm và tên biến mô tả từng bước.
 
 **Không dùng**
 - Chuỗi `stream()` dài hoặc lồng nhau, `Collectors.groupingBy`, `flatMap`, `reduce`.

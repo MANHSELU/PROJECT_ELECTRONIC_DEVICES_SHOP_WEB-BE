@@ -170,7 +170,7 @@ Tự nạp khi chạy với profile `dev`, **chỉ khi bảng danh mục còn tr
 ## 7. Yêu cầu phi chức năng của bước này
 
 - **Hiệu năng:** danh sách và bộ lọc không bị N+1; ảnh đại diện lấy kèm trong truy vấn (hoặc batch). Có index theo mục 3. Với ~10.000 sản phẩm, trang danh sách phản hồi < 500 ms.
-- **Truy vấn lọc:** dùng JPA Specification nhưng viết **từng bước theo mục 12.1** (tạo danh sách điều kiện, có tham số nào thì `if` thêm vào, có comment), không dùng stream/lambda lồng. Lọc thông số dùng `EXISTS` để không nhân bản dòng.
+- **Truy vấn lọc:** dùng JPA Specification nhưng viết **từng bước theo mục 12.1** (tạo danh sách điều kiện, có tham số nào thì `if` thêm vào, tên hàm và tên biến rõ nghĩa, không dùng comment), không dùng stream/lambda lồng. Lọc thông số dùng `EXISTS` để không nhân bản dòng.
 - **Bảo mật:** các API công khai chỉ đọc, không trả trường nội bộ; API quản trị kiểm tra vai trò ở backend; kiểm tra loại và dung lượng file upload.
 - **Cấu trúc code:** theo mô hình đang dùng `Controller → Service (interface + impl) → Repository`, có DTO và Mapper. **Cú pháp mức fresher/junior** theo mục 12.1 của REQUIREMENTS.md.
 - **Kiểm thử:** test tự động cho: tìm theo từ khóa, lọc kết hợp (VÀ/HOẶC), phân trang và sắp xếp, `stock_status`, cây danh mục (chặn vòng, chặn xóa), trùng `sku`, ẩn sản phẩm.
