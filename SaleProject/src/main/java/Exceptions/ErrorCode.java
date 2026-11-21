@@ -24,7 +24,10 @@ public enum ErrorCode {
     USER_NOT_ENABLED_NOT_EXPIRED(1003, "Your account is not verified yet. Pls check your mail to get verify link", HttpStatus.BAD_REQUEST),
     VERIFY_LINK_EXPIRED(1050, "Verify authenticate is expired!", HttpStatus.BAD_REQUEST),
     VERIFY_LINK_INVALID(1051, "Verify link is invalid", HttpStatus.BAD_REQUEST),
-    CATEGORY_NOT_EXISTED(1005, "Category not exists", HttpStatus.BAD_REQUEST);
+    CATEGORY_NOT_EXISTED(1005, "Category not exists", HttpStatus.BAD_REQUEST),
+    CART_ITEM_NOT_FOUND(3000, "Không tìm thấy sản phẩm trong giỏ hàng", HttpStatus.NOT_FOUND),
+    CART_QUANTITY_INVALID(3001, "Số lượng phải lớn hơn hoặc bằng 1", HttpStatus.BAD_REQUEST),
+    CART_QUANTITY_EXCEEDS_STOCK(3002, "Số lượng vượt quá tồn kho", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
