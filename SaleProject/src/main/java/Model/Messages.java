@@ -20,6 +20,8 @@ public class Messages {
     private Users reciever;
     @Column(name = "create_at")
     private LocalDateTime createAt;
+    @Column(name = "is_read", columnDefinition = "boolean default false")
+    private boolean isRead = false;
 
     public Messages() {
     }
@@ -69,5 +71,13 @@ public class Messages {
 
     public void setCreateAt(LocalDateTime createAt) {
         this.createAt = createAt;
+    }
+
+    public boolean isRead() {
+        return isRead;
+    }
+
+    public void setRead(boolean read) {
+        isRead = read;
     }
 }

@@ -72,7 +72,9 @@ public enum ErrorCode {
     PRODUCT_IMAGE_NOT_FOUND(6010, "Không tìm thấy ảnh của sản phẩm", HttpStatus.NOT_FOUND),
     PRODUCT_LAST_IMAGE(6011, "Không thể xóa ảnh cuối cùng của sản phẩm", HttpStatus.BAD_REQUEST),
     PRODUCT_IMAGE_UPLOAD_FAILED(6012, "Tải ảnh lên thất bại, thao tác đã được hủy", HttpStatus.INTERNAL_SERVER_ERROR),
-    PRODUCT_PAGING_INVALID(6014, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST);
+    PRODUCT_PAGING_INVALID(6014, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    MESSAGE_CONTENT_INVALID(12000, "Nội dung tin nhắn phải từ 1 đến 1000 ký tự và không được để trống", HttpStatus.BAD_REQUEST),
+    MESSAGE_NO_ADMIN(12001, "Hiện chưa có quản trị viên để nhận tin nhắn", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
