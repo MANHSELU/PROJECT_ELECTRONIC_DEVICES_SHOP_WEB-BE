@@ -4,7 +4,6 @@ public class AuthEndPoints {
     public static final String[] AUTH_API = {
             "/api/profile",
             "/api/addToCart",
-            "/api/AddFavourite",
             "/api/unBanUser",
             "/api/banUser",
             "/api/createNewProducts",
