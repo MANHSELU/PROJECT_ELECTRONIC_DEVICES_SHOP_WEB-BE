@@ -8,7 +8,6 @@ import Button from '../components/Button'
 import FormField from '../components/FormField'
 import { useToast } from '../context/ToastContext'
 
-// Bước 1: nhập email để nhận OTP. Bước 2: nhập OTP và mật khẩu mới
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<number>(1)
   const [email, setEmail] = useState<string>('')
@@ -28,7 +27,6 @@ export default function ForgotPasswordPage() {
     return 'Có lỗi xảy ra'
   }
 
-  // Bước 1: gửi OTP về email
   async function handleSendOtp(event: FormEvent) {
     event.preventDefault()
     setErrorText('')
@@ -43,7 +41,6 @@ export default function ForgotPasswordPage() {
     setSubmitting(false)
   }
 
-  // Bước 2: đặt lại mật khẩu
   async function handleReset(event: FormEvent) {
     event.preventDefault()
     setErrorText('')
@@ -124,7 +121,7 @@ export default function ForgotPasswordPage() {
       )}
 
       <p className="mt-4 text-sm">
-        <Link to="/common/login" className="text-info underline">
+        <Link to="/common/login" className="text-accent underline hover:text-accent-hover">
           Quay lại đăng nhập
         </Link>
       </p>

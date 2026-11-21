@@ -21,7 +21,6 @@ export default function RegisterPage() {
     setErrorText('')
     setSuccessText('')
 
-    // Kiểm tra mật khẩu nhập lại ngay ở client
     if (password !== confirmPassword) {
       setErrorText('Mật khẩu nhập lại không khớp')
       return
@@ -91,7 +90,7 @@ export default function RegisterPage() {
       </form>
       <p className="mt-4 text-sm">
         Đã có tài khoản?{' '}
-        <Link to="/common/login" className="text-info underline">
+        <Link to="/common/login" className="text-accent underline hover:text-accent-hover">
           Đăng nhập
         </Link>
       </p>
