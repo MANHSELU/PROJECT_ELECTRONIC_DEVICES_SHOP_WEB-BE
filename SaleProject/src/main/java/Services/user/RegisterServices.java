@@ -55,13 +55,16 @@ public class RegisterServices {
     }
 
     public void verifyUser(String token) {
-        Optional<Users> users = userRepository.FindByToken(token);
-        if (users.get().getToken_expired_at().isBefore(LocalDateTime.now())) {
+        Users user = userRepository.FindByToken(token)
+                .orElseThrow(() -> new AppException(ErrorCode.VERIFY_LINK_INVALID));
+        if (user.isIs_account_enabled()) {
+            return; // đã xác thực trước đó
+        }
+        if (user.getToken_expired_at() == null || user.getToken_expired_at().isBefore(LocalDateTime.now())) {
             throw new AppException(ErrorCode.VERIFY_LINK_EXPIRED);
         }
-        Users users1 = users.get();
-        users1.setIs_account_enabled(true);
-        users1.setRole(Users.Role.MEMBER);
-        userRepository.save(users1);
+        user.setIs_account_enabled(true);
+        user.setRole(Users.Role.MEMBER);
+        userRepository.save(user);
     }
 }

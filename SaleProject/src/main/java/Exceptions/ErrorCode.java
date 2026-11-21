@@ -23,6 +23,7 @@ public enum ErrorCode {
     USER_NOT_ENABLED(1003, "Your account is not verified yet. New verify link have been sent, pls check your email", HttpStatus.BAD_REQUEST),
     USER_NOT_ENABLED_NOT_EXPIRED(1003, "Your account is not verified yet. Pls check your mail to get verify link", HttpStatus.BAD_REQUEST),
     VERIFY_LINK_EXPIRED(1050, "Verify authenticate is expired!", HttpStatus.BAD_REQUEST),
+    VERIFY_LINK_INVALID(1051, "Verify link is invalid", HttpStatus.BAD_REQUEST),
     CATEGORY_NOT_EXISTED(1005, "Category not exists", HttpStatus.BAD_REQUEST);
 
 

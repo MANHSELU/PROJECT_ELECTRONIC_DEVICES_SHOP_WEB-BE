@@ -28,6 +28,8 @@ public class LoginServices {
     private JwtUtil jwtUtil;
     @Autowired
     private EmailService emailService;
+    @org.springframework.beans.factory.annotation.Value("${backend.url}")
+    private String backendUrl;
 
     // Hàm Login
     public String Login(LoginDTO loginDTO) throws MessagingException {
@@ -45,7 +47,7 @@ public class LoginServices {
                 users.setToken_created_at(LocalDateTime.now());
                 users.setToken_expired_at(LocalDateTime.now().plusMinutes(30));
                 userRepository.save(users);
-                String verifyLink = "http://localhost:8080/api/verify?token=" + token;
+                String verifyLink = backendUrl + "/api/verify?token=" + token;
                 emailService.sendEmail(loginDTO.getEmail(),"Account verification, Click on the link to verify your account: ",verifyLink);
                 throw new AppException(ErrorCode.USER_NOT_ENABLED);
             }
