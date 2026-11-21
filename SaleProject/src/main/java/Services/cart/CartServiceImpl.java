@@ -6,9 +6,11 @@ import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.CartService;
 import Mapper.CartMapper;
+import Model.PriceTier;
 import Model.Products;
 import Model.Shopping_Cart;
 import Model.Users;
+import Repository.product.PriceTierRepository;
 import Repository.product.ProductRepository;
 import Repository.product.ShoppingCartRepository;
 import Repository.user.UserRepository;
@@ -29,6 +31,8 @@ public class CartServiceImpl implements CartService {
     @Autowired
     private UserRepository userRepository;
     @Autowired
+    private PriceTierRepository priceTierRepository;
+    @Autowired
     private CartMapper cartMapper;
 
     @Override
@@ -38,7 +42,8 @@ public class CartServiceImpl implements CartService {
         List<Shopping_Cart> carts = shoppingCartRepository.FindListByUser_Id(user.getUser_id());
         List<CartItemDTO> items = new ArrayList<>();
         for (Shopping_Cart cart : carts) {
-            items.add(cartMapper.toCartItemDTO(cart));
+            List<PriceTier> tiers = priceTierRepository.findByProductOrderByMinQtyAsc(cart.getProducts());
+            items.add(cartMapper.toCartItemDTO(cart, tiers));
         }
         return cartMapper.toCartDTO(items);
     }
@@ -58,6 +63,10 @@ public class CartServiceImpl implements CartService {
             cart.setProducts(product);
             cart.setDate_add(LocalDateTime.now());
             cart.setQuantity(0);
+            // Thêm mới mà ít hơn MOQ thì tự nâng lên MOQ
+            if (quantity < product.getMin_order_qty()) {
+                quantity = product.getMin_order_qty();
+            }
         }
         int newQuantity = cart.getQuantity() + quantity;
         checkStock(product, newQuantity);
@@ -70,6 +79,10 @@ public class CartServiceImpl implements CartService {
     public void updateItem(String email, int cartItemId, int quantity) {
         checkQuantity(quantity);
         Shopping_Cart cart = findOwnCartItem(email, cartItemId);
+        // Sửa số lượng xuống dưới MOQ thì báo lỗi
+        if (quantity < cart.getProducts().getMin_order_qty()) {
+            throw new AppException(ErrorCode.CART_BELOW_MIN_ORDER);
+        }
         checkStock(cart.getProducts(), quantity);
         cart.setQuantity(quantity);
         shoppingCartRepository.save(cart);

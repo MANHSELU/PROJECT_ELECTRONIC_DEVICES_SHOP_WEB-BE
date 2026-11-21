@@ -3,18 +3,22 @@ package Services.product;
 import DTO.AdminProductDTO;
 import DTO.AdminProductPageDTO;
 import DTO.AdminProductRequestDTO;
+import DTO.PriceTierDTO;
 import DTO.ProductAttributeDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.AdminProductService;
 import Interface.ImageService;
 import Mapper.AdminProductMapper;
+import Mapper.PriceTierMapper;
 import Model.Category;
 import Model.Images;
+import Model.PriceTier;
 import Model.ProductAttribute;
 import Model.Products;
 import Repository.category.CategoryRepository;
 import Repository.product.ImgRepository;
+import Repository.product.PriceTierRepository;
 import Repository.product.ProductAttributeRepository;
 import Repository.product.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +49,10 @@ public class AdminProductServiceImpl implements AdminProductService {
     private AdminProductValidator validator;
     @Autowired
     private AdminProductMapper mapper;
+    @Autowired
+    private PriceTierRepository priceTierRepository;
+    @Autowired
+    private PriceTierMapper priceTierMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -96,8 +104,10 @@ public class AdminProductServiceImpl implements AdminProductService {
         // Tạo sản phẩm, thông số rồi tải ảnh (ảnh lỗi thì cả giao dịch bị hủy)
         Products product = new Products();
         applySentFields(product, data, category);
+        validator.checkTiersBelowBasePrice(data.getPriceTiers(), product.getProduct_price());
         productRepository.save(product);
         saveAttributes(product, data.getAttributes());
+        saveTiers(product, data.getPriceTiers());
         imageService.uploadImagesOrFail(toArray(files), product);
         return buildDTO(product);
     }
@@ -121,9 +131,13 @@ public class AdminProductServiceImpl implements AdminProductService {
         checkSkuOnUpdate(product, data.getSku());
         // Chỉ sửa trường có gửi lên; gửi attributes thì thay toàn bộ thông số
         applySentFields(product, data, category);
+        validator.checkTiersBelowBasePrice(data.getPriceTiers(), product.getProduct_price());
         productRepository.save(product);
         if (data.getAttributes() != null) {
             replaceAttributes(product, data.getAttributes());
+        }
+        if (data.getPriceTiers() != null) {
+            replaceTiers(product, data.getPriceTiers());
         }
         if (files.size() > 0) {
             imageService.uploadImagesOrFail(toArray(files), product);
@@ -252,10 +266,32 @@ public class AdminProductServiceImpl implements AdminProductService {
         }
     }
 
+    // Xóa bậc giá cũ (flush trước khi thêm để không vướng ràng buộc trùng) rồi lưu danh sách mới
+    private void replaceTiers(Products product, List<PriceTierDTO> tiers) {
+        priceTierRepository.deleteByProduct(product);
+        priceTierRepository.flush();
+        saveTiers(product, tiers);
+    }
+
+    private void saveTiers(Products product, List<PriceTierDTO> tiers) {
+        if (tiers == null) {
+            return;
+        }
+        for (PriceTierDTO dto : tiers) {
+            PriceTier tier = new PriceTier();
+            tier.setProduct(product);
+            tier.setMinQty(dto.getMinQty());
+            tier.setUnitPrice(dto.getUnitPrice());
+            priceTierRepository.save(tier);
+        }
+    }
+
     private AdminProductDTO buildDTO(Products product) {
         List<Images> images = imgRepository.FindByProductId(product.getProduct_id());
         List<ProductAttribute> attributes = attributeRepository.findByProduct(product);
-        return mapper.toDTO(product, images, attributes);
+        AdminProductDTO dto = mapper.toDTO(product, images, attributes);
+        dto.setPriceTiers(priceTierMapper.toDTOList(priceTierRepository.findByProductOrderByMinQtyAsc(product)));
+        return dto;
     }
 
     private MultipartFile[] toArray(List<MultipartFile> files) {

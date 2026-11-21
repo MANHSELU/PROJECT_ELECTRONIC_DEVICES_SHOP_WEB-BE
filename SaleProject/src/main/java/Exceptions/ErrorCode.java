@@ -86,7 +86,10 @@ public enum ErrorCode {
     NOTIFICATION_NOT_FOUND(13001, "Không tìm thấy thông báo", HttpStatus.NOT_FOUND),
     NOTIFICATION_PAGING_INVALID(13002, "page phải >= 0 và size phải >= 1", HttpStatus.BAD_REQUEST),
     MESSAGE_CONTENT_INVALID(12000, "Nội dung tin nhắn phải từ 1 đến 1000 ký tự và không được để trống", HttpStatus.BAD_REQUEST),
-    MESSAGE_NO_ADMIN(12001, "Hiện chưa có quản trị viên để nhận tin nhắn", HttpStatus.BAD_REQUEST);
+    MESSAGE_NO_ADMIN(12001, "Hiện chưa có quản trị viên để nhận tin nhắn", HttpStatus.BAD_REQUEST),
+    CART_BELOW_MIN_ORDER(17000, "Số lượng phải lớn hơn hoặc bằng số lượng đặt tối thiểu của sản phẩm", HttpStatus.BAD_REQUEST),
+    ORDER_BELOW_MIN_ORDER(17001, "Có sản phẩm trong giỏ chưa đạt số lượng đặt tối thiểu", HttpStatus.BAD_REQUEST),
+    PRICE_TIER_INVALID(17002, "Bậc giá không hợp lệ (số lượng >= 2, không trùng, giá nhỏ hơn giá gốc và giảm dần)", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
