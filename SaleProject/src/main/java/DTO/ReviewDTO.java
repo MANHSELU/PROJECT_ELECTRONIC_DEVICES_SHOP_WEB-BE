@@ -1,7 +1,6 @@
 package DTO;
 
-import java.time.LocalDateTime;
-
+// Dữ liệu client gửi lên khi tạo hoặc sửa đánh giá
 public class ReviewDTO {
     private int rating;
     private String comment;

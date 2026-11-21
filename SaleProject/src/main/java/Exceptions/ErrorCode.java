@@ -49,7 +49,11 @@ public enum ErrorCode {
     CANNOT_BAN_SELF(11002, "Không thể tự khóa chính mình", HttpStatus.BAD_REQUEST),
     INVALID_USER_STATUS(11003, "Trạng thái người dùng phải là ACTIVE hoặc BANNED", HttpStatus.BAD_REQUEST),
     VNPAY_ORDER_INVALID(8000, "Đơn hàng không thể thanh toán bằng VNPay", HttpStatus.BAD_REQUEST),
-    VNPAY_NOT_CONFIGURED(8001, "VNPay chưa được cấu hình", HttpStatus.BAD_REQUEST);
+    VNPAY_NOT_CONFIGURED(8001, "VNPay chưa được cấu hình", HttpStatus.BAD_REQUEST),
+    REVIEW_NOT_FOUND(7000, "Không tìm thấy đánh giá", HttpStatus.NOT_FOUND),
+    REVIEW_NOT_PURCHASED(7001, "Bạn chỉ được đánh giá sản phẩm đã nhận hàng", HttpStatus.BAD_REQUEST),
+    REVIEW_ALREADY_EXISTS(7002, "Bạn đã đánh giá sản phẩm này rồi", HttpStatus.BAD_REQUEST),
+    REVIEW_NOT_OWNER(7003, "Bạn chỉ được sửa hoặc xóa đánh giá của mình", HttpStatus.FORBIDDEN);
 
 
     private final int code;

@@ -19,6 +19,7 @@ public class PublicEndPoints {
             "/api/filterProductByNameASC",
             "/api/filterProductByNameDESC",
             "/api/payments/vnpay/return",
-            "/api/payments/vnpay/ipn"
+            "/api/payments/vnpay/ipn",
+            "/api/products/*/reviews"
     };
 }
