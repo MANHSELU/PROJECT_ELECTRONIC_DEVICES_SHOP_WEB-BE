@@ -7,11 +7,8 @@ public class AuthEndPoints {
             "/api/AddFavourite",
             "/api/unBanUser",
             "/api/banUser",
-            "/api/createNewProducts",
             "/api/updateProfile",
             "/api/changePass",
-            "/api/updateProduct",
-            "/api/deleteProduct",
             "/api/addReview"
     };
 }
