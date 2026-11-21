@@ -24,7 +24,7 @@ const MENU: MenuItem[] = [
 ]
 
 function getLinkClass(isActive: boolean): string {
-  const base = 'flex items-center gap-2 border-l-2 px-3 py-2 font-display tracking-wide transition-colors '
+  const base = 'notch-sm flex items-center gap-2 border-l-2 px-3 py-2 font-display tracking-wide transition-colors '
   if (isActive) {
     return base + 'border-cyan-300 bg-cyan-400/10 font-semibold text-cyan-200 shadow-[inset_12px_0_16px_-12px_rgba(34,211,238,0.6)]'
   }
