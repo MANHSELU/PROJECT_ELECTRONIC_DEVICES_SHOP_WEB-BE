@@ -6,6 +6,7 @@ import DTO.UnreadCountDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.MessageService;
+import Interface.NotificationService;
 import Mapper.MessageMapper;
 import Model.Messages;
 import Model.Users;
@@ -30,6 +31,8 @@ public class MessageServiceImpl implements MessageService {
     private UserRepository userRepository;
     @Autowired
     private MessageMapper messageMapper;
+    @Autowired
+    private NotificationService notificationService;
 
     @Override
     @Transactional
@@ -47,6 +50,12 @@ public class MessageServiceImpl implements MessageService {
         // Người nhận là admin đầu tiên (user_id nhỏ nhất)
         Users admin = findFirstAdmin();
         Messages saved = saveMessage(member, admin, content);
+        // Báo cho admin có tin nhắn mới (lỗi thông báo không được làm hỏng việc gửi tin)
+        try {
+            notificationService.notifyAllAdmins("Tin nhắn mới", member.getUser_name() + " vừa nhắn cho shop", "/admin/messages");
+        } catch (Exception e) {
+            System.out.println("Không tạo được thông báo tin nhắn: " + e.getMessage());
+        }
         return messageMapper.toDTO(saved, member.getUser_id());
     }
 
@@ -85,6 +94,12 @@ public class MessageServiceImpl implements MessageService {
         Users admin = findUserByEmail(adminEmail);
         Users member = findMember(memberId);
         Messages saved = saveMessage(admin, member, content);
+        // Báo cho khách có phản hồi từ shop
+        try {
+            notificationService.notifyUser(member, "Shop đã trả lời bạn", "Bạn có tin nhắn mới từ shop", "/messages");
+        } catch (Exception e) {
+            System.out.println("Không tạo được thông báo tin nhắn: " + e.getMessage());
+        }
         return messageMapper.toDTO(saved, admin.getUser_id());
     }
 
