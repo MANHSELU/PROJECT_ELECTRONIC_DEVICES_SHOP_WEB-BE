@@ -9,6 +9,17 @@ public class AdminProductPageDTO {
     private long totalElements;
     private int totalPages;
 
+    public AdminProductPageDTO() {
+    }
+
+    public AdminProductPageDTO(List<AdminProductDTO> content, int page, int size, long totalElements, int totalPages) {
+        this.content = content;
+        this.page = page;
+        this.size = size;
+        this.totalElements = totalElements;
+        this.totalPages = totalPages;
+    }
+
     public List<AdminProductDTO> getContent() {
         return content;
     }
