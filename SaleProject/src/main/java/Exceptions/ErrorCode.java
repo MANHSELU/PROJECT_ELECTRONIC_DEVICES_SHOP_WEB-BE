@@ -84,7 +84,9 @@ public enum ErrorCode {
 
     // Thông báo trong web
     NOTIFICATION_NOT_FOUND(13001, "Không tìm thấy thông báo", HttpStatus.NOT_FOUND),
-    NOTIFICATION_PAGING_INVALID(13002, "page phải >= 0 và size phải >= 1", HttpStatus.BAD_REQUEST);
+    NOTIFICATION_PAGING_INVALID(13002, "page phải >= 0 và size phải >= 1", HttpStatus.BAD_REQUEST),
+    MESSAGE_CONTENT_INVALID(12000, "Nội dung tin nhắn phải từ 1 đến 1000 ký tự và không được để trống", HttpStatus.BAD_REQUEST),
+    MESSAGE_NO_ADMIN(12001, "Hiện chưa có quản trị viên để nhận tin nhắn", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
