@@ -354,7 +354,6 @@
       linear-gradient(rgb(var(--color-glow) / 0.45) 1px, transparent 1px),
       linear-gradient(90deg, rgb(var(--color-glow) / 0.45) 1px, transparent 1px);
     background-size: 56px 56px;
-    animation: grid-move 4s linear infinite;
   }
 
   .pc-scene {
@@ -607,11 +606,6 @@
   to { transform: translateX(-50%); }
 }
 
-@keyframes grid-move {
-  from { background-position: 0 0; }
-  to { background-position: 0 56px; }
-}
-
 @keyframes pc-swing {
   from { transform: rotateX(-10deg) rotateY(-70deg); }
   to { transform: rotateX(-10deg) rotateY(-22deg); }
@@ -643,9 +637,6 @@
   }
   .pc-scene {
     display: none;
-  }
-  .hero-grid {
-    animation: none;
   }
 }
 
