@@ -1,6 +1,5 @@
 import type { StockStatus } from '../types/product'
 
-// Huy hiệu tồn kho: luôn có chữ, không chỉ dùng màu
 export default function StockBadge({ status }: { status: StockStatus }) {
   let text = 'Còn hàng'
   let colorClass = 'bg-success'
@@ -13,7 +12,12 @@ export default function StockBadge({ status }: { status: StockStatus }) {
     colorClass = 'bg-danger'
   }
   return (
-    <span className={'inline-block rounded px-2 py-0.5 text-xs font-semibold text-on-fill ' + colorClass}>
+    <span
+      className={
+        'notch-sm inline-block px-2 py-0.5 font-display text-xs font-semibold uppercase tracking-wide text-on-fill ' +
+        colorClass
+      }
+    >
       {text}
     </span>
   )
