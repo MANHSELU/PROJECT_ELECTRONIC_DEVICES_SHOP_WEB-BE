@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../api/notifications'
 import type { AppNotification } from '../types/notification'
+import { replaceStatusCodesWithLabels } from '../utils/orderLabels'
 
 const POLL_MS = 30000
 
@@ -115,7 +116,7 @@ export default function NotificationBell() {
                       {!item.read && <span className="sr-only">(Chưa đọc) </span>}
                       {item.title}
                     </span>
-                    <span className="block text-sm text-muted">{item.message}</span>
+                    <span className="block text-sm text-muted">{replaceStatusCodesWithLabels(item.message)}</span>
                     <span className="block font-mono text-xs text-muted">{relativeTime(item.createdAt)}</span>
                   </button>
                 </li>

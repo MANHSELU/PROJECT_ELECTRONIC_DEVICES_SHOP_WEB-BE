@@ -47,3 +47,12 @@ export function formatDateTime(text: string): string {
   }
   return date.toLocaleString('vi-VN')
 }
+
+export function replaceStatusCodesWithLabels(text: string): string {
+  const codes: OrderStatus[] = ['PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED']
+  let result = text
+  for (let i = 0; i < codes.length; i++) {
+    result = result.split(codes[i]).join(statusLabel(codes[i]))
+  }
+  return result
+}
