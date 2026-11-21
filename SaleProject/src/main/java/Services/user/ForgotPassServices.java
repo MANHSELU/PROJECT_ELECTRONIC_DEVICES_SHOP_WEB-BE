@@ -30,6 +30,7 @@ public class ForgotPassServices {
         users.setOtp(otp);
         users.setOtp_created_at(LocalDateTime.now());
         users.setOtp_expired_at(LocalDateTime.now().plusMinutes(2));
+        users.setOtp_attempts(0);
         userRepository.save(users);
     }
 }

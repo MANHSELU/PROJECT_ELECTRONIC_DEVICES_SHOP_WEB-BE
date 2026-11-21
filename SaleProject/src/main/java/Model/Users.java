@@ -41,6 +41,8 @@ import java.time.LocalDateTime;
         private LocalDateTime otp_created_at;
         @Column(name = "otp_expired_at")
         private LocalDateTime otp_expired_at;
+        @Column(name = "otp_attempts")
+        private Integer otp_attempts = 0;
 
         public enum Role {
             GUEST, MEMBER, ADMIN
@@ -76,6 +78,17 @@ import java.time.LocalDateTime;
 
         public void setStatus(Status status) {
             this.status = status;
+        }
+
+        public int getOtp_attempts() {
+            if (otp_attempts == null) {
+                return 0;
+            }
+            return otp_attempts;
+        }
+
+        public void setOtp_attempts(int otp_attempts) {
+            this.otp_attempts = otp_attempts;
         }
 
         public String getOtp() {
