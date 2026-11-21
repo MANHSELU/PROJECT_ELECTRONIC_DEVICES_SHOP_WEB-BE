@@ -4,6 +4,8 @@ import ButtonLink from './ButtonLink'
 
 const HEADLINE = 'NÂNG CẤP SỨC MẠNH CHO BỘ MÁY CỦA BẠN'
 const FRONT_FANS = [0, 1, 2]
+const GPU_FANS = [0, 1, 2]
+const RAM_STICKS = [1, 2, 3, 4]
 
 export default function Hero() {
   const scrambled = useScramble(HEADLINE)
@@ -47,30 +49,38 @@ export default function Hero() {
               <div className="pc">
                 <div className="pc-shadow" />
                 <div className="pc-face pc-front">
-                  <div className="pc-vents" />
+                  <div className="pc-mesh" />
                   <div className="pc-strip" />
+                  <div className="pc-power" />
                 </div>
                 <div className="pc-face pc-back" />
                 <div className="pc-face pc-steel" />
                 <div className="pc-face pc-top">
-                  <div className="pc-vents" />
+                  <div className="pc-slots" />
                 </div>
                 <div className="pc-face pc-bottom" />
                 <div className="pc-face pc-glass">
-                  {FRONT_FANS.map((index) => (
-                    <div key={index} className={'pc-fan pc-fan-front-' + index} />
-                  ))}
+                  <div className="pc-fanstack">
+                    {FRONT_FANS.map((index) => (
+                      <div key={index} className="pc-fan" />
+                    ))}
+                  </div>
                   <div className="pc-board" />
+                  <div className="pc-vrm" />
                   <div className="pc-cpu">
                     <div className="pc-fan pc-fan-cpu" />
                   </div>
-                  <div className="pc-ram pc-ram-1" />
-                  <div className="pc-ram pc-ram-2" />
+                  {RAM_STICKS.map((index) => (
+                    <div key={index} className={'pc-ram pc-ram-' + index} />
+                  ))}
                   <div className="pc-gpu">
-                    <div className="pc-fan pc-fan-gpu" />
-                    <div className="pc-fan pc-fan-gpu" />
+                    {GPU_FANS.map((index) => (
+                      <div key={index} className="pc-fan pc-fan-gpu" />
+                    ))}
                   </div>
-                  <div className="pc-psu" />
+                  <div className="pc-psu">
+                    <div className="pc-logo" />
+                  </div>
                 </div>
               </div>
             </div>
