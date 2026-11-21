@@ -476,7 +476,7 @@ return result;
 - **Worker**: nhận một nhiệm vụ, làm trên **nhánh riêng**, tự biên dịch và kiểm tra, tự commit, rồi báo lại cho orchestrator.
 
 **Nhánh**
-- Nhánh gốc để tích hợp: `develop` (thay cho `develop`, nhánh này không dùng nữa). **Không** đụng tới `main`.
+- Nhánh gốc để tích hợp: `develop` (thay cho nhánh cũ `feature/manh`, nhánh đó không dùng nữa). **Không** đụng tới `main`.
 - Mỗi nhiệm vụ một nhánh con tách từ `develop`, đặt tên theo **chức năng**: `feature/<chức năng>`, ví dụ `feature/category`, `feature/cart`, `feature/order`, `feature/vnpay`, `feature/frontend`. Mỗi chức năng một nhánh, tên ngắn, viết thường, nối bằng dấu gạch ngang nếu cần.
 - Mỗi worker làm trong **một worktree riêng** để không dẫm lên file của nhau.
 - Chia việc sao cho các nhánh **sửa file khác nhau**. Việc phụ thuộc nhau (ví dụ entity trước, API sau) thì làm **tuần tự**; việc độc lập mới làm **song song**.
