@@ -27,6 +27,7 @@ function readAttributes(params: URLSearchParams): Record<string, string[]> {
 }
 
 export default function ProductListPage() {
+  const [showFilters, setShowFilters] = useState<boolean>(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const [categories, setCategories] = useState<CategoryNode[]>([])
   const [filters, setFilters] = useState<CategoryFilters | null>(null)
@@ -173,7 +174,20 @@ export default function ProductListPage() {
       </h1>
 
       <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <aside className="space-y-6 self-start rounded-lg border border-line bg-card p-4 md:sticky md:top-4">
+        <div className="self-start md:sticky md:top-4">
+        <button
+          type="button"
+          onClick={() => setShowFilters(!showFilters)}
+          className="mb-2 w-full rounded-md border border-line bg-card px-4 py-2 text-left font-semibold text-heading md:hidden"
+        >
+          {showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc và danh mục'}
+        </button>
+        <aside
+          className={
+            (showFilters ? 'block' : 'hidden') +
+            ' space-y-6 rounded-lg border border-line bg-card p-4 md:block'
+          }
+        >
           <CategoryTree categories={categories} selectedId={categoryId} onSelect={handleSelectCategory} />
           <FilterPanel
             filters={filters}
@@ -189,6 +203,7 @@ export default function ProductListPage() {
             onClear={handleClear}
           />
         </aside>
+        </div>
 
         <section>
           <div className="mb-4 flex items-center justify-between gap-4">

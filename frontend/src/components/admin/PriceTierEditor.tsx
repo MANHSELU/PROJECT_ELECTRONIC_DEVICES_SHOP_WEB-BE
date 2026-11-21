@@ -81,7 +81,7 @@ export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps
             type="number"
             min={2}
             aria-label={'Từ số lượng, bậc ' + (index + 1)}
-            className="input-field w-32 font-mono"
+            className="input-field w-40 font-mono"
             placeholder="Từ SL (>= 2)"
             value={row.minQty}
             onChange={(e) => changeRow(index, 'minQty', e.target.value)}
@@ -90,7 +90,7 @@ export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps
             type="number"
             min={0}
             aria-label={'Đơn giá, bậc ' + (index + 1)}
-            className="input-field w-40 font-mono"
+            className="input-field w-48 font-mono"
             placeholder="Đơn giá (VND)"
             value={row.unitPrice}
             onChange={(e) => changeRow(index, 'unitPrice', e.target.value)}

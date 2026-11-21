@@ -22,7 +22,7 @@ public class GetProfileController {
     private UserServiceImpl userServiceImpl;
 
     @GetMapping("/profile")
-   @PreAuthorize("hasRole('MEMBER')")
+   @PreAuthorize("hasAnyRole('MEMBER','ADMIN')")
     public ResponseEntity<?> getProfile(Authentication authentication) {
          try {
              String email = (String) authentication.getPrincipal();

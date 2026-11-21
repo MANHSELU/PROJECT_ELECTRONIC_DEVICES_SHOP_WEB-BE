@@ -9,6 +9,19 @@ import { useToast } from '../../context/ToastContext'
 import type { OrderDetail, OrderStatus } from '../../types/admin'
 import { formatDateTime } from '../../utils/formatDate'
 
+function getPaymentMethodText(method: string): string {
+  if (method === 'COD') {
+    return 'Thanh toán khi nhận hàng (COD)'
+  }
+  if (method === 'BANK_TRANSFER') {
+    return 'Chuyển khoản ngân hàng'
+  }
+  if (method === 'VNPAY') {
+    return 'VNPay'
+  }
+  return method
+}
+
 // Các trạng thái tiếp theo hợp lệ: PENDING -> CONFIRMED -> SHIPPING -> DELIVERED, hủy từ PENDING/CONFIRMED
 function getNextStatuses(status: OrderStatus): OrderStatus[] {
   if (status === 'PENDING') {
@@ -140,7 +153,7 @@ export default function AdminOrderDetailPage() {
             </div>
             <div>
               <dt className="inline text-muted">Thanh toán: </dt>
-              <dd className="inline">{order.paymentMethod}</dd>
+              <dd className="inline">{getPaymentMethodText(order.paymentMethod)}</dd>
             </div>
             <div>
               <dt className="inline text-muted">Vận chuyển: </dt>

@@ -21,7 +21,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Tải lại giỏ hàng từ backend
   async function refreshCart() {
-    if (user === null) {
+    if (user === null || user.role === 'ADMIN') {
       setCart(null)
       return
     }

@@ -24,7 +24,7 @@ public class UpdateProfileController {
     private UserRepository userRepository;
 
     @PatchMapping("/updateProfile")
-    @PreAuthorize("hasRole('MEMBER')")
+    @PreAuthorize("hasAnyRole('MEMBER','ADMIN')")
     public ResponseEntity<?> UpdateProfile(Authentication authentication, @RequestBody UpdateProfileDTO updateProfileDTO){
     try {
         String email = (String) authentication.getPrincipal();

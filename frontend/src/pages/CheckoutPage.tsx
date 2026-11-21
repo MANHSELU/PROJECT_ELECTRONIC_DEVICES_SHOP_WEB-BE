@@ -271,14 +271,14 @@ export default function CheckoutPage() {
             <label htmlFor="voucher" className="mb-1 block text-sm font-semibold">
               Mã giảm giá
             </label>
-            <div className="flex gap-2">
-              <input id="voucher" className="input-field" value={voucherInput} disabled={appliedCode !== ''} onChange={(event) => setVoucherInput(event.target.value)} />
+            <div className="flex items-center gap-2">
+              <input id="voucher" className="input-field min-w-0 flex-1" value={voucherInput} disabled={appliedCode !== ''} onChange={(event) => setVoucherInput(event.target.value)} />
               {appliedCode === '' ? (
-                <Button type="button" onClick={handleApplyVoucher}>
+                <Button type="button" className="shrink-0 whitespace-nowrap" onClick={handleApplyVoucher}>
                   Áp dụng
                 </Button>
               ) : (
-                <Button type="button" onClick={handleRemoveVoucher}>
+                <Button type="button" className="shrink-0 whitespace-nowrap" onClick={handleRemoveVoucher}>
                   Bỏ mã
                 </Button>
               )}
