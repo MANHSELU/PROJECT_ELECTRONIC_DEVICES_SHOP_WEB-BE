@@ -55,6 +55,12 @@ export default function Header() {
           </Link>
           {user ? (
             <>
+              <Link to="/favourites" className="hover:underline">
+                Yêu thích
+              </Link>
+              <Link to="/orders" className="hover:underline">
+                Đơn hàng
+              </Link>
               <Link to="/profile" className="hover:underline">
                 {user.userName}
               </Link>
