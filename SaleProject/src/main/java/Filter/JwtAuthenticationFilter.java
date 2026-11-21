@@ -1,6 +1,5 @@
 package Filter;
 
-import Constants.PublicEndPoints;
 import Model.Users;
 import Repository.user.UserRepository;
 import Util.JwtUtil;
@@ -16,7 +15,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -28,13 +26,9 @@ public class JwtAuthenticationFilter  extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
-        if (request.getMethod().equals("OPTIONS")) {
-            return true;
-        }
-        return Arrays.stream(PublicEndPoints.PUBLIC_API)
-                .anyMatch(path::startsWith);
-
+        // Chỉ bỏ qua yêu cầu OPTIONS. Đường dẫn public vẫn đọc token (nếu có),
+        // vì có API public nhưng cần biết người dùng, ví dụ POST /api/products/{id}/reviews
+        return request.getMethod().equals("OPTIONS");
     }
 
     @Override
