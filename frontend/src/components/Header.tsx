@@ -32,7 +32,7 @@ export default function Header() {
           SaleProject
         </Link>
 
-        <form onSubmit={handleSearch} className="flex min-w-[200px] flex-1" role="search">
+        <form onSubmit={handleSearch} className="flex min-w-[280px] flex-1" role="search">
           <label htmlFor="header-search" className="sr-only">
             Tìm theo tên hoặc mã linh kiện
           </label>
@@ -49,7 +49,7 @@ export default function Header() {
           </button>
         </form>
 
-        <nav className="flex items-center gap-4" aria-label="Tài khoản">
+        <nav className="flex flex-wrap items-center gap-4" aria-label="Tài khoản">
           <Link to="/cart" className="relative" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
             <span>Giỏ hàng</span>
             <span key={bump} className="cart-bump ml-1 inline-block rounded-full bg-white px-2 py-0.5 text-xs font-bold text-navy">
@@ -71,7 +71,7 @@ export default function Header() {
                 </Link>
               )}
               <NotificationBell />
-              <Link to="/profile"className="hover:underline">
+              <Link to="/profile" className="hover:underline">
                 {user.userName}
               </Link>
               <button type="button" onClick={handleLogout} className="hover:underline">
