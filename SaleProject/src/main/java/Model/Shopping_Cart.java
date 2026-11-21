@@ -6,6 +6,7 @@ import org.hibernate.mapping.ToOne;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "Shopping_Cart", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "product_id"}))
 public class Shopping_Cart {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
