@@ -1,8 +1,11 @@
 package DTO;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class CartItemDTO {
+    private List<PriceTierDTO> priceTiers;
+    private int minOrderQty;
     private int cartItemId;
     private int productId;
     private String name;
@@ -83,5 +86,21 @@ public class CartItemDTO {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public int getMinOrderQty() {
+        return minOrderQty;
+    }
+
+    public void setMinOrderQty(int minOrderQty) {
+        this.minOrderQty = minOrderQty;
+    }
+
+    public List<PriceTierDTO> getPriceTiers() {
+        return priceTiers;
+    }
+
+    public void setPriceTiers(List<PriceTierDTO> priceTiers) {
+        this.priceTiers = priceTiers;
     }
 }
