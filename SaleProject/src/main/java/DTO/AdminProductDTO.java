@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class AdminProductDTO {
+    private List<PriceTierDTO> priceTiers;
     private int id;
     private String sku;
     private String name;
@@ -149,4 +150,11 @@ public class AdminProductDTO {
         this.attributes = attributes;
     }
 
+    public List<PriceTierDTO> getPriceTiers() {
+        return priceTiers;
+    }
+
+    public void setPriceTiers(List<PriceTierDTO> priceTiers) {
+        this.priceTiers = priceTiers;
+    }
 }

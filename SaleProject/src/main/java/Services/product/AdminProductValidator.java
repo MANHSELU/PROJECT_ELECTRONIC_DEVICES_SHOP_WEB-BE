@@ -1,6 +1,7 @@
 package Services.product;
 
 import DTO.AdminProductRequestDTO;
+import DTO.PriceTierDTO;
 import DTO.ProductAttributeDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
@@ -9,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 // Kiểm tra dữ liệu sản phẩm do admin gửi lên (viết tay, không dùng Bean Validation)
@@ -50,6 +52,7 @@ public class AdminProductValidator {
         validateNumbers(data);
         validateDatasheet(data.getDatasheetUrl());
         validateAttributes(data.getAttributes());
+        validatePriceTiers(data.getPriceTiers());
     }
 
     private void validateName(String name) {
@@ -122,6 +125,44 @@ public class AdminProductValidator {
         }
         if (emptyText || tooLong) {
             throw new AppException(ErrorCode.PRODUCT_ATTRIBUTE_INVALID, message);
+        }
+    }
+
+    // Bậc giá: minQty >= 2, giá > 0, minQty không trùng, minQty tăng thì giá phải giảm
+    private void validatePriceTiers(List<PriceTierDTO> tiers) {
+        if (tiers == null) {
+            return;
+        }
+        List<PriceTierDTO> sorted = new ArrayList<>(tiers);
+        sorted.sort(Comparator.comparingInt(PriceTierDTO::getMinQty));
+        PriceTierDTO previous = null;
+        for (PriceTierDTO tier : sorted) {
+            if (tier == null || tier.getMinQty() < 2 || tier.getUnitPrice() == null
+                    || tier.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new AppException(ErrorCode.PRICE_TIER_INVALID);
+            }
+            if (previous != null && !isNextTierValid(previous, tier)) {
+                throw new AppException(ErrorCode.PRICE_TIER_INVALID, "Bậc giá bị trùng số lượng hoặc giá không giảm dần");
+            }
+            previous = tier;
+        }
+    }
+
+    private boolean isNextTierValid(PriceTierDTO previous, PriceTierDTO next) {
+        boolean differentQty = next.getMinQty() != previous.getMinQty();
+        boolean cheaper = next.getUnitPrice().compareTo(previous.getUnitPrice()) < 0;
+        return differentQty && cheaper;
+    }
+
+    // Giá của mọi bậc phải nhỏ hơn giá gốc
+    public void checkTiersBelowBasePrice(List<PriceTierDTO> tiers, BigDecimal basePrice) {
+        if (tiers == null) {
+            return;
+        }
+        for (PriceTierDTO tier : tiers) {
+            if (tier.getUnitPrice().compareTo(basePrice) >= 0) {
+                throw new AppException(ErrorCode.PRICE_TIER_INVALID, "Giá bậc phải nhỏ hơn giá gốc");
+            }
         }
     }
 
