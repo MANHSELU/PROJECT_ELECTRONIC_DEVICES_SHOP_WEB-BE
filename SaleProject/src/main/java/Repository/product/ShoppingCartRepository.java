@@ -13,8 +13,6 @@ import java.util.List;
 @Repository
 public interface ShoppingCartRepository extends JpaRepository<Shopping_Cart, Integer> {
     @Query(value = "select * from Shopping_Cart where user_id = :user_id",nativeQuery = true)
-    Shopping_Cart FindByUser_Id(@Param("user_id")int user_id);
-    @Query(value = "select * from Shopping_Cart where user_id = :user_id",nativeQuery = true)
     List<Shopping_Cart> FindListByUser_Id(@Param("user_id")int user_id);
     Shopping_Cart findByUsersAndProducts(Users users, Products products);
 }
