@@ -43,7 +43,6 @@ public class JwtAuthenticationFilter  extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
         String token = extractJwtFromHeader(request);
-        System.out.println("TOKEN = " + token);
         if (token != null && jwtUtil.validateToken(token)) {
             String email = jwtUtil.getSubject(token);
             if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {

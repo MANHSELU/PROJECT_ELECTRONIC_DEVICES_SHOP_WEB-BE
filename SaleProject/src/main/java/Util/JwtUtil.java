@@ -5,6 +5,7 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -13,7 +14,8 @@ import java.util.Date;
 
 @Component
 public class JwtUtil {
-    private static final String SECRET_KEY = "Dmx7wlvuyG9IfZa0cRsZLDNfymrlVOR1AOVhaV8RIIHkeR7xdmQxAmmaavj9+/LB";
+    @Value("${jwt.secret}")
+    private String SECRET_KEY;
 
     // Tạo token với 3 phần header,payload,signature
     public String generateToken(String email){
