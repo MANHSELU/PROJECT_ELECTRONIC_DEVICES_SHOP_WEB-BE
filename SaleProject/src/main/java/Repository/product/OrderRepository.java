@@ -10,12 +10,15 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Integer>, JpaSpecificationExecutor<Order> {
     Page<Order> findByUsers(Users users, Pageable pageable);
 
     long countByOrderCodeStartingWith(String prefix);
+
+    Optional<Order> findByOrderCode(String orderCode);
 
     // Lấy các đơn chưa thanh toán, tạo trước mốc thời gian cho trước
     List<Order> findByStatusAndPaymentMethodAndPaymentStatusAndCreatedAtBefore(

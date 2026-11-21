@@ -41,7 +41,9 @@ public enum ErrorCode {
     INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
     INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
     ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
-    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST),
+    VNPAY_ORDER_INVALID(8000, "Đơn hàng không thể thanh toán bằng VNPay", HttpStatus.BAD_REQUEST),
+    VNPAY_NOT_CONFIGURED(8001, "VNPay chưa được cấu hình", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
