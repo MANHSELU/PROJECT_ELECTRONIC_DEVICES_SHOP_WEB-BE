@@ -5,6 +5,7 @@ import Model.ProductAttribute;
 import Model.Products;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
@@ -25,6 +26,44 @@ public class ProductSpecs {
                 return cb.isTrue(root.<Boolean>get("is_active"));
             }
         };
+    }
+
+    // Top sản phẩm: đang hoạt động, bán chạy nhất trước
+    public static Specification<Products> topProducts() {
+        return new Specification<Products>() {
+            @Override
+            public Predicate toPredicate(Root<Products> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+                applySort("best_selling", root, query, cb);
+                return cb.isTrue(root.<Boolean>get("is_active"));
+            }
+        };
+    }
+
+    // Sắp xếp bằng Criteria API. Không dùng Sort của Spring Data vì nó hiểu dấu _ trong
+    // tên thuộc tính (ví dụ created_at) là thuộc tính lồng nhau nên bị lỗi.
+    public static void applySort(String sortName, Root<Products> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+        // Câu đếm tổng số dòng không được có ORDER BY
+        if (query.getResultType() == Long.class || query.getResultType() == long.class) {
+            return;
+        }
+        List<Order> orders = new ArrayList<>();
+        if (sortName == null || sortName.equals("newest")) {
+            orders.add(cb.desc(root.get("created_at")));
+        } else if (sortName.equals("price_asc")) {
+            orders.add(cb.asc(root.get("product_price")));
+        } else if (sortName.equals("price_desc")) {
+            orders.add(cb.desc(root.get("product_price")));
+        } else if (sortName.equals("name_asc")) {
+            orders.add(cb.asc(root.get("product_name")));
+        } else if (sortName.equals("name_desc")) {
+            orders.add(cb.desc(root.get("product_name")));
+        } else if (sortName.equals("best_selling")) {
+            orders.add(cb.desc(root.get("sold_count")));
+            orders.add(cb.desc(root.get("created_at")));
+        }
+        // Cuối cùng sắp theo id để thứ tự luôn ổn định
+        orders.add(cb.desc(root.get("product_id")));
+        query.orderBy(orders);
     }
 
     // Điều kiện lọc theo các tham số người dùng gửi lên
@@ -62,7 +101,10 @@ public class ProductSpecs {
 
         addAttributes(predicates, search.getAttributes(), root, query, cb);
 
-        // Bước 9: ghép tất cả điều kiện bằng AND
+        // Bước 9: sắp xếp kết quả
+        applySort(search.getSort(), root, query, cb);
+
+        // Bước 10: ghép tất cả điều kiện bằng AND
         return cb.and(predicates.toArray(new Predicate[0]));
     }
 
