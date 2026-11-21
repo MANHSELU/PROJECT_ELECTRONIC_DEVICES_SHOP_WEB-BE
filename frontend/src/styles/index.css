@@ -52,6 +52,11 @@
     animation: cart-bump 300ms ease-out;
   }
 
+  /* Dấu tích hiện ra sau khi thêm vào giỏ thành công */
+  .check-pop {
+    animation: cart-bump 300ms ease-out;
+  }
+
   .toast-item {
     animation: toast-in 180ms ease-out;
   }

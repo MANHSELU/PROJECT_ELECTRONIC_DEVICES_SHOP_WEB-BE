@@ -5,6 +5,8 @@ import ComingSoonPage from './pages/ComingSoonPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import ProductDetailPage from './pages/ProductDetailPage'
+import ProductListPage from './pages/ProductListPage'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 
@@ -26,8 +28,8 @@ export default function App() {
           }
         />
 
-        <Route path="/products" element={<ComingSoonPage title="Danh sách sản phẩm" />} />
-        <Route path="/products/:id" element={<ComingSoonPage title="Chi tiết sản phẩm" />} />
+        <Route path="/products" element={<ProductListPage />} />
+        <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/cart" element={<ComingSoonPage title="Giỏ hàng" />} />
         <Route path="/checkout" element={<ComingSoonPage title="Thanh toán" />} />
         <Route path="/orders" element={<ComingSoonPage title="Đơn hàng của tôi" />} />
