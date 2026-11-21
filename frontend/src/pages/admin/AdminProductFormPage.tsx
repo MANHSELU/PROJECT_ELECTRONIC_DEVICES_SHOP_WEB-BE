@@ -9,6 +9,8 @@ import {
   updateProduct,
 } from '../../api/admin'
 import Button from '../../components/Button'
+import PriceTierEditor, { validateTiers } from '../../components/admin/PriceTierEditor'
+import type { TierRow } from '../../components/admin/PriceTierEditor'
 import { useToast } from '../../context/ToastContext'
 import type { AttributeInput, CategoryNode, ProductData, ProductImage } from '../../types/admin'
 import { buildCategoryOptions } from './AdminProductsPage'
@@ -42,6 +44,8 @@ export default function AdminProductFormPage() {
   const [minOrderQty, setMinOrderQty] = useState<string>('1')
   const [categoryId, setCategoryId] = useState<string>('')
   const [attributes, setAttributes] = useState<AttributeInput[]>([])
+  const [tierRows, setTierRows] = useState<TierRow[]>([])
+  const [isActive, setIsActive] = useState<boolean>(true)
   const [oldImages, setOldImages] = useState<ProductImage[]>([])
   const [newImages, setNewImages] = useState<NewImage[]>([])
   const [categories, setCategories] = useState<CategoryNode[]>([])
@@ -76,6 +80,14 @@ export default function AdminProductFormPage() {
             list.push({ name: attr.name, value: attr.value, unit: attr.unit || '' })
           }
           setAttributes(list)
+          // Đổ các bậc giá và trạng thái đang bán / ẩn
+          const tiers: TierRow[] = []
+          const savedTiers = product.priceTiers || []
+          for (let i = 0; i < savedTiers.length; i++) {
+            tiers.push({ minQty: String(savedTiers[i].minQty), unitPrice: String(savedTiers[i].unitPrice) })
+          }
+          setTierRows(tiers)
+          setIsActive(product.isActive)
         }
       } catch (err) {
         setErrors([err instanceof Error ? err.message : 'Không tải được dữ liệu'])
@@ -211,6 +223,11 @@ export default function AdminProductFormPage() {
         usedNames.push(attrName.toLowerCase())
       }
     }
+    // Kiểm tra bậc giá (không trùng, giá giảm dần, nhỏ hơn giá gốc)
+    const tierProblems = validateTiers(tierRows, priceNumber)
+    for (let i = 0; i < tierProblems.length; i++) {
+      list.push(tierProblems[i])
+    }
     if (editingId === null && newImages.length < 1) {
       list.push('Cần ít nhất 1 ảnh')
     }
@@ -239,6 +256,8 @@ export default function AdminProductFormPage() {
       quantity: Number(quantity),
       categoryId: Number(categoryId),
       minOrderQty: Number(minOrderQty),
+      isActive: isActive,
+      priceTiers: tierRows.map((row) => ({ minQty: Number(row.minQty), unitPrice: Number(row.unitPrice) })),
       attributes: attributes.map((item) => ({
         name: item.name.trim(),
         value: item.value.trim(),
@@ -368,6 +387,13 @@ export default function AdminProductFormPage() {
           </label>
           <textarea id="p-desc" rows={4} className="input-field" value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
+
+        <PriceTierEditor rows={tierRows} onChange={setTierRows} />
+
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+          {isActive ? 'Đang bán' : 'Đã ẩn'} (bỏ chọn để ẩn sản phẩm khỏi cửa hàng)
+        </label>
 
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Thông số kỹ thuật</legend>

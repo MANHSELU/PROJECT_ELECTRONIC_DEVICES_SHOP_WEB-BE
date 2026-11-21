@@ -52,9 +52,9 @@ export function getAdminProducts(
   return request<AdminProductPage>('GET', url)
 }
 
-// Chi tiết để đổ vào form sửa (API công khai trả cả ảnh và thông số)
+// Chi tiết để đổ vào form sửa (API admin trả cả sản phẩm đang ẩn)
 export function getProductDetail(id: number): Promise<AdminProductDetail> {
-  return request<AdminProductDetail>('GET', '/api/products/' + id)
+  return request<AdminProductDetail>('GET', '/api/admin/products/' + id)
 }
 
 // Gửi multipart: phần "data" là JSON, phần "images" là các file
@@ -90,6 +90,17 @@ export function createProduct(data: ProductData, files: File[]): Promise<null> {
 
 export function updateProduct(id: number, data: ProductData, files: File[]): Promise<null> {
   return sendProductForm('PATCH', '/api/admin/products/' + id, data, files)
+}
+
+// Hiện lại sản phẩm đang ẩn: PATCH với isActive = true trong phần data
+export async function showProduct(id: number): Promise<null> {
+  const form = new FormData()
+  form.append('data', new Blob([JSON.stringify({ isActive: true })], { type: 'application/json' }))
+  const response = await fetch('/api/admin/products/' + id, { method: 'PATCH', credentials: 'include', body: form })
+  if (!response.ok) {
+    throw new ApiError('Không hiện lại được sản phẩm (mã ' + response.status + ')', response.status)
+  }
+  return null
 }
 
 export function hideProduct(id: number): Promise<unknown> {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { getAdminProducts, getCategoryTree, hideProduct } from '../../api/admin'
+import { getAdminProducts, getCategoryTree, hideProduct, showProduct } from '../../api/admin'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Price from '../../components/Price'
@@ -77,6 +77,17 @@ export default function AdminProductsPage() {
       setReload(reload + 1)
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Không ẩn được sản phẩm')
+    }
+  }
+
+  // Hiện lại sản phẩm đã ẩn
+  async function handleShow(id: number) {
+    try {
+      await showProduct(id)
+      showToast('success', 'Đã hiện lại sản phẩm')
+      setReload(reload + 1)
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Không hiện lại được sản phẩm')
     }
   }
 
@@ -172,6 +183,11 @@ export default function AdminProductsPage() {
                       {item.isActive && (
                         <button type="button" className="text-danger hover:underline" onClick={() => handleHide(item.id, item.name)}>
                           Ẩn
+                        </button>
+                      )}
+                      {!item.isActive && (
+                        <button type="button" className="text-info hover:underline" onClick={() => handleShow(item.id)}>
+                          Hiện lại
                         </button>
                       )}
                     </span>
