@@ -4,12 +4,18 @@ public class PublicEndPoints {
     public static final String[] PUBLIC_API = {
             "/api/login",
             "/api/register",
-            "/api/verify?token=",
             "/api/verify",
+            "/api/sendOTP",
+            "/api/resetPass",
             "/api/topProducts",
             "/api/categories",
             "/api/getDetailProduct",
             "/api/getAllProduct",
             "/api/findByCategory",
+            "/api/searchProduct",
+            "/api/filterProductByPriceASC",
+            "/api/filterProductByPriceDESC",
+            "/api/filterProductByNameASC",
+            "/api/filterProductByNameDESC"
     };
 }
