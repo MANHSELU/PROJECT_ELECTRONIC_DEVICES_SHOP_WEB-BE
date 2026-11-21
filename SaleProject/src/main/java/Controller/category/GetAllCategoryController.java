@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -17,13 +16,10 @@ public class GetAllCategoryController {
     @Autowired
     private CategoryServiceImpl categoryServiceImpl;
 
+    // Trả về cây danh mục (có danh mục con)
     @GetMapping("/categories")
-    public ResponseEntity<?> getAllCategories(){
-        try {
-            List<CategoryDTO> categoryList = categoryServiceImpl.getAllCategories();
-            return ResponseEntity.status(200).body(categoryList);
-        }catch (Exception ex){
-            return ResponseEntity.status(400).body(Map.of("message",ex.getMessage()));
-        }
+    public ResponseEntity<?> getCategoryTree() {
+        List<CategoryDTO> tree = categoryServiceImpl.getCategoryTree();
+        return ResponseEntity.ok(tree);
     }
 }
