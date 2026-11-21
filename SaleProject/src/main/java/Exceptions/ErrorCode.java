@@ -41,7 +41,11 @@ public enum ErrorCode {
     INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
     INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
     ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
-    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST),
+    INVALID_DASHBOARD_DAYS(11000, "Số ngày thống kê phải từ 1 đến 365", HttpStatus.BAD_REQUEST),
+    CANNOT_BAN_ADMIN(11001, "Không thể khóa tài khoản quản trị viên", HttpStatus.BAD_REQUEST),
+    CANNOT_BAN_SELF(11002, "Không thể tự khóa chính mình", HttpStatus.BAD_REQUEST),
+    INVALID_USER_STATUS(11003, "Trạng thái người dùng phải là ACTIVE hoặc BANNED", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
