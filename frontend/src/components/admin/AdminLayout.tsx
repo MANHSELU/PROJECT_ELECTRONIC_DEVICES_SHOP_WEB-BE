@@ -13,6 +13,7 @@ const MENU: MenuItem[] = [
   { to: '/admin/categories', label: 'Danh mục', end: false },
   { to: '/admin/orders', label: 'Đơn hàng', end: false },
   { to: '/admin/users', label: 'Người dùng', end: false },
+  { to: '/admin/reviews', label: 'Đánh giá', end: false },
 ]
 
 function getLinkClass(isActive: boolean): string {
