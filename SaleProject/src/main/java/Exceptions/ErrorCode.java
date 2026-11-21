@@ -41,7 +41,11 @@ public enum ErrorCode {
     INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
     INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
     ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
-    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST),
+    REVIEW_NOT_FOUND(7000, "Không tìm thấy đánh giá", HttpStatus.NOT_FOUND),
+    REVIEW_NOT_PURCHASED(7001, "Bạn chỉ được đánh giá sản phẩm đã nhận hàng", HttpStatus.BAD_REQUEST),
+    REVIEW_ALREADY_EXISTS(7002, "Bạn đã đánh giá sản phẩm này rồi", HttpStatus.BAD_REQUEST),
+    REVIEW_NOT_OWNER(7003, "Bạn chỉ được sửa hoặc xóa đánh giá của mình", HttpStatus.FORBIDDEN);
 
 
     private final int code;

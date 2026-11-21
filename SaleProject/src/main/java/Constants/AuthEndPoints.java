@@ -11,7 +11,6 @@ public class AuthEndPoints {
             "/api/updateProfile",
             "/api/changePass",
             "/api/updateProduct",
-            "/api/deleteProduct",
-            "/api/addReview"
+            "/api/deleteProduct"
     };
 }

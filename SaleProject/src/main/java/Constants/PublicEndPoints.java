@@ -16,6 +16,7 @@ public class PublicEndPoints {
             "/api/filterProductByPriceASC",
             "/api/filterProductByPriceDESC",
             "/api/filterProductByNameASC",
-            "/api/filterProductByNameDESC"
+            "/api/filterProductByNameDESC",
+            "/api/products/*/reviews"
     };
 }
