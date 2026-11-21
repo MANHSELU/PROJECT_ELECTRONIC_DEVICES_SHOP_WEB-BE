@@ -26,7 +26,7 @@ public class ForgotPassServices {
             throw new AppException(ErrorCode.OTP_EXISTED);
         }
         String otp = RandomStringUtils.randomNumeric(6);
-        emailService.sendEmail(email,"Mã xác nhận OTP : ",otp);
+        emailService.sendOtpEmail(email, otp);
         users.setOtp(otp);
         users.setOtp_created_at(LocalDateTime.now());
         users.setOtp_expired_at(LocalDateTime.now().plusMinutes(2));
