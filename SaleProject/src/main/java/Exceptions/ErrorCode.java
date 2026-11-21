@@ -43,7 +43,11 @@ public enum ErrorCode {
     ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
     INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST),
     OTP_TOO_MANY_ATTEMPTS(10000, "Bạn đã nhập sai OTP quá 5 lần, OTP đã bị hủy. Vui lòng yêu cầu OTP mới", HttpStatus.BAD_REQUEST),
-    TOO_MANY_LOGIN_ATTEMPTS(10001, "Đăng nhập sai quá 5 lần, vui lòng thử lại sau 10 phút", HttpStatus.TOO_MANY_REQUESTS);
+    TOO_MANY_LOGIN_ATTEMPTS(10001, "Đăng nhập sai quá 5 lần, vui lòng thử lại sau 10 phút", HttpStatus.TOO_MANY_REQUESTS),
+    INVALID_DASHBOARD_DAYS(11000, "Số ngày thống kê phải từ 1 đến 365", HttpStatus.BAD_REQUEST),
+    CANNOT_BAN_ADMIN(11001, "Không thể khóa tài khoản quản trị viên", HttpStatus.BAD_REQUEST),
+    CANNOT_BAN_SELF(11002, "Không thể tự khóa chính mình", HttpStatus.BAD_REQUEST),
+    INVALID_USER_STATUS(11003, "Trạng thái người dùng phải là ACTIVE hoặc BANNED", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

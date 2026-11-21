@@ -11,6 +11,7 @@ public class AdminUserDTO {
     private boolean is_account_enabled;
     private String phone;
     private String address;
+    private long orderCount;
 
     public AdminUserDTO(Users u) {
         this.user_id = u.getUser_id();
@@ -31,4 +32,6 @@ public class AdminUserDTO {
     public boolean isIs_account_enabled() { return is_account_enabled; }
     public String getPhone() { return phone; }
     public String getAddress() { return address; }
+    public long getOrderCount() { return orderCount; }
+    public void setOrderCount(long orderCount) { this.orderCount = orderCount; }
 }
