@@ -1,5 +1,14 @@
 import { Route, Routes } from 'react-router-dom'
+import AdminLayout from './components/admin/AdminLayout'
+import RequireAdmin from './components/admin/RequireAdmin'
 import Layout from './components/Layout'
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage'
+import AdminOrdersPage from './pages/admin/AdminOrdersPage'
+import AdminProductFormPage from './pages/admin/AdminProductFormPage'
+import AdminProductsPage from './pages/admin/AdminProductsPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
 import RequireLogin from './components/RequireLogin'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
@@ -32,8 +41,26 @@ export default function App() {
         <Route path="/checkout" element={<ComingSoonPage title="Thanh toán" />} />
         <Route path="/orders" element={<ComingSoonPage title="Đơn hàng của tôi" />} />
         <Route path="/orders/:id" element={<ComingSoonPage title="Chi tiết đơn hàng" />} />
-        <Route path="/admin" element={<ComingSoonPage title="Quản trị" />} />
         <Route path="*" element={<ComingSoonPage title="Không tìm thấy trang" />} />
+      </Route>
+
+      {/* Khu vực quản trị: có khung riêng, chỉ ADMIN được vào */}
+      <Route
+        path="/admin"
+        element={
+          <RequireAdmin>
+            <AdminLayout />
+          </RequireAdmin>
+        }
+      >
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="products" element={<AdminProductsPage />} />
+        <Route path="products/new" element={<AdminProductFormPage />} />
+        <Route path="products/:id/edit" element={<AdminProductFormPage />} />
+        <Route path="categories" element={<AdminCategoriesPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="orders/:id" element={<AdminOrderDetailPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
       </Route>
     </Routes>
   )
