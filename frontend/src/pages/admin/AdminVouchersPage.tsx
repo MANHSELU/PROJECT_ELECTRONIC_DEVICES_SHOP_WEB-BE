@@ -12,7 +12,6 @@ import { getErrorText } from '../../utils/errors'
 
 const PAGE_SIZE = 10
 
-// Cắt chuỗi ngày giờ của backend về dạng YYYY-MM-DDTHH:mm cho ô datetime-local
 function toInputDate(value: string): string {
   if (!value) {
     return ''
@@ -20,12 +19,10 @@ function toInputDate(value: string): string {
   return value.slice(0, 16)
 }
 
-// Ô datetime-local thiếu giây, thêm :00 trước khi gửi
 function toApiDate(value: string): string {
   return value + ':00'
 }
 
-// Mô tả giá trị giảm: 10% hoặc 50.000 đ
 function describeValue(voucher: Voucher): string {
   if (voucher.type === 'PERCENT') {
     return voucher.value + '%'
@@ -41,7 +38,6 @@ export default function AdminVouchersPage() {
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
 
-  // Form dùng chung cho thêm / sửa (editingId = null nghĩa là thêm mới)
   const [formOpen, setFormOpen] = useState<boolean>(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [code, setCode] = useState<string>('')
@@ -56,7 +52,6 @@ export default function AdminVouchersPage() {
   const [formError, setFormError] = useState<string>('')
   const [saving, setSaving] = useState<boolean>(false)
 
-  // Tải một trang danh sách mã giảm giá
   async function loadVouchers(pageNumber: number) {
     setLoading(true)
     try {
@@ -104,7 +99,6 @@ export default function AdminVouchersPage() {
     setFormOpen(true)
   }
 
-  // Lưu mã giảm giá (thêm hoặc sửa)
   async function handleSave(event: FormEvent) {
     event.preventDefault()
     setFormError('')
@@ -136,7 +130,6 @@ export default function AdminVouchersPage() {
     setSaving(false)
   }
 
-  // Vô hiệu hóa mã (backend đặt isActive = false)
   async function handleDeactivate(voucher: Voucher) {
     if (!window.confirm('Vô hiệu hóa mã ' + voucher.code + '?')) {
       return
@@ -152,8 +145,8 @@ export default function AdminVouchersPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-heading">Mã giảm giá</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Mã giảm giá</h1>
         {!formOpen && (
           <Button type="button" variant="primary" onClick={openAddForm}>
             Tạo mã mới
@@ -163,7 +156,7 @@ export default function AdminVouchersPage() {
       {error !== '' && <Alert type="error" text={error} />}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="mb-6 grid gap-4 rounded-lg border border-line bg-card p-4 md:grid-cols-2">
+        <form onSubmit={handleSave} className="notch mb-6 grid gap-4 border border-line bg-card p-4 md:grid-cols-2">
           {formError !== '' && (
             <div className="md:col-span-2">
               <Alert type="error" text={formError} />
@@ -188,7 +181,7 @@ export default function AdminVouchersPage() {
           <FormField id="v-start" label="Bắt đầu" type="datetime-local" value={startAt} required onChange={(event) => setStartAt(event.target.value)} />
           <FormField id="v-end" label="Kết thúc" type="datetime-local" value={endAt} required onChange={(event) => setEndAt(event.target.value)} />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />
+            <input type="checkbox" className="h-4 w-4 accent-cyan-500" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />
             Đang hoạt động
           </label>
           <div className="flex gap-2 md:col-span-2">
@@ -205,39 +198,43 @@ export default function AdminVouchersPage() {
       {loading && <p className="text-muted">Đang tải...</p>}
       {!loading && vouchers.length === 0 && <p className="text-muted">Chưa có mã giảm giá nào.</p>}
       {vouchers.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-card">
+        <div className="notch max-h-[70vh] overflow-auto border border-line bg-card">
           <table className="w-full text-left text-sm">
-            <thead className="bg-soft">
-              <tr>
-                <th className="p-2">Mã</th>
-                <th className="p-2">Giảm</th>
-                <th className="p-2">Đơn tối thiểu</th>
-                <th className="p-2">Hiệu lực</th>
-                <th className="p-2">Đã dùng</th>
-                <th className="p-2">Trạng thái</th>
-                <th className="p-2">Thao tác</th>
+            <thead className="sticky top-0 z-10 bg-soft">
+              <tr className="font-display text-xs uppercase tracking-wide text-muted">
+                <th className="p-3">Mã</th>
+                <th className="p-3">Giảm</th>
+                <th className="p-3">Đơn tối thiểu</th>
+                <th className="p-3">Hiệu lực</th>
+                <th className="p-3">Đã dùng</th>
+                <th className="p-3">Trạng thái</th>
+                <th className="p-3">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               {vouchers.map((voucher) => (
-                <tr key={voucher.id} className="border-t border-line">
-                  <td className="p-2 font-mono font-semibold">{voucher.code}</td>
-                  <td className="p-2">{describeValue(voucher)}</td>
-                  <td className="p-2">{formatPrice(voucher.minOrderAmount)}</td>
-                  <td className="p-2">
+                <tr key={voucher.id} className="row-glow border-t border-line even:bg-soft/40">
+                  <td className="p-3 font-mono font-semibold">{voucher.code}</td>
+                  <td className="p-3">{describeValue(voucher)}</td>
+                  <td className="p-3">{formatPrice(voucher.minOrderAmount)}</td>
+                  <td className="p-3">
                     {toInputDate(voucher.startAt).replace('T', ' ')} - {toInputDate(voucher.endAt).replace('T', ' ')}
                   </td>
-                  <td className="p-2 font-mono">
+                  <td className="p-3 font-mono">
                     {voucher.usedCount}
                     {voucher.usageLimit !== null ? ' / ' + voucher.usageLimit : ''}
                   </td>
-                  <td className="p-2">{voucher.isActive ? 'Hoạt động' : 'Đã tắt'}</td>
-                  <td className="p-2">
-                    <button type="button" onClick={() => openEditForm(voucher)} className="mr-3 text-info underline">
+                  <td className="p-3">
+                    <span className={'notch-sm inline-block border bg-soft px-2 py-0.5 font-display text-xs font-semibold tracking-wide ' + (voucher.isActive ? 'border-success text-success' : 'border-line-strong text-muted')}>
+                      {voucher.isActive ? 'Hoạt động' : 'Đã tắt'}
+                    </span>
+                  </td>
+                  <td className="p-3">
+                    <button type="button" onClick={() => openEditForm(voucher)} className="notch-sm mr-1 px-2 py-1 font-semibold text-brand hover:bg-glow/10">
                       Sửa
                     </button>
                     {voucher.isActive && (
-                      <button type="button" onClick={() => handleDeactivate(voucher)} className="text-danger underline">
+                      <button type="button" onClick={() => handleDeactivate(voucher)} className="notch-sm px-2 py-1 font-semibold text-danger hover:bg-danger/10">
                         Vô hiệu hóa
                       </button>
                     )}

@@ -8,7 +8,6 @@ import { formatDateTime } from '../../utils/orderLabels'
 
 const POLL_MS = 10000
 
-// Trang tin nhắn của admin: danh sách hội thoại bên trái, khung chat bên phải
 export default function AdminMessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -40,14 +39,12 @@ export default function AdminMessagesPage() {
     setLoadingChat(false)
   }
 
-  // Danh sách hội thoại: tải lần đầu rồi hỏi lại mỗi 10 giây
   useEffect(() => {
     loadConversations()
     const timer = window.setInterval(loadConversations, POLL_MS)
     return () => window.clearInterval(timer)
   }, [])
 
-  // Tin nhắn của khách đang chọn: tải khi đổi khách rồi hỏi lại mỗi 10 giây
   useEffect(() => {
     if (selectedId === null) {
       return
@@ -75,7 +72,6 @@ export default function AdminMessagesPage() {
     }
   }
 
-  // Tên khách đang chọn
   let selectedName = ''
   for (const item of conversations) {
     if (item.userId === selectedId) {
@@ -85,22 +81,22 @@ export default function AdminMessagesPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-heading">Tin nhắn khách hàng</h1>
+      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Tin nhắn khách hàng</h1>
       {listError !== '' && <Alert type="error" text={listError} />}
       <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
-        <ul className="max-h-[70vh] overflow-y-auto rounded border border-line bg-card">
+        <ul className="notch max-h-[70vh] overflow-y-auto border border-line bg-card">
           {loadingList && <li className="p-3 text-muted">Đang tải...</li>}
           {!loadingList && conversations.length === 0 && <li className="p-3 text-muted">Chưa có cuộc trò chuyện nào.</li>}
           {conversations.map((item) => {
-            let rowClass = 'block w-full border-b border-line p-3 text-left hover:bg-soft'
+            let rowClass = 'row-glow block w-full border-b border-line p-3 text-left'
             if (item.userId === selectedId) {
-              rowClass = 'block w-full border-b border-line bg-soft p-3 text-left'
+              rowClass = 'block w-full border-b border-line border-l-2 border-l-brand bg-soft p-3 text-left'
             }
             return (
               <li key={item.userId}>
                 <button type="button" onClick={() => setSelectedId(item.userId)} className={rowClass}>
                   <span className="flex items-center justify-between gap-2">
-                    <span className="truncate font-semibold">{item.userName}</span>
+                    <span className="truncate font-semibold text-heading">{item.userName}</span>
                     {item.unreadCount > 0 && (
                       <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-fill">
                         {item.unreadCount}
@@ -118,10 +114,10 @@ export default function AdminMessagesPage() {
 
         <div className="h-[70vh]">
           {selectedId === null ? (
-            <p className="rounded border border-line bg-card p-4 text-muted">Chọn một cuộc trò chuyện để xem.</p>
+            <p className="notch border border-line bg-card p-4 text-muted">Chọn một cuộc trò chuyện để xem.</p>
           ) : (
             <div className="flex h-full flex-col">
-              <p className="mb-2 font-semibold text-heading">{selectedName}</p>
+              <p className="mb-2 font-display font-semibold uppercase tracking-wide text-heading">{selectedName}</p>
               <div className="min-h-0 flex-1">
                 <ChatPanel messages={messages} loading={loadingChat} error={chatError} onSend={handleSend} />
               </div>

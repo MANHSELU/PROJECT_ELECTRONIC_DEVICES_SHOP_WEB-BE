@@ -1,6 +1,5 @@
 import Button from '../Button'
 
-// Một dòng bậc giá trong form (giữ dạng chuỗi để gõ dở vẫn được)
 export interface TierRow {
   minQty: string
   unitPrice: string
@@ -11,7 +10,6 @@ interface PriceTierEditorProps {
   onChange: (rows: TierRow[]) => void
 }
 
-// Kiểm tra các bậc giá theo contract, trả về danh sách lỗi
 export function validateTiers(rows: TierRow[], basePrice: number): string[] {
   const list: string[] = []
   const used: number[] = []
@@ -38,7 +36,6 @@ export function validateTiers(rows: TierRow[], basePrice: number): string[] {
     used.push(minQty)
     parsed.push({ minQty: minQty, unitPrice: unitPrice })
   }
-  // Số lượng càng cao thì giá phải càng thấp
   for (let i = 0; i < parsed.length; i++) {
     for (let j = 0; j < parsed.length; j++) {
       if (parsed[j].minQty > parsed[i].minQty && parsed[j].unitPrice >= parsed[i].unitPrice) {
@@ -49,7 +46,6 @@ export function validateTiers(rows: TierRow[], basePrice: number): string[] {
   return list
 }
 
-// Các dòng nhập bậc giá (thêm / sửa / xóa dòng)
 export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps) {
   function addRow() {
     onChange([...rows, { minQty: '', unitPrice: '' }])
@@ -73,7 +69,7 @@ export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps
 
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-semibold">Giá theo số lượng (tùy chọn)</legend>
+      <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Giá theo số lượng (tùy chọn)</legend>
       {rows.length === 0 && <p className="mb-2 text-sm text-muted">Chưa có bậc giá nào.</p>}
       {rows.map((row, index) => (
         <div key={index} className="mb-2 flex flex-wrap gap-2">
@@ -95,7 +91,7 @@ export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps
             value={row.unitPrice}
             onChange={(e) => changeRow(index, 'unitPrice', e.target.value)}
           />
-          <button type="button" className="text-danger hover:underline" onClick={() => removeRow(index)}>
+          <button type="button" className="notch-sm px-2 py-2 text-danger hover:bg-danger/10" onClick={() => removeRow(index)}>
             Xóa dòng
           </button>
         </div>

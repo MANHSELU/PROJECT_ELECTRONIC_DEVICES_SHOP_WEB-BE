@@ -1,4 +1,3 @@
-// Nhãn tiếng Việt và màu cho trạng thái đơn / thanh toán / tài khoản (luôn kèm chữ)
 interface BadgeInfo {
   label: string
   colorClass: string
@@ -48,7 +47,7 @@ export function getStatusLabel(value: string): string {
 export default function StatusBadge({ value }: { value: string }) {
   const info = getBadgeInfo(value)
   return (
-    <span className={'inline-block rounded border bg-card px-2 py-0.5 text-xs font-semibold ' + info.colorClass}>
+    <span className={'notch-sm inline-block border bg-soft px-2 py-0.5 font-display text-xs font-semibold tracking-wide ' + info.colorClass}>
       {info.label}
     </span>
   )

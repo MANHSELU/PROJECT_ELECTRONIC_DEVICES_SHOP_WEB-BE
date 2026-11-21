@@ -22,7 +22,6 @@ function getPaymentMethodText(method: string): string {
   return method
 }
 
-// Các trạng thái tiếp theo hợp lệ: PENDING -> CONFIRMED -> SHIPPING -> DELIVERED, hủy từ PENDING/CONFIRMED
 function getNextStatuses(status: OrderStatus): OrderStatus[] {
   if (status === 'PENDING') {
     return ['CONFIRMED', 'CANCELLED']
@@ -45,7 +44,6 @@ export default function AdminOrderDetailPage() {
   const [error, setError] = useState<string>('')
   const [working, setWorking] = useState<boolean>(false)
 
-  // Ô nhập khi đổi trạng thái
   const [trackingCode, setTrackingCode] = useState<string>('')
   const [shippingUnit, setShippingUnit] = useState<string>('')
   const [note, setNote] = useState<string>('')
@@ -65,12 +63,10 @@ export default function AdminOrderDetailPage() {
     load()
   }, [orderId])
 
-  // Đổi trạng thái đơn
   async function handleChangeStatus(next: OrderStatus) {
     if (order === null) {
       return
     }
-    // Khi chuyển sang đang giao cần mã vận đơn và đơn vị vận chuyển
     if (next === 'SHIPPING' && (trackingCode.trim() === '' || shippingUnit.trim() === '')) {
       showToast('error', 'Hãy nhập mã vận đơn và đơn vị vận chuyển')
       return
@@ -95,7 +91,6 @@ export default function AdminOrderDetailPage() {
     setWorking(false)
   }
 
-  // Đánh dấu đã thanh toán
   async function handleMarkPaid() {
     if (order === null) {
       return
@@ -122,50 +117,50 @@ export default function AdminOrderDetailPage() {
 
   return (
     <div>
-      <Link to="/admin/orders" className="text-sm text-info underline">
+      <Link to="/admin/orders" className="text-sm text-brand underline">
         &larr; Danh sách đơn hàng
       </Link>
       <div className="mb-4 mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-mono text-2xl font-bold text-heading">{order.orderCode}</h1>
+        <h1 className="font-mono text-2xl font-bold tracking-wide text-heading">{order.orderCode}</h1>
         <StatusBadge value={order.status} />
         <StatusBadge value={order.paymentStatus} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-line bg-card p-4">
-          <h2 className="mb-3 font-semibold text-heading">Thông tin giao hàng</h2>
+        <section className="notch border border-line bg-card p-4">
+          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Thông tin giao hàng</h2>
           <dl className="space-y-1 text-sm">
             <div>
               <dt className="inline text-muted">Người nhận: </dt>
-              <dd className="inline">{order.receiverName}</dd>
+              <dd className="inline text-heading">{order.receiverName}</dd>
             </div>
             <div>
               <dt className="inline text-muted">SĐT: </dt>
-              <dd className="inline font-mono">{order.receiverPhone}</dd>
+              <dd className="inline text-heading font-mono">{order.receiverPhone}</dd>
             </div>
             <div>
               <dt className="inline text-muted">Địa chỉ: </dt>
-              <dd className="inline">{order.shippingAddress}</dd>
+              <dd className="inline text-heading">{order.shippingAddress}</dd>
             </div>
             <div>
               <dt className="inline text-muted">Ngày đặt: </dt>
-              <dd className="inline">{formatDateTime(order.createdAt)}</dd>
+              <dd className="inline text-heading">{formatDateTime(order.createdAt)}</dd>
             </div>
             <div>
               <dt className="inline text-muted">Thanh toán: </dt>
-              <dd className="inline">{getPaymentMethodText(order.paymentMethod)}</dd>
+              <dd className="inline text-heading">{getPaymentMethodText(order.paymentMethod)}</dd>
             </div>
             <div>
               <dt className="inline text-muted">Vận chuyển: </dt>
-              <dd className="inline font-mono">
+              <dd className="inline text-heading font-mono">
                 {order.shippingUnit ? order.shippingUnit : '-'} / {order.trackingCode ? order.trackingCode : '-'}
               </dd>
             </div>
           </dl>
         </section>
 
-        <section className="rounded-lg border border-line bg-card p-4">
-          <h2 className="mb-3 font-semibold text-heading">Cập nhật đơn</h2>
+        <section className="notch border border-line bg-card p-4">
+          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Cập nhật đơn</h2>
           {nextStatuses.length === 0 && <p className="mb-3 text-sm text-muted">Đơn đã kết thúc, không đổi trạng thái được.</p>}
           {nextStatuses.length > 0 && (
             <div className="space-y-3">
@@ -214,27 +209,27 @@ export default function AdminOrderDetailPage() {
         </section>
       </div>
 
-      <section className="mt-6 rounded-lg border border-line bg-card p-4">
-        <h2 className="mb-3 font-semibold text-heading">Sản phẩm</h2>
+      <section className="notch mt-6 border border-line bg-card p-4">
+        <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-muted">
-                <th className="py-2">Sản phẩm</th>
-                <th className="py-2 text-right">Đơn giá</th>
-                <th className="py-2 text-right">SL</th>
-                <th className="py-2 text-right">Thành tiền</th>
+            <thead className="sticky top-0 z-10 bg-soft">
+              <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
+                <th className="px-2 py-2">Sản phẩm</th>
+                <th className="px-2 py-2 text-right">Đơn giá</th>
+                <th className="px-2 py-2 text-right">SL</th>
+                <th className="px-2 py-2 text-right">Thành tiền</th>
               </tr>
             </thead>
             <tbody>
               {order.items.map((item) => (
-                <tr key={item.productId} className="border-b border-line">
-                  <td className="py-2">{item.productName}</td>
-                  <td className="py-2 text-right">
+                <tr key={item.productId} className="row-glow border-b border-line even:bg-soft/40">
+                  <td className="px-2 py-2">{item.productName}</td>
+                  <td className="px-2 py-2 text-right">
                     <Price value={item.price} />
                   </td>
-                  <td className="py-2 text-right font-mono">{item.quantity}</td>
-                  <td className="py-2 text-right">
+                  <td className="px-2 py-2 text-right font-mono">{item.quantity}</td>
+                  <td className="px-2 py-2 text-right">
                     <Price value={item.lineTotal} />
                   </td>
                 </tr>
@@ -250,12 +245,13 @@ export default function AdminOrderDetailPage() {
         </p>
       </section>
 
-      <section className="mt-6 rounded-lg border border-line bg-card p-4">
-        <h2 className="mb-3 font-semibold text-heading">Lịch sử trạng thái</h2>
+      <section className="notch mt-6 border border-line bg-card p-4">
+        <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Lịch sử trạng thái</h2>
         {order.history.length === 0 && <p className="text-muted">Chưa có lịch sử.</p>}
-        <ol className="space-y-3 border-l-2 border-line pl-4">
+        <ol className="ml-2 space-y-4 border-l-2 border-line-strong pl-5">
           {order.history.map((entry, index) => (
-            <li key={index} className="text-sm">
+            <li key={index} className="relative text-sm">
+                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-brand-gradient shadow-[0_0_8px_rgb(var(--color-glow))]" aria-hidden="true" />
               <p>
                 {entry.fromStatus ? getStatusLabel(entry.fromStatus) + ' → ' : ''}
                 <strong>{getStatusLabel(entry.toStatus)}</strong>

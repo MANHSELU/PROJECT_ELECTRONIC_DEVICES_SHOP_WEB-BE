@@ -19,7 +19,6 @@ export default function AdminSettingsPage() {
   const [saving, setSaving] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
 
-  // Tải cài đặt hiện tại để điền vào form
   useEffect(() => {
     getAdminSettings()
       .then((data) => {
@@ -37,7 +36,6 @@ export default function AdminSettingsPage() {
       })
   }, [])
 
-  // Lưu cài đặt
   async function handleSave(event: FormEvent) {
     event.preventDefault()
     setError('')
@@ -62,18 +60,18 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="max-w-xl">
-      <h1 className="mb-4 text-2xl font-bold text-heading">Cài đặt cửa hàng</h1>
+      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Cài đặt cửa hàng</h1>
       {error !== '' && <Alert type="error" text={error} />}
       <form onSubmit={handleSave} className="space-y-4">
-        <section className="space-y-4 rounded-lg border border-line bg-card p-4">
-          <h2 className="font-bold text-heading">Vận chuyển và kho</h2>
+        <section className="notch space-y-4 border border-line bg-card p-4">
+          <h2 className="font-display font-bold uppercase tracking-wide text-heading">Vận chuyển và kho</h2>
           <FormField id="s-ship" label="Phí vận chuyển (đồng)" type="number" min="0" value={shippingFee} required onChange={(event) => setShippingFee(event.target.value)} />
           <FormField id="s-free" label="Miễn phí ship từ (đồng)" type="number" min="0" value={freeShipThreshold} required onChange={(event) => setFreeShipThreshold(event.target.value)} />
           <FormField id="s-low" label="Ngưỡng sắp hết hàng" type="number" min="0" value={lowStockThreshold} required onChange={(event) => setLowStockThreshold(event.target.value)} />
         </section>
 
-        <section className="space-y-4 rounded-lg border border-line bg-card p-4">
-          <h2 className="font-bold text-heading">Tài khoản ngân hàng nhận chuyển khoản</h2>
+        <section className="notch space-y-4 border border-line bg-card p-4">
+          <h2 className="font-display font-bold uppercase tracking-wide text-heading">Tài khoản ngân hàng nhận chuyển khoản</h2>
           <FormField id="s-bank-name" label="Tên ngân hàng" value={bankName} onChange={(event) => setBankName(event.target.value)} />
           <FormField id="s-bank-account" label="Số tài khoản" value={bankAccount} onChange={(event) => setBankAccount(event.target.value)} />
           <FormField id="s-bank-owner" label="Chủ tài khoản" value={bankOwner} onChange={(event) => setBankOwner(event.target.value)} />
