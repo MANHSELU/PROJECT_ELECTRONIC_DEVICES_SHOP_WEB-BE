@@ -192,7 +192,7 @@ Tự nạp khi chạy với profile `dev`, **chỉ khi bảng danh mục còn tr
 
 ## 9. Thứ tự thực hiện
 
-Làm theo quy trình orchestrator ở mục 12.2 và quy chuẩn commit ở mục 12.3 của [REQUIREMENTS.md](REQUIREMENTS.md): mỗi bước một nhánh `feature/catalog-<việc>`, tự commit, tự merge vào `feature/manh` ở local. Bước 1 làm trước; các bước 2 và 3 sửa file khác nhau nên có thể song song sau bước 1.
+Làm theo quy trình orchestrator ở mục 12.2 và quy chuẩn commit ở mục 12.3 của [REQUIREMENTS.md](REQUIREMENTS.md): mỗi chức năng một nhánh `feature/<chức năng>` (ví dụ `feature/catalog`, `feature/product-list`), tự commit, tự merge vào `feature/manh` ở local. Bước 1 làm trước; các bước 2 và 3 sửa file khác nhau nên có thể song song sau bước 1.
 
 1. Sửa entity `Category`, `Products`, thêm `ProductAttribute` (+ index).
 2. Cây danh mục: repository, service, `GET /api/categories`, API admin danh mục.

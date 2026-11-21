@@ -477,7 +477,7 @@ return result;
 
 **Nhánh**
 - Nhánh gốc để tích hợp: `feature/manh` (nhánh hiện tại). **Không** đụng tới `main`.
-- Mỗi nhiệm vụ một nhánh con tách từ `feature/manh`, đặt tên: `feature/<bước>-<việc>`, ví dụ `feature/catalog-category-tree`, `feature/catalog-product-list`.
+- Mỗi nhiệm vụ một nhánh con tách từ `feature/manh`, đặt tên theo **chức năng**: `feature/<chức năng>`, ví dụ `feature/category`, `feature/cart`, `feature/order`, `feature/vnpay`, `feature/frontend`. Mỗi chức năng một nhánh, tên ngắn, viết thường, nối bằng dấu gạch ngang nếu cần.
 - Mỗi worker làm trong **một worktree riêng** để không dẫm lên file của nhau.
 - Chia việc sao cho các nhánh **sửa file khác nhau**. Việc phụ thuộc nhau (ví dụ entity trước, API sau) thì làm **tuần tự**; việc độc lập mới làm **song song**.
 
@@ -510,7 +510,7 @@ Theo kiểu **Conventional Commits** (khớp với lịch sử repo hiện có):
 - Dòng đầu: **tiếng Anh**, viết thường, thể mệnh lệnh ("add", "fix", không phải "added"), **≤ 72 ký tự**, không dấu chấm cuối. Không có khoảng trắng trước dấu hai chấm (khác vài commit cũ như `refactor : ...`).
 - **Một commit = một thay đổi có ý nghĩa**, biên dịch được. Không gộp việc không liên quan vào một commit.
 - **Tuyệt đối không có** dòng `Co-Authored-By`, không có dòng "Generated with ..." hay bất kỳ ghi chú nào về công cụ AI. Tác giả commit là tài khoản git của chủ dự án.
-- Commit merge dùng mô tả mặc định rõ ràng: `merge feature/catalog-category-tree into feature/manh`.
+- Commit merge dùng mô tả mặc định rõ ràng: `merge feature/category into feature/manh`.
 
 Ví dụ:
 ```
