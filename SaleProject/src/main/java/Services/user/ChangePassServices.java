@@ -4,6 +4,7 @@ import DTO.ChangePassDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Model.Users;
+import Util.PasswordRules;
 import Repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,6 +30,10 @@ public class ChangePassServices {
         }
         if(!changePassDTO.getNewPassword().equals(changePassDTO.getNewPasswordConfirm())){
             throw new AppException(ErrorCode.NEW_PASS_IS_NOT_CONFIRMED);
+        }
+        // Kiểm tra độ mạnh của mật khẩu mới
+        if (!PasswordRules.isValid(changePassDTO.getNewPassword())) {
+            throw new AppException(ErrorCode.INVALID_PASSWORD_SYNTAX);
         }
         users.setPassword(passwordEncoder.encode(changePassDTO.getNewPassword()));
         userRepository.save(users);

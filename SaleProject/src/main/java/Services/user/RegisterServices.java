@@ -2,6 +2,7 @@ package Services.user;
 
 import DTO.RegisterDTO;
 import Exceptions.AppException;
+import Util.PasswordRules;
 import Model.Users;
 import Repository.user.UserRepository;
 import Services.email.EmailService;
@@ -38,6 +39,10 @@ public class RegisterServices {
         }
         if (!registerDTO.getConfirmPassword().equals(registerDTO.getPassword())) {
             throw new AppException(ErrorCode.INVALID_CONFIRM_PASSWORD);
+        }
+        // Kiểm tra độ mạnh của mật khẩu
+        if (!PasswordRules.isValid(registerDTO.getPassword())) {
+            throw new AppException(ErrorCode.INVALID_PASSWORD_SYNTAX);
         }
         Users users = new Users();
         users.setUser_name(registerDTO.getUsername());
