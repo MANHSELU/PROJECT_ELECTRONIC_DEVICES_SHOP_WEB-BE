@@ -16,12 +16,10 @@ interface FilterPanelProps {
   onClear: () => void
 }
 
-// Thanh lọc thông số: hãng, giá, thông số kỹ thuật, còn hàng
 export default function FilterPanel(props: FilterPanelProps) {
   const [minText, setMinText] = useState<string>(props.minPrice)
   const [maxText, setMaxText] = useState<string>(props.maxPrice)
 
-  // Đồng bộ ô giá khi URL đổi (ví dụ bấm Xóa bộ lọc)
   useEffect(() => {
     setMinText(props.minPrice)
     setMaxText(props.maxPrice)
@@ -37,13 +35,13 @@ export default function FilterPanel(props: FilterPanelProps) {
 
   return (
     <div className="space-y-5">
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm text-ink">
         <input type="checkbox" checked={props.inStock} onChange={(event) => props.onToggleInStock(event.target.checked)} />
         Chỉ hiện hàng còn
       </label>
 
       <fieldset>
-        <legend className="mb-2 font-bold text-heading">Giá (₫)</legend>
+        <legend className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Giá (₫)</legend>
         <div className="flex items-center gap-2">
           <input
             type="number"
@@ -72,9 +70,9 @@ export default function FilterPanel(props: FilterPanelProps) {
 
       {props.filters && props.filters.manufacturers.length > 0 && (
         <fieldset>
-          <legend className="mb-2 font-bold text-heading">Hãng sản xuất</legend>
+          <legend className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Hãng sản xuất</legend>
           {props.filters.manufacturers.map((item) => (
-            <label key={item.value} className="flex items-center gap-2 py-0.5 text-sm">
+            <label key={item.value} className="flex items-center gap-2 py-0.5 text-sm text-ink hover:text-accent">
               <input
                 type="checkbox"
                 checked={props.manufacturers.includes(item.value)}
@@ -90,9 +88,9 @@ export default function FilterPanel(props: FilterPanelProps) {
       {props.filters &&
         props.filters.attributes.map((attribute) => (
           <fieldset key={attribute.name}>
-            <legend className="mb-2 font-bold text-heading">{attribute.name}</legend>
+            <legend className="mb-2 font-display font-bold uppercase tracking-wide text-heading">{attribute.name}</legend>
             {attribute.values.map((item) => (
-              <label key={item.value} className="flex items-center gap-2 py-0.5 text-sm">
+              <label key={item.value} className="flex items-center gap-2 py-0.5 text-sm text-ink hover:text-accent">
                 <input
                   type="checkbox"
                   checked={isAttributeChecked(attribute.name, item.value)}

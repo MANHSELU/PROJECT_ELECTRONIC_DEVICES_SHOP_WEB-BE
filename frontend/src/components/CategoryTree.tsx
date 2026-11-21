@@ -6,18 +6,17 @@ interface CategoryTreeProps {
   onSelect: (id: number | null) => void
 }
 
-// Vẽ một danh mục và các danh mục con (thụt vào theo cấp)
 function renderNode(node: CategoryNode, level: number, selectedId: number | null, onSelect: (id: number | null) => void) {
   let weightClass = ''
   if (node.id === selectedId) {
-    weightClass = 'font-bold text-heading underline'
+    weightClass = 'border-l-2 border-accent bg-soft font-bold text-accent'
   }
   return (
     <li key={node.id}>
       <button
         type="button"
         onClick={() => onSelect(node.id)}
-        className={'block w-full py-1 text-left text-sm hover:text-info ' + weightClass}
+        className={'block w-full py-1 text-left text-sm text-ink hover:text-accent ' + weightClass}
         style={{ paddingLeft: level * 12 }}
         aria-current={node.id === selectedId ? 'true' : undefined}
       >
@@ -30,17 +29,16 @@ function renderNode(node: CategoryNode, level: number, selectedId: number | null
   )
 }
 
-// Cây danh mục ở thanh bên trái
 export default function CategoryTree({ categories, selectedId, onSelect }: CategoryTreeProps) {
   return (
     <div>
-      <h2 className="mb-2 font-bold text-heading">Danh mục</h2>
+      <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Danh mục</h2>
       <ul>
         <li>
           <button
             type="button"
             onClick={() => onSelect(null)}
-            className={'block w-full py-1 text-left text-sm hover:text-info ' + (selectedId === null ? 'font-bold text-heading underline' : '')}
+            className={'block w-full py-1 text-left text-sm hover:text-accent ' + (selectedId === null ? 'border-l-2 border-accent bg-soft font-bold text-accent' : '')}
           >
             Tất cả
           </button>
