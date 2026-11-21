@@ -23,6 +23,8 @@ public class OrderCancelService {
     private OrderStatusHistoryRepository historyRepository;
     @Autowired
     private ProductRepository productRepository;
+    @Autowired
+    private OrderEmailService orderEmailService;
 
     @Transactional
     public void cancelOrder(int orderId, String changedBy, String note) {
@@ -39,6 +41,8 @@ public class OrderCancelService {
         orderRepository.save(order);
         // Ghi lịch sử đổi trạng thái
         writeHistory(order, oldStatus, Order.Status.CANCELLED, changedBy, note);
+        // Gửi email báo đơn đã hủy (kèm lý do nếu có)
+        orderEmailService.sendStatusChanged(order, note);
     }
 
     public void writeHistory(Order order, Order.Status from, Order.Status to, String changedBy, String note) {

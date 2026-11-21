@@ -34,6 +34,8 @@ public class AdminOrderServiceImpl implements AdminOrderService {
     private OrderMapper orderMapper;
     @Autowired
     private OrderCancelService orderCancelService;
+    @Autowired
+    private OrderEmailService orderEmailService;
 
     @Override
     @Transactional(readOnly = true)
@@ -64,6 +66,8 @@ public class AdminOrderServiceImpl implements AdminOrderService {
             orderCancelService.cancelOrder(orderId, adminEmail, request.getNote());
         } else {
             changeStatus(order, request.getStatus(), adminEmail, request.getNote());
+            // Gửi email báo đổi trạng thái (xác nhận, giao hàng, đã giao)
+            orderEmailService.sendStatusChanged(order, request.getNote());
         }
         return toOrderDTO(findOrder(orderId));
     }

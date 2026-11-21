@@ -53,6 +53,8 @@ public class OrderServiceImpl implements OrderService {
     private OrderMapper orderMapper;
     @Autowired
     private OrderCancelService orderCancelService;
+    @Autowired
+    private OrderEmailService orderEmailService;
 
     @Value("${shop.shipping-fee:30000}")
     private BigDecimal shippingFee;
@@ -84,6 +86,8 @@ public class OrderServiceImpl implements OrderService {
         // Xóa các dòng giỏ hàng đã đặt và ghi lịch sử đầu tiên
         shoppingCartRepository.deleteAll(cartLines);
         orderCancelService.writeHistory(order, null, Order.Status.PENDING, user.getEmail(), "Tạo đơn hàng");
+        // Gửi email xác nhận đơn (lỗi gửi mail không ảnh hưởng đơn)
+        orderEmailService.sendOrderCreated(order);
         return toOrderDTO(order);
     }
 
