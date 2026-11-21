@@ -18,7 +18,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<?> handleApp(AppException ex) {
         ErrorCode code = ex.getErrorCode();
         return ResponseEntity.status(code.getStatusCode())
-                .body(Map.of("code", code.getCode(), "message", code.getMessage()));
+                .body(Map.of("code", code.getCode(), "message", ex.getMessage()));
     }
 
     // Chưa đăng nhập thì trả 401, đã đăng nhập nhưng sai quyền thì trả 403

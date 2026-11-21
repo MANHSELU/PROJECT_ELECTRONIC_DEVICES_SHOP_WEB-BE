@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Products, Integer>, JpaSpecificationExecutor<Products> {
@@ -22,4 +24,20 @@ public interface ProductRepository extends JpaRepository<Products, Integer>, Jpa
     @Modifying
     @Query("update Products p set p.quantity = p.quantity + :qty where p.product_id = :id")
     int increaseStock(@Param("id") int id, @Param("qty") int qty);
+
+    // Kiểm tra trùng SKU khi tạo mới
+    boolean existsBySku(String sku);
+
+    // Kiểm tra trùng SKU khi sửa (bỏ qua chính sản phẩm đang sửa)
+    @Query("select count(p) > 0 from Products p where p.sku = :sku and p.product_id <> :id")
+    boolean existsSkuOfOtherProduct(@Param("sku") String sku, @Param("id") int id);
+
+    // Danh sách cho admin: gồm cả sản phẩm ẩn; keyword rỗng và categoryId = 0 nghĩa là không lọc
+    @Query("select p from Products p where "
+            + "(lower(p.product_name) like lower(concat('%', :keyword, '%')) "
+            + "or lower(p.sku) like lower(concat('%', :keyword, '%'))) "
+            + "and (:categoryId = 0 or p.category.category_id = :categoryId)")
+    Page<Products> searchForAdmin(@Param("keyword") String keyword,
+                                  @Param("categoryId") int categoryId,
+                                  Pageable pageable);
 }

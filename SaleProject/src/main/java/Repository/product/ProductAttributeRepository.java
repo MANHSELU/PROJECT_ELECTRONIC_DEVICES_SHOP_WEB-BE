@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface ProductAttributeRepository extends JpaRepository<ProductAttribute, Integer> {
     List<ProductAttribute> findByProduct(Model.Products product);
+
+    void deleteByProduct(Model.Products product);
 }

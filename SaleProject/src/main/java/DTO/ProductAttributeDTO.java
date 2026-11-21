@@ -6,6 +6,10 @@ public class ProductAttributeDTO {
     private String value;
     private String unit;
 
+    // Constructor rỗng để Spring đọc được JSON gửi lên
+    public ProductAttributeDTO() {
+    }
+
     public ProductAttributeDTO(String name, String value, String unit) {
         this.name = name;
         this.value = value;
