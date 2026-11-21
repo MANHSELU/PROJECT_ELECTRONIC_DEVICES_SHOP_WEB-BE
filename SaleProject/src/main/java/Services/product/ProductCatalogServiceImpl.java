@@ -19,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +46,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
     public ProductPageDTO searchProducts(ProductSearchDTO search) {
         // Kiểm tra tham số ở đầu hàm
         validatePaging(search);
-        Sort sort = createSort(search.getSort());
+        checkSortName(search.getSort());
 
         // Danh mục được chọn thì lấy luôn các danh mục con
         List<Integer> categoryIds = null;
@@ -56,7 +55,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         }
 
         // Truy vấn một trang sản phẩm theo điều kiện lọc
-        Pageable pageable = PageRequest.of(search.getPage(), search.getSize(), sort);
+        Pageable pageable = PageRequest.of(search.getPage(), search.getSize());
         Page<Products> page = productRepository.findAll(ProductSpecs.search(search, categoryIds), pageable);
 
         List<ProductListItemDTO> content = toListItems(page.getContent());
@@ -82,10 +81,9 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
     @Override
     @Transactional(readOnly = true)
     public List<ProductListItemDTO> getTopProducts() {
-        // Bán chạy nhất trước, bằng nhau thì mới nhất trước
-        Sort sort = Sort.by(Sort.Order.desc("sold_count"), Sort.Order.desc("created_at"));
-        Pageable pageable = PageRequest.of(0, TOP_PRODUCT_LIMIT, sort);
-        Page<Products> page = productRepository.findAll(ProductSpecs.activeOnly(), pageable);
+        // Bán chạy nhất trước, bằng nhau thì mới nhất trước (việc sắp xếp nằm trong ProductSpecs)
+        Pageable pageable = PageRequest.of(0, TOP_PRODUCT_LIMIT);
+        Page<Products> page = productRepository.findAll(ProductSpecs.topProducts(), pageable);
         return toListItems(page.getContent());
     }
 
@@ -98,26 +96,14 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         }
     }
 
-    // Đổi giá trị sort của người dùng thành Sort của Spring
-    private Sort createSort(String sortName) {
-        Sort.Order byId = Sort.Order.desc("product_id");
-        if (sortName == null || sortName.equals("newest")) {
-            return Sort.by(Sort.Order.desc("created_at"), byId);
+    // Chỉ cho phép các giá trị sort đã định nghĩa, còn lại báo lỗi 400
+    private void checkSortName(String sortName) {
+        if (sortName == null) {
+            return;
         }
-        if (sortName.equals("price_asc")) {
-            return Sort.by(Sort.Order.asc("product_price"), byId);
-        }
-        if (sortName.equals("price_desc")) {
-            return Sort.by(Sort.Order.desc("product_price"), byId);
-        }
-        if (sortName.equals("name_asc")) {
-            return Sort.by(Sort.Order.asc("product_name"), byId);
-        }
-        if (sortName.equals("name_desc")) {
-            return Sort.by(Sort.Order.desc("product_name"), byId);
-        }
-        if (sortName.equals("best_selling")) {
-            return Sort.by(Sort.Order.desc("sold_count"), Sort.Order.desc("created_at"), byId);
+        if (sortName.equals("newest") || sortName.equals("price_asc") || sortName.equals("price_desc")
+                || sortName.equals("name_asc") || sortName.equals("name_desc") || sortName.equals("best_selling")) {
+            return;
         }
         throw new AppException(ErrorCode.INVALID_SORT);
     }

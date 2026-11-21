@@ -19,13 +19,13 @@ import Repository.product.OrderStatusHistoryRepository;
 import Repository.product.ProductRepository;
 import Repository.product.ShoppingCartRepository;
 import Repository.user.UserRepository;
+import Util.OrderSpecs;
 import Util.OrderStatusRules;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,8 +94,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderPageDTO getMyOrders(String email, int page, int size) {
         Users user = findUser(email);
-        Pageable pageable = PageRequest.of(fixPage(page), fixSize(size), Sort.by(Sort.Direction.DESC, "order_id"));
-        Page<Order> orderPage = orderRepository.findByUsers(user, pageable);
+        Pageable pageable = PageRequest.of(fixPage(page), fixSize(size));
+        Page<Order> orderPage = orderRepository.findAll(OrderSpecs.forUser(user), pageable);
         return orderMapper.toPageDTO(orderPage);
     }
 

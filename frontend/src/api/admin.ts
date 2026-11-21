@@ -138,7 +138,16 @@ export function updateOrderPayment(id: number, paymentStatus: PaymentStatus): Pr
 }
 
 // ===== Người dùng =====
-export function getAdminUsers(keyword: string, status: string, page: number, size: number): Promise<AdminUserPage> {
+// Dạng dữ liệu backend trả về cho danh sách người dùng
+interface AdminUserPageResponse {
+  content: AdminUserPage['items']
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+export async function getAdminUsers(keyword: string, status: string, page: number, size: number): Promise<AdminUserPage> {
   let url = '/api/admin/users?page=' + page + '&size=' + size
   if (keyword !== '') {
     url = url + '&keyword=' + encodeURIComponent(keyword)
@@ -146,7 +155,15 @@ export function getAdminUsers(keyword: string, status: string, page: number, siz
   if (status !== '') {
     url = url + '&status=' + status
   }
-  return request<AdminUserPage>('GET', url)
+  // Backend trả { content, page, size, totalElements, totalPages }, trang dùng tên "items"
+  const data = await request<AdminUserPageResponse>('GET', url)
+  return {
+    items: data.content,
+    page: data.page,
+    size: data.size,
+    totalElements: data.totalElements,
+    totalPages: data.totalPages,
+  }
 }
 
 export function banUser(id: number): Promise<unknown> {
