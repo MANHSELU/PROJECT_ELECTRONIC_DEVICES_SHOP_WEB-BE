@@ -23,11 +23,9 @@ export default function OrderDetailPage() {
   const [error, setError] = useState<string>('')
   const [busy, setBusy] = useState<boolean>(false)
 
-  // ?created=1 sau khi đặt hàng, ?payment=success|failed sau khi trả về từ VNPay
   const justCreated = searchParams.get('created') === '1'
   const paymentResult = searchParams.get('payment')
 
-  // Tải đơn hàng, và thông tin chuyển khoản nếu cần
   async function loadOrder() {
     try {
       const data = await getOrder(orderId)
@@ -61,7 +59,6 @@ export default function OrderDetailPage() {
     setBusy(false)
   }
 
-  // Lấy link VNPay rồi chuyển trình duyệt sang cổng thanh toán
   async function handlePayVnpay() {
     setBusy(true)
     try {
@@ -86,7 +83,6 @@ export default function OrderDetailPage() {
   }
 
   const canPayVnpay = order.paymentMethod === 'VNPAY' && order.paymentStatus !== 'PAID' && order.status === 'PENDING'
-  // total = tạm tính - giảm giá + phí ship, nên tạm tính = total - ship + giảm giá
   const discountAmount = order.discountAmount ?? 0
   const subtotal = order.totalPrice - order.shippingFee + discountAmount
 
@@ -98,8 +94,8 @@ export default function OrderDetailPage() {
         <Alert type="error" text="Thanh toán VNPay không thành công. Bạn có thể thử thanh toán lại." />
       )}
 
-      <h1 className="text-2xl font-bold text-heading">
-        Đơn hàng <span className="font-mono">{order.orderCode}</span>
+      <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading md:text-3xl">
+        Đơn hàng <span className="text-gradient font-mono">{order.orderCode}</span>
       </h1>
       <p className="mt-1 text-sm text-muted">
         Đặt lúc {formatDateTime(order.createdAt)} | Trạng thái: <strong>{statusLabel(order.status)}</strong> | {paymentMethodLabel(order.paymentMethod)}:{' '}
@@ -107,64 +103,64 @@ export default function OrderDetailPage() {
       </p>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <section className="rounded-lg border border-line bg-card p-4">
-          <h2 className="mb-2 font-bold text-heading">Giao tới</h2>
-          <p>{order.receiverName}</p>
-          <p className="font-mono text-sm">{order.receiverPhone}</p>
+        <section className="notch border border-line bg-card p-4">
+          <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Giao tới</h2>
+          <p className="text-ink">{order.receiverName}</p>
+          <p className="font-mono text-sm text-ink">{order.receiverPhone}</p>
           <p className="text-sm text-muted">{order.shippingAddress}</p>
           {order.trackingCode && (
-            <p className="mt-2 text-sm">
+            <p className="mt-2 text-sm text-ink">
               Vận đơn: <span className="font-mono">{order.trackingCode}</span> {order.shippingUnit ?? ''}
             </p>
           )}
         </section>
 
-        <section className="rounded-lg border border-line bg-card p-4">
-          <h2 className="mb-2 font-bold text-heading">Trạng thái đơn hàng</h2>
+        <section className="notch border border-line bg-card p-4">
+          <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Trạng thái đơn hàng</h2>
           <OrderTimeline history={order.history} />
         </section>
       </div>
 
-      <section className="mt-6 rounded-lg border border-line bg-card p-4">
-        <h2 className="mb-2 font-bold text-heading">Sản phẩm</h2>
-        <ul className="space-y-1 text-sm">
+      <section className="mt-6 notch border border-line bg-card p-4">
+        <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Sản phẩm</h2>
+        <ul className="space-y-1 text-sm text-ink">
           {order.items.map((item) => (
             <li key={item.productId} className="flex justify-between gap-2">
-              <Link to={'/products/' + item.productId} className="hover:underline">
+              <Link to={'/products/' + item.productId} className="hover:text-accent">
                 {item.productName} <span className="font-mono text-muted">x{item.quantity}</span>
               </Link>
               <Price value={item.lineTotal} />
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex justify-between border-t border-line pt-2 text-sm">
+        <div className="mt-3 flex justify-between border-t border-line pt-2 text-sm text-ink">
           <span>Tạm tính</span>
           <Price value={subtotal} />
         </div>
         {discountAmount > 0 && (
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between text-sm text-success">
             <span>Giảm giá{order.voucherCode ? ' (' + order.voucherCode + ')' : ''}</span>
             <span>
               - <Price value={discountAmount} />
             </span>
           </div>
         )}
-        <div className="flex justify-between text-sm">
+        <div className="flex justify-between text-sm text-ink">
           <span>Phí vận chuyển</span>
           <Price value={order.shippingFee} />
         </div>
-        <div className="flex justify-between text-lg font-bold">
+        <div className="flex justify-between border-t border-line pt-2 text-lg font-bold text-heading">
           <span>Tổng cộng</span>
-          <Price value={order.totalPrice} className="text-heading" />
+          <Price value={order.totalPrice} className="text-gradient text-xl" />
         </div>
       </section>
 
       {paymentInfo !== null && (
-        <section className="mt-6 rounded-lg border border-line bg-card p-4">
-          <h2 className="mb-2 font-bold text-heading">Chuyển khoản ngân hàng</h2>
+        <section className="mt-6 notch border border-line bg-card p-4">
+          <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Chuyển khoản ngân hàng</h2>
           <div className="flex flex-wrap gap-6">
-            <img src={paymentInfo.qrImageUrl} alt="Mã VietQR để chuyển khoản" className="h-48 w-48 object-contain" />
-            <dl className="space-y-1 text-sm">
+            <img src={paymentInfo.qrImageUrl} alt="Mã VietQR để chuyển khoản" className="h-48 w-48 bg-white object-contain p-1" />
+            <dl className="space-y-1 text-sm text-ink">
               <div>Ngân hàng: <span className="font-mono">{paymentInfo.bankName}</span></div>
               <div>Số tài khoản: <span className="font-mono">{paymentInfo.accountNumber}</span></div>
               <div>Chủ tài khoản: <span className="font-mono">{paymentInfo.accountOwner}</span></div>
@@ -186,7 +182,7 @@ export default function OrderDetailPage() {
             Hủy đơn hàng
           </Button>
         )}
-        <Link to="/orders" className="text-info underline">
+        <Link to="/orders" className="text-accent underline">
           Xem tất cả đơn hàng
         </Link>
       </div>

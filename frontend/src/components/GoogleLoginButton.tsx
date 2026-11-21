@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { getCurrentTheme } from '../utils/theme'
 
-// Khai báo tối thiểu cho thư viện Google Identity Services (nạp bằng thẻ script)
 interface GoogleCredentialResponse {
   credential: string
 }
@@ -23,7 +22,6 @@ declare global {
 
 const GSI_URL = 'https://accounts.google.com/gsi/client'
 
-// Nút "Đăng nhập bằng Google": chỉ hiện khi backend có clientId
 export default function GoogleLoginButton({ onError }: { onError: (text: string) => void }) {
   const [clientId, setClientId] = useState<string>('')
   const buttonRef = useRef<HTMLDivElement>(null)
@@ -31,7 +29,6 @@ export default function GoogleLoginButton({ onError }: { onError: (text: string)
   const { refreshUser } = useAuth()
   const { showToast } = useToast()
 
-  // Bước 1: hỏi backend xem đã cấu hình Google chưa, lỗi thì không hiện gì
   useEffect(() => {
     async function loadConfig() {
       try {
@@ -46,7 +43,6 @@ export default function GoogleLoginButton({ onError }: { onError: (text: string)
     loadConfig()
   }, [])
 
-  // Bước 2: có clientId thì nạp thư viện Google rồi vẽ nút chính thức
   useEffect(() => {
     if (clientId === '') {
       return
@@ -84,7 +80,6 @@ export default function GoogleLoginButton({ onError }: { onError: (text: string)
       })
     }
 
-    // Đã nạp script trước đó thì dùng lại
     if (window.google) {
       renderButton()
       return
@@ -102,8 +97,8 @@ export default function GoogleLoginButton({ onError }: { onError: (text: string)
   }
 
   return (
-    <div className="mt-4 border-t border-line pt-4">
-      <p className="mb-2 text-center text-sm text-muted">Hoặc đăng nhập bằng Google</p>
+    <div className="mt-5 border-t border-line pt-4">
+      <p className="mb-3 flex items-center justify-center gap-2 text-sm text-muted"><span className="h-px w-8 bg-line" aria-hidden="true" />Hoặc đăng nhập bằng Google<span className="h-px w-8 bg-line" aria-hidden="true" /></p>
       <div ref={buttonRef} className="flex justify-center" aria-label="Đăng nhập bằng Google"></div>
     </div>
   )

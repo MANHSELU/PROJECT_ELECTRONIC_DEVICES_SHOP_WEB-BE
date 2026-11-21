@@ -9,17 +9,14 @@ interface ChatPanelProps {
   messages: ChatMessage[]
   loading: boolean
   error: string
-  // Gửi tin; trả về true nếu gửi thành công (để xóa ô nhập)
   onSend: (content: string) => Promise<boolean>
 }
 
-// Khung chat dùng chung cho khách và admin
 export default function ChatPanel({ messages, loading, error, onSend }: ChatPanelProps) {
   const [text, setText] = useState<string>('')
   const [sending, setSending] = useState<boolean>(false)
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
-  // Tự cuộn xuống cuối khi số tin nhắn thay đổi
   useEffect(() => {
     if (bottomRef.current !== null) {
       bottomRef.current.scrollIntoView({ block: 'end' })
@@ -44,7 +41,6 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
     submit()
   }
 
-  // Enter để gửi, Shift+Enter xuống dòng
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
@@ -53,7 +49,7 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
   }
 
   return (
-    <div className="flex h-full min-h-[400px] flex-col rounded border border-line bg-card">
+    <div className="notch flex h-full min-h-[400px] flex-col border border-line bg-card">
       <div className="flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite">
         {loading && <p className="text-muted">Đang tải tin nhắn...</p>}
         {!loading && messages.length === 0 && error === '' && (
@@ -61,16 +57,16 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
         )}
         {messages.map((message) => {
           let rowClass = 'flex justify-start'
-          let bubbleClass = 'bg-soft text-ink'
+          let bubbleClass = 'border border-line bg-soft text-ink'
           if (message.fromMe) {
             rowClass = 'flex justify-end'
-            bubbleClass = 'bg-navy text-white'
+            bubbleClass = 'bg-accent text-on-fill'
           }
           return (
             <div key={message.id} className={rowClass}>
-              <div className={'max-w-[80%] rounded px-3 py-2 ' + bubbleClass}>
+              <div className={'notch-sm max-w-[80%] px-3 py-2 ' + bubbleClass}>
                 <p className="whitespace-pre-wrap break-words">{message.content}</p>
-                <p className="mt-1 font-mono text-xs opacity-80">{formatDateTime(message.createdAt)}</p>
+                <p className="mt-1 font-mono text-xs opacity-90">{formatDateTime(message.createdAt)}</p>
               </div>
             </div>
           )
@@ -92,7 +88,7 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
             maxLength={1000}
             rows={2}
             placeholder="Nhập tin nhắn (Enter để gửi)"
-            className="flex-1 rounded border border-line-strong px-3 py-2"
+            className="input-field flex-1"
           />
           <Button type="submit" variant="primary" disabled={sending || text.trim() === ''}>
             Gửi

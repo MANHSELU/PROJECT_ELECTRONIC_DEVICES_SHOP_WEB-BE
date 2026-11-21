@@ -5,11 +5,10 @@ interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string
 }
 
-// Một ô nhập có nhãn (label gắn với input để hỗ trợ trình đọc màn hình)
 export default function FormField({ label, id, ...rest }: FormFieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold text-ink">
+      <label htmlFor={id} className="mb-1 block font-display text-sm font-semibold uppercase tracking-wide text-heading">
         {label}
       </label>
       <input id={id} className="input-field" {...rest} />

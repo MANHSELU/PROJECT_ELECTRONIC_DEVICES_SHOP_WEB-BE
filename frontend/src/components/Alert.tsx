@@ -1,4 +1,3 @@
-// Hộp thông báo trong form (kèm chữ, không chỉ dùng màu)
 export default function Alert({ type, text }: { type: 'success' | 'error'; text: string }) {
   let colorClass = 'border-success text-success'
   let label = 'Thành công: '
@@ -7,7 +6,7 @@ export default function Alert({ type, text }: { type: 'success' | 'error'; text:
     label = 'Lỗi: '
   }
   return (
-    <p role="alert" className={'mb-4 rounded border bg-card p-3 text-sm ' + colorClass}>
+    <p role="alert" className={'notch-sm mb-4 border bg-soft p-3 text-sm ' + colorClass}>
       <strong>{label}</strong>
       {text}
     </p>

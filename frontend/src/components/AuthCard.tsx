@@ -1,12 +1,19 @@
 import type { ReactNode } from 'react'
 
-// Khung thẻ trắng ở giữa trang cho các form đăng nhập/đăng ký
 export default function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <div className="rounded-lg border border-line bg-card p-6 shadow-sm">
-        <h1 className="mb-4 text-2xl font-bold text-heading">{title}</h1>
-        {children}
+    <div className="relative mx-auto max-w-md px-4 py-12">
+      <div className="hero-grid-wrap opacity-60" aria-hidden="true">
+        <div className="hero-grid" />
+      </div>
+      <div className="gradient-card relative z-10">
+        <div className="m-px p-6 md:p-8">
+          <h1 className="mb-5 flex items-center gap-3 font-display text-2xl font-bold uppercase tracking-wide text-heading">
+            <span className="h-7 w-1.5 bg-brand-gradient" aria-hidden="true" />
+            {title}
+          </h1>
+          {children}
+        </div>
       </div>
     </div>
   )

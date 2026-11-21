@@ -72,6 +72,14 @@
     box-shadow: 0 0 0 4px rgb(var(--color-glow) / 0.25);
   }
 
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: rgb(var(--color-accent));
+    cursor: pointer;
+  }
+
   ::selection {
     background: #22d3ee;
     color: #07080d;

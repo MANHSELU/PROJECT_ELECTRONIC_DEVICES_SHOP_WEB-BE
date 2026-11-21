@@ -20,7 +20,6 @@ export default function LoginPage() {
   const { refreshUser } = useAuth()
   const { showToast } = useToast()
 
-  // Backend chuyển về /common/login?verified=true sau khi xác thực email
   const verified = searchParams.get('verified') === 'true'
 
   async function handleSubmit(event: FormEvent) {
@@ -28,9 +27,7 @@ export default function LoginPage() {
     setErrorText('')
     setSubmitting(true)
     try {
-      // Gọi API đăng nhập, cookie được backend set
       await login({ email: email, password: password })
-      // Tải lại thông tin người dùng rồi về trang chủ
       await refreshUser()
       showToast('success', 'Đăng nhập thành công')
       navigate('/')
@@ -70,11 +67,11 @@ export default function LoginPage() {
         </Button>
       </form>
       <GoogleLoginButton onError={setErrorText} />
-      <div className="mt-4 flex justify-between text-sm text-info">
-        <Link to="/forgot-password" className="underline">
+      <div className="mt-4 flex justify-between text-sm">
+        <Link to="/forgot-password" className="text-accent underline hover:text-accent-hover">
           Quên mật khẩu?
         </Link>
-        <Link to="/register" className="underline">
+        <Link to="/register" className="text-accent underline hover:text-accent-hover">
           Tạo tài khoản
         </Link>
       </div>

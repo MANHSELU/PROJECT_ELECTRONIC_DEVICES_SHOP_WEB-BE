@@ -6,7 +6,6 @@ interface PaginationProps {
   onChange: (page: number) => void
 }
 
-// Phân trang đơn giản: Trước / Sau (page bắt đầu từ 0)
 export default function Pagination({ page, totalPages, onChange }: PaginationProps) {
   if (totalPages <= 1) {
     return null
@@ -16,7 +15,7 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
       <Button type="button" disabled={page <= 0} onClick={() => onChange(page - 1)}>
         Trang trước
       </Button>
-      <span className="font-mono text-sm text-muted">
+      <span className="notch-sm border border-line bg-card px-3 py-1.5 font-mono text-sm text-heading">
         {page + 1} / {totalPages}
       </span>
       <Button type="button" disabled={page >= totalPages - 1} onClick={() => onChange(page + 1)}>

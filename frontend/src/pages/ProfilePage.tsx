@@ -19,19 +19,16 @@ export default function ProfilePage() {
   const { user, refreshUser } = useAuth()
   const { showToast } = useToast()
 
-  // Form cập nhật hồ sơ
   const [userName, setUserName] = useState<string>('')
   const [phone, setPhone] = useState<string>('')
   const [address, setAddress] = useState<string>('')
   const [profileError, setProfileError] = useState<string>('')
 
-  // Form đổi mật khẩu
   const [oldPassword, setOldPassword] = useState<string>('')
   const [newPassword, setNewPassword] = useState<string>('')
   const [newPasswordConfirm, setNewPasswordConfirm] = useState<string>('')
   const [passError, setPassError] = useState<string>('')
 
-  // Điền sẵn dữ liệu hiện tại vào form khi user đã tải xong
   useEffect(() => {
     if (user !== null) {
       setUserName(user.userName)
@@ -84,10 +81,10 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold text-heading">Hồ sơ của tôi</h1>
+      <h1 className="mb-6 font-display text-2xl font-bold uppercase tracking-wide text-heading md:text-3xl">Hồ sơ của tôi</h1>
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-lg border border-line bg-card p-6">
-          <h2 className="mb-4 text-lg font-semibold">Thông tin cá nhân</h2>
+        <section className="notch border border-line bg-card p-6">
+          <h2 className="mb-4 flex items-center gap-3 font-display text-lg font-bold uppercase tracking-wide text-heading"><span className="h-5 w-1.5 bg-brand-gradient" aria-hidden="true" />Thông tin cá nhân</h2>
           {profileError !== '' && <Alert type="error" text={profileError} />}
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             <FormField id="profile-email" label="Email" value={user.email} disabled readOnly />
@@ -116,8 +113,8 @@ export default function ProfilePage() {
           </form>
         </section>
 
-        <section className="rounded-lg border border-line bg-card p-6">
-          <h2 className="mb-4 text-lg font-semibold">Đổi mật khẩu</h2>
+        <section className="notch border border-line bg-card p-6">
+          <h2 className="mb-4 flex items-center gap-3 font-display text-lg font-bold uppercase tracking-wide text-heading"><span className="h-5 w-1.5 bg-brand-gradient" aria-hidden="true" />Đổi mật khẩu</h2>
           {passError !== '' && <Alert type="error" text={passError} />}
           <form onSubmit={handleChangePass} className="space-y-4">
             <FormField
@@ -148,7 +145,6 @@ export default function ProfilePage() {
           </form>
         </section>
 
-        {/* Sổ địa chỉ */}
         <AddressBook />
       </div>
     </div>

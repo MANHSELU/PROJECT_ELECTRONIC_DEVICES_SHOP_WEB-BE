@@ -16,7 +16,6 @@ interface AddToCartButtonProps {
 
 type ButtonState = 'idle' | 'loading' | 'done'
 
-// Nút thêm vào giỏ: hiệu ứng dấu tích chỉ chạy SAU khi API trả thành công
 export default function AddToCartButton({ productId, quantity, disabled }: AddToCartButtonProps) {
   const { user } = useAuth()
   const { refreshCart } = useCart()
@@ -25,7 +24,6 @@ export default function AddToCartButton({ productId, quantity, disabled }: AddTo
   const [state, setState] = useState<ButtonState>('idle')
 
   async function handleClick() {
-    // Chưa đăng nhập thì chuyển sang trang đăng nhập
     if (user === null) {
       navigate('/common/login')
       return

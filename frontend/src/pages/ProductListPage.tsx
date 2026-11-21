@@ -5,13 +5,13 @@ import CategoryTree from '../components/CategoryTree'
 import FilterPanel from '../components/FilterPanel'
 import Pagination from '../components/Pagination'
 import ProductCard from '../components/ProductCard'
+import Reveal from '../components/Reveal'
 import Skeleton from '../components/Skeleton'
 import type { CategoryFilters, CategoryNode, ProductPage } from '../types/product'
 import { getErrorText } from '../utils/errors'
 
 const PAGE_SIZE = 12
 
-// Đọc các thông số lọc dạng attr.<tên>=<giá trị> từ URL
 function readAttributes(params: URLSearchParams): Record<string, string[]> {
   const result: Record<string, string[]> = {}
   params.forEach((value, key) => {
@@ -35,7 +35,6 @@ export default function ProductListPage() {
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
 
-  // Đọc trạng thái từ URL (URL là nguồn dữ liệu duy nhất)
   const keyword = searchParams.get('keyword') ?? ''
   const categoryText = searchParams.get('categoryId')
   const categoryId = categoryText === null ? null : Number(categoryText)
@@ -48,14 +47,12 @@ export default function ProductListPage() {
   const page = Number(searchParams.get('page') ?? '0')
   const queryString = searchParams.toString()
 
-  // Tải cây danh mục một lần
   useEffect(() => {
     getCategories()
       .then((data) => setCategories(data))
       .catch((err) => setError(getErrorText(err)))
   }, [])
 
-  // Tải bộ lọc thông số khi đổi danh mục
   useEffect(() => {
     setFilters(null)
     if (categoryId === null) {
@@ -66,7 +63,6 @@ export default function ProductListPage() {
       .catch(() => setFilters(null))
   }, [categoryText])
 
-  // Tải danh sách sản phẩm mỗi khi URL đổi
   useEffect(() => {
     setLoading(true)
     setError('')
@@ -83,7 +79,6 @@ export default function ProductListPage() {
       })
   }, [queryString])
 
-  // Sao chép params hiện tại, đưa về trang đầu rồi cập nhật URL
   function copyParams(): URLSearchParams {
     const copy = new URLSearchParams(searchParams)
     copy.set('page', '0')
@@ -101,7 +96,6 @@ export default function ProductListPage() {
     setSearchParams(copy)
   }
 
-  // Bật/tắt một giá trị trong danh sách nhiều giá trị (hãng hoặc thông số)
   function toggleValue(key: string, value: string) {
     const copy = copyParams()
     const oldValues = copy.getAll(key)
@@ -155,7 +149,6 @@ export default function ProductListPage() {
     window.scrollTo(0, 0)
   }
 
-  // Xóa mọi bộ lọc nhưng giữ từ khóa và danh mục
   function handleClear() {
     const copy = new URLSearchParams()
     if (keyword !== '') {
@@ -169,7 +162,7 @@ export default function ProductListPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-heading">
+      <h1 className="mb-6 font-display text-2xl font-bold uppercase tracking-wide text-heading md:text-3xl">
         {keyword !== '' ? 'Kết quả cho "' + keyword + '"' : 'Sản phẩm'}
       </h1>
 
@@ -178,14 +171,14 @@ export default function ProductListPage() {
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className="mb-2 w-full rounded-md border border-line bg-card px-4 py-2 text-left font-semibold text-heading md:hidden"
+          className="notch-sm mb-2 w-full border border-line bg-card px-4 py-2 text-left font-display font-semibold uppercase tracking-wide text-heading hover:border-accent md:hidden"
         >
           {showFilters ? 'Ẩn bộ lọc' : 'Hiện bộ lọc và danh mục'}
         </button>
         <aside
           className={
             (showFilters ? 'block' : 'hidden') +
-            ' space-y-6 rounded-lg border border-line bg-card p-4 md:block'
+            ' notch space-y-6 border border-line bg-card/80 p-4 backdrop-blur md:block'
           }
         >
           <CategoryTree categories={categories} selectedId={categoryId} onSelect={handleSelectCategory} />
@@ -207,10 +200,10 @@ export default function ProductListPage() {
 
         <section>
           <div className="mb-4 flex items-center justify-between gap-4">
-            <p className="text-sm text-muted" aria-live="polite">
+            <p className="font-mono text-sm text-muted" aria-live="polite">
               {result !== null && !loading ? result.totalElements + ' sản phẩm' : 'Đang tải...'}
             </p>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm text-muted">
               Sắp xếp
               <select value={sort} onChange={(event) => handleSort(event.target.value)} className="input-field w-auto">
                 <option value="newest">Mới nhất</option>
@@ -224,7 +217,7 @@ export default function ProductListPage() {
           </div>
 
           {error !== '' && (
-            <p role="alert" className="mb-4 rounded border border-danger bg-card p-3 text-sm text-danger">
+            <p role="alert" className="notch-sm mb-4 border border-danger bg-card p-3 text-sm text-danger">
               <strong>Lỗi: </strong>
               {error}
             </p>
@@ -243,10 +236,14 @@ export default function ProductListPage() {
 
           {!loading && result !== null && (
             <>
-              {result.content.length === 0 && <p className="text-muted">Không tìm thấy sản phẩm phù hợp.</p>}
+              {result.content.length === 0 && (
+                <p className="notch border border-line bg-card p-8 text-center text-muted">Không tìm thấy sản phẩm phù hợp.</p>
+              )}
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                {result.content.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {result.content.map((product, index) => (
+                  <Reveal key={product.id} delay={(index % 3) * 70}>
+                    <ProductCard product={product} />
+                  </Reveal>
                 ))}
               </div>
               <Pagination page={page} totalPages={result.totalPages} onChange={handlePage} />
