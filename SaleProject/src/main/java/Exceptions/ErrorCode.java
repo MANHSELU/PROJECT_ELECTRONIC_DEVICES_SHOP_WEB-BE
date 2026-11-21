@@ -41,7 +41,21 @@ public enum ErrorCode {
     INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
     INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
     ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
-    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST),
+    PRODUCT_DATA_REQUIRED(6000, "Thiếu dữ liệu sản phẩm (phần data)", HttpStatus.BAD_REQUEST),
+    PRODUCT_NAME_INVALID(6001, "Tên sản phẩm bắt buộc và tối đa 255 ký tự", HttpStatus.BAD_REQUEST),
+    PRODUCT_SKU_REQUIRED(6002, "SKU là bắt buộc", HttpStatus.BAD_REQUEST),
+    PRODUCT_SKU_DUPLICATED(6003, "SKU đã tồn tại", HttpStatus.CONFLICT),
+    PRODUCT_PRICE_INVALID(6004, "Giá phải lớn hơn 0", HttpStatus.BAD_REQUEST),
+    PRODUCT_QUANTITY_INVALID(6005, "Số lượng tồn phải lớn hơn hoặc bằng 0", HttpStatus.BAD_REQUEST),
+    PRODUCT_DATASHEET_INVALID(6006, "Datasheet phải bắt đầu bằng http:// hoặc https://", HttpStatus.BAD_REQUEST),
+    PRODUCT_ATTRIBUTE_INVALID(6007, "Thông số không hợp lệ hoặc bị trùng tên", HttpStatus.BAD_REQUEST),
+    PRODUCT_MIN_ORDER_INVALID(6008, "Số lượng đặt tối thiểu phải lớn hơn hoặc bằng 1", HttpStatus.BAD_REQUEST),
+    PRODUCT_IMAGE_INVALID(6009, "Ảnh không hợp lệ (chỉ jpg/png/webp, tối đa 5MB, 1-8 ảnh)", HttpStatus.BAD_REQUEST),
+    PRODUCT_IMAGE_NOT_FOUND(6010, "Không tìm thấy ảnh của sản phẩm", HttpStatus.NOT_FOUND),
+    PRODUCT_LAST_IMAGE(6011, "Không thể xóa ảnh cuối cùng của sản phẩm", HttpStatus.BAD_REQUEST),
+    PRODUCT_IMAGE_UPLOAD_FAILED(6012, "Tải ảnh lên thất bại, thao tác đã được hủy", HttpStatus.INTERNAL_SERVER_ERROR),
+    PRODUCT_NOT_FOUND(6013, "Không tìm thấy sản phẩm", HttpStatus.NOT_FOUND);
 
 
     private final int code;
