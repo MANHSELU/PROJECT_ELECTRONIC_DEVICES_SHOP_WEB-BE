@@ -2,7 +2,13 @@ import { Route, Routes } from 'react-router-dom'
 import AdminLayout from './components/admin/AdminLayout'
 import RequireAdmin from './components/admin/RequireAdmin'
 import Layout from './components/Layout'
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage'
+import AdminOrdersPage from './pages/admin/AdminOrdersPage'
+import AdminProductFormPage from './pages/admin/AdminProductFormPage'
+import AdminProductsPage from './pages/admin/AdminProductsPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
 import RequireLogin from './components/RequireLogin'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
@@ -48,6 +54,13 @@ export default function App() {
         }
       >
         <Route index element={<AdminDashboardPage />} />
+        <Route path="products" element={<AdminProductsPage />} />
+        <Route path="products/new" element={<AdminProductFormPage />} />
+        <Route path="products/:id/edit" element={<AdminProductFormPage />} />
+        <Route path="categories" element={<AdminCategoriesPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="orders/:id" element={<AdminOrderDetailPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
       </Route>
     </Routes>
   )
