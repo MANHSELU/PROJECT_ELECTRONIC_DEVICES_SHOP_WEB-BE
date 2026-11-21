@@ -1,5 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import NotificationBell from '../NotificationBell'
+import UnreadMessagesBadge from '../UnreadMessagesBadge'
 
 interface MenuItem {
   to: string
@@ -13,6 +15,7 @@ const MENU: MenuItem[] = [
   { to: '/admin/categories', label: 'Danh mục', end: false },
   { to: '/admin/orders', label: 'Đơn hàng', end: false },
   { to: '/admin/users', label: 'Người dùng', end: false },
+  { to: '/admin/messages', label: 'Tin nhắn', end: false },
 ]
 
 function getLinkClass(isActive: boolean): string {
@@ -40,6 +43,7 @@ export default function AdminLayout() {
           {MENU.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => getLinkClass(isActive)}>
               {item.label}
+              {item.to === '/admin/messages' && <UnreadMessagesBadge admin={true} />}
             </NavLink>
           ))}
         </nav>
@@ -51,6 +55,7 @@ export default function AdminLayout() {
             Về cửa hàng
           </Link>
           <div className="flex items-center gap-4 text-sm">
+            <NotificationBell />
             <span className="text-muted">{user ? user.userName : ''}</span>
             <button type="button" onClick={handleLogout} className="font-semibold text-navy hover:underline">
               Đăng xuất

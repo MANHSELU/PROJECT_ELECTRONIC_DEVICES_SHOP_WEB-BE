@@ -4,6 +4,7 @@ import RequireAdmin from './components/admin/RequireAdmin'
 import Layout from './components/Layout'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminMessagesPage from './pages/admin/AdminMessagesPage'
 import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
 import AdminProductFormPage from './pages/admin/AdminProductFormPage'
@@ -17,6 +18,7 @@ import FavouritesPage from './pages/FavouritesPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import MessagesPage from './pages/MessagesPage'
 import OrderDetailPage from './pages/OrderDetailPage'
 import OrdersPage from './pages/OrdersPage'
 import ProductDetailPage from './pages/ProductDetailPage'
@@ -48,6 +50,7 @@ export default function App() {
         <Route path="/checkout" element={<RequireLogin><CheckoutPage /></RequireLogin>} />
         <Route path="/orders" element={<RequireLogin><OrdersPage /></RequireLogin>} />
         <Route path="/orders/:id" element={<RequireLogin><OrderDetailPage /></RequireLogin>} />
+        <Route path="/messages" element={<RequireLogin><MessagesPage /></RequireLogin>} />
         <Route path="/favourites" element={<RequireLogin><FavouritesPage /></RequireLogin>} />
         <Route path="*" element={<ComingSoonPage title="Không tìm thấy trang" />} />
       </Route>
@@ -69,6 +72,7 @@ export default function App() {
         <Route path="orders" element={<AdminOrdersPage />} />
         <Route path="orders/:id" element={<AdminOrderDetailPage />} />
         <Route path="users" element={<AdminUsersPage />} />
+        <Route path="messages" element={<AdminMessagesPage />} />
       </Route>
     </Routes>
   )
