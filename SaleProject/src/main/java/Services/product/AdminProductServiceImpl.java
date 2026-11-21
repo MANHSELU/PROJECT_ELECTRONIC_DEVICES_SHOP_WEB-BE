@@ -72,6 +72,14 @@ public class AdminProductServiceImpl implements AdminProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public AdminProductDTO getProductDetail(int id) {
+        // Lấy chi tiết sản phẩm, kể cả sản phẩm đang ẩn
+        Products product = findProduct(id);
+        return buildDTO(product);
+    }
+
+    @Override
     @Transactional
     public AdminProductDTO createProduct(AdminProductRequestDTO data, MultipartFile[] images) {
         // Kiểm tra dữ liệu và ảnh trước khi ghi gì vào database
@@ -199,6 +207,10 @@ public class AdminProductServiceImpl implements AdminProductService {
             product.setDescription(data.getDescription());
         }
         applySentNumbers(product, data);
+        // Gửi isActive thì hiện lại hoặc ẩn sản phẩm
+        if (data.getIsActive() != null) {
+            product.setIs_active(data.getIsActive());
+        }
         if (category != null) {
             product.setCategory(category);
         }

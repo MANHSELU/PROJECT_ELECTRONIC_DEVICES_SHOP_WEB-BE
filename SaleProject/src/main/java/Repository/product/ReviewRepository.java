@@ -24,4 +24,13 @@ public interface ReviewRepository extends JpaRepository<Reviews, Integer> {
     // Trả về null nếu sản phẩm chưa có đánh giá
     @Query("select avg(r.rating) from Reviews r where r.product.product_id = :productId")
     Double averageRatingByProductId(@Param("productId") int productId);
+
+    // Admin: lọc tùy chọn theo sản phẩm và số sao, mới nhất trước
+    @Query(value = "select r from Reviews r where (:productId is null or r.product.product_id = :productId) "
+            + "and (:rating is null or r.rating = :rating) order by r.createAt desc",
+            countQuery = "select count(r) from Reviews r where (:productId is null or r.product.product_id = :productId) "
+                    + "and (:rating is null or r.rating = :rating)")
+    Page<Reviews> searchForAdmin(@Param("productId") Integer productId,
+                                 @Param("rating") Integer rating,
+                                 Pageable pageable);
 }

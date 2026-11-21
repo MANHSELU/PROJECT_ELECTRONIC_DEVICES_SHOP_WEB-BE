@@ -29,6 +29,12 @@ public class AdminProductController {
         return ResponseEntity.ok(result);
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getProductDetail(@PathVariable int id) {
+        return ResponseEntity.ok(adminProductService.getProductDetail(id));
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> createProduct(@RequestPart("data") AdminProductRequestDTO data,
