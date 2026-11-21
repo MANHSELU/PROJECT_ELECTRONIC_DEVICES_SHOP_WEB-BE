@@ -3,6 +3,7 @@ package Model;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "Favourite_Products", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "product_id"}))
 public class Favourite_Products {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -13,6 +14,8 @@ public class Favourite_Products {
     @ManyToOne
     @JoinColumn(name = "product_id")
     private Products products;
+
+
 
     public Favourite_Products() {
     }

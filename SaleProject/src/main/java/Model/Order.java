@@ -1,0 +1,203 @@
+package Model;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Table(name = "orders")
+public class Order {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "order_id")
+    private int order_id;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private Users users;
+    @OneToMany(mappedBy = "order")
+    private List<OrderDetail> orderDetails;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private Status status;
+    @Column(name = "order_Date")
+    private LocalDateTime order_Date;
+    @Column(name = "total_price", precision = 15, scale = 2)
+    private BigDecimal total_price;
+    @Column(name = "order_code", unique = true, length = 30)
+    private String orderCode;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", length = 20)
+    private PaymentMethod paymentMethod;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_status", length = 20)
+    private PaymentStatus paymentStatus;
+    @Column(name = "receiver_name")
+    private String receiverName;
+    @Column(name = "receiver_phone", length = 20)
+    private String receiverPhone;
+    @Column(name = "shipping_address")
+    private String shippingAddress;
+    @Column(name = "shipping_fee", precision = 15, scale = 2)
+    private BigDecimal shippingFee;
+    @Column(name = "tracking_code")
+    private String trackingCode;
+    @Column(name = "shipping_unit")
+    private String shippingUnit;
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    public enum Status {
+        PENDING, CONFIRMED, SHIPPING, DELIVERED, CANCELLED;
+    }
+
+    public enum PaymentMethod {
+        COD, BANK_TRANSFER, VNPAY;
+    }
+
+    public enum PaymentStatus {
+        UNPAID, PAID, FAILED, REFUNDED;
+    }
+
+    public Order() {
+    }
+
+    public Order(int order_id, Users users, List<OrderDetail> orderDetails, Status status, LocalDateTime order_Date, BigDecimal total_price) {
+        this.order_id = order_id;
+        this.users = users;
+        this.orderDetails = orderDetails;
+        this.status = status;
+        this.order_Date = order_Date;
+        this.total_price = total_price;
+    }
+
+    public int getOrder_id() {
+        return order_id;
+    }
+
+    public void setOrder_id(int order_id) {
+        this.order_id = order_id;
+    }
+
+    public Users getUsers() {
+        return users;
+    }
+
+    public void setUsers(Users users) {
+        this.users = users;
+    }
+
+    public List<OrderDetail> getOrderDetails() {
+        return orderDetails;
+    }
+
+    public void setOrderDetails(List<OrderDetail> orderDetails) {
+        this.orderDetails = orderDetails;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getOrder_Date() {
+        return order_Date;
+    }
+
+    public void setOrder_Date(LocalDateTime order_Date) {
+        this.order_Date = order_Date;
+    }
+
+    public BigDecimal getTotal_price() {
+        return total_price;
+    }
+
+    public void setTotal_price(BigDecimal total_price) {
+        this.total_price = total_price;
+    }
+
+    public String getOrderCode() {
+        return orderCode;
+    }
+
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public PaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(PaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public String getReceiverName() {
+        return receiverName;
+    }
+
+    public void setReceiverName(String receiverName) {
+        this.receiverName = receiverName;
+    }
+
+    public String getReceiverPhone() {
+        return receiverPhone;
+    }
+
+    public void setReceiverPhone(String receiverPhone) {
+        this.receiverPhone = receiverPhone;
+    }
+
+    public String getShippingAddress() {
+        return shippingAddress;
+    }
+
+    public void setShippingAddress(String shippingAddress) {
+        this.shippingAddress = shippingAddress;
+    }
+
+    public BigDecimal getShippingFee() {
+        return shippingFee;
+    }
+
+    public void setShippingFee(BigDecimal shippingFee) {
+        this.shippingFee = shippingFee;
+    }
+
+    public String getTrackingCode() {
+        return trackingCode;
+    }
+
+    public void setTrackingCode(String trackingCode) {
+        this.trackingCode = trackingCode;
+    }
+
+    public String getShippingUnit() {
+        return shippingUnit;
+    }
+
+    public void setShippingUnit(String shippingUnit) {
+        this.shippingUnit = shippingUnit;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+}

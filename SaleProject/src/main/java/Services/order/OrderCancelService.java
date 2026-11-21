@@ -1,0 +1,64 @@
+package Services.order;
+
+import Exceptions.AppException;
+import Exceptions.ErrorCode;
+import Model.Order;
+import Model.OrderDetail;
+import Model.OrderStatusHistory;
+import Repository.product.OrderRepository;
+import Repository.product.OrderStatusHistoryRepository;
+import Repository.product.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+// Dùng chung cho: member hủy đơn, admin hủy đơn, job tự hủy đơn hết hạn
+@Service
+public class OrderCancelService {
+    @Autowired
+    private OrderRepository orderRepository;
+    @Autowired
+    private OrderStatusHistoryRepository historyRepository;
+    @Autowired
+    private ProductRepository productRepository;
+    @Autowired
+    private OrderEmailService orderEmailService;
+
+    @Transactional
+    public void cancelOrder(int orderId, String changedBy, String note) {
+        // Nạp lại đơn trong transaction này để đọc được các dòng chi tiết
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        if (order.getStatus() == Order.Status.CANCELLED) {
+            return;
+        }
+        // Hoàn lại tồn kho cho từng dòng của đơn
+        restoreStock(order);
+        Order.Status oldStatus = order.getStatus();
+        order.setStatus(Order.Status.CANCELLED);
+        orderRepository.save(order);
+        // Ghi lịch sử đổi trạng thái
+        writeHistory(order, oldStatus, Order.Status.CANCELLED, changedBy, note);
+        // Gửi email báo đơn đã hủy (kèm lý do nếu có)
+        orderEmailService.sendStatusChanged(order, note);
+    }
+
+    public void writeHistory(Order order, Order.Status from, Order.Status to, String changedBy, String note) {
+        OrderStatusHistory history = new OrderStatusHistory();
+        history.setOrder(order);
+        history.setFromStatus(from);
+        history.setToStatus(to);
+        history.setChangedBy(changedBy);
+        history.setNote(note);
+        history.setChangedAt(LocalDateTime.now());
+        historyRepository.save(history);
+    }
+
+    private void restoreStock(Order order) {
+        for (OrderDetail detail : order.getOrderDetails()) {
+            productRepository.increaseStock(detail.getProduct().getProduct_id(), detail.getQuantity());
+        }
+    }
+}

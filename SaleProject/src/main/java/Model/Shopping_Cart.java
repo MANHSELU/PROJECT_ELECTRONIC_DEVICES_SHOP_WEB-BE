@@ -1,22 +1,35 @@
 package Model;
 
 import jakarta.persistence.*;
+import org.hibernate.mapping.ToOne;
+
+import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "Shopping_Cart", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "product_id"}))
 public class Shopping_Cart {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int cart_id;
-    @OneToOne
+    @ManyToOne ///  ====> Sửa lại DB
     @JoinColumn(name = "user_id")
     private Users users;
     @ManyToOne
     @JoinColumn(name = "product_id")
     private Products products;
     @Column(name = "date_add")
-    private String date_add;
+    private LocalDateTime date_add;
+    @Column(name = "quantity")
+    private int quantity;
 
     public Shopping_Cart() {
+    }
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 
     public int getCart_id() {
@@ -43,11 +56,11 @@ public class Shopping_Cart {
         this.products = products;
     }
 
-    public String getDate_add() {
+    public LocalDateTime getDate_add() {
         return date_add;
     }
 
-    public void setDate_add(String date_add) {
+    public void setDate_add(LocalDateTime date_add) {
         this.date_add = date_add;
     }
 }

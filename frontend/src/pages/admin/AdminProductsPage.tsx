@@ -1,0 +1,189 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { getAdminProducts, getCategoryTree, hideProduct } from '../../api/admin'
+import Alert from '../../components/Alert'
+import Button from '../../components/Button'
+import Price from '../../components/Price'
+import Pagination from '../../components/admin/Pagination'
+import { useToast } from '../../context/ToastContext'
+import type { AdminProductPage, CategoryNode } from '../../types/admin'
+
+const PAGE_SIZE = 10
+
+// Biến cây danh mục thành danh sách { id, label } có thụt lề để đưa vào <select>
+export function buildCategoryOptions(nodes: CategoryNode[], level: number, result: { id: number; label: string }[]) {
+  for (let i = 0; i < nodes.length; i++) {
+    result.push({ id: nodes[i].id, label: '— '.repeat(level) + nodes[i].name })
+    buildCategoryOptions(nodes[i].children, level + 1, result)
+  }
+}
+
+export default function AdminProductsPage() {
+  const { showToast } = useToast()
+  const [keyword, setKeyword] = useState<string>('')
+  const [categoryId, setCategoryId] = useState<string>('')
+  const [applied, setApplied] = useState({ keyword: '', categoryId: '' })
+  const [page, setPage] = useState<number>(0)
+  const [data, setData] = useState<AdminProductPage | null>(null)
+  const [categories, setCategories] = useState<CategoryNode[]>([])
+  const [loading, setLoading] = useState<boolean>(true)
+  const [error, setError] = useState<string>('')
+  const [reload, setReload] = useState<number>(0)
+
+  // Tải cây danh mục một lần cho ô lọc
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const tree = await getCategoryTree()
+        setCategories(tree)
+      } catch (err) {
+        setCategories([])
+      }
+    }
+    loadCategories()
+  }, [])
+
+  // Tải danh sách sản phẩm
+  useEffect(() => {
+    async function load() {
+      setLoading(true)
+      try {
+        const result = await getAdminProducts(page, PAGE_SIZE, applied.keyword, applied.categoryId)
+        setData(result)
+        setError('')
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Không tải được sản phẩm')
+      }
+      setLoading(false)
+    }
+    load()
+  }, [applied, page, reload])
+
+  function handleSearch(event: FormEvent) {
+    event.preventDefault()
+    setPage(0)
+    setApplied({ keyword: keyword.trim(), categoryId: categoryId })
+  }
+
+  // Ẩn sản phẩm (xóa mềm)
+  async function handleHide(id: number, name: string) {
+    if (!window.confirm('Ẩn sản phẩm "' + name + '"?')) {
+      return
+    }
+    try {
+      await hideProduct(id)
+      showToast('success', 'Đã ẩn sản phẩm')
+      setReload(reload + 1)
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Không ẩn được sản phẩm')
+    }
+  }
+
+  const options: { id: number; label: string }[] = []
+  buildCategoryOptions(categories, 0, options)
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-navy">Sản phẩm</h1>
+        <Link to="/admin/products/new" className="rounded bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover">
+          Thêm sản phẩm
+        </Link>
+      </div>
+
+      <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
+        <label htmlFor="prod-keyword" className="sr-only">
+          Tìm theo tên, SKU, mã linh kiện
+        </label>
+        <input
+          id="prod-keyword"
+          className="input-field max-w-xs"
+          placeholder="Tên, SKU, mã linh kiện"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+        />
+        <label htmlFor="prod-category" className="sr-only">
+          Danh mục
+        </label>
+        <select id="prod-category" className="input-field max-w-xs" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <option value="">Mọi danh mục</option>
+          {options.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+        <Button type="submit">Tìm</Button>
+      </form>
+
+      {error !== '' && <Alert type="error" text={error} />}
+      {loading && <p className="text-muted">Đang tải...</p>}
+      {!loading && data !== null && data.content.length === 0 && <p className="text-muted">Không có sản phẩm nào.</p>}
+
+      {data !== null && data.content.length > 0 && (
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-muted">
+                <th className="p-3">Ảnh</th>
+                <th className="p-3">Sản phẩm</th>
+                <th className="p-3">SKU</th>
+                <th className="p-3 text-right">Giá</th>
+                <th className="p-3 text-right">Tồn</th>
+                <th className="p-3">Trạng thái</th>
+                <th className="p-3">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.content.map((item) => (
+                <tr key={item.id} className="border-b border-slate-100">
+                  <td className="p-3">
+                    {item.thumbnail ? (
+                      <img src={item.thumbnail} alt={item.name} className="h-10 w-10 rounded object-cover" />
+                    ) : (
+                      <span className="text-xs text-muted">Không ảnh</span>
+                    )}
+                  </td>
+                  <td className="p-3">
+                    {item.name}
+                    {item.category && <p className="text-xs text-muted">{item.category.name}</p>}
+                  </td>
+                  <td className="p-3 font-mono">{item.sku}</td>
+                  <td className="p-3 text-right">
+                    <Price value={item.price} />
+                  </td>
+                  <td className="p-3 text-right font-mono">{item.quantity}</td>
+                  <td className="p-3">
+                    <span
+                      className={
+                        'inline-block rounded border bg-white px-2 py-0.5 text-xs font-semibold ' +
+                        (item.isActive ? 'border-success text-success' : 'border-slate-400 text-muted')
+                      }
+                    >
+                      {item.isActive ? 'Đang bán' : 'Đã ẩn'}
+                    </span>
+                  </td>
+                  <td className="p-3">
+                    <span className="flex gap-3">
+                      <Link to={'/admin/products/' + item.id + '/edit'} className="text-info hover:underline">
+                        Sửa
+                      </Link>
+                      {item.isActive && (
+                        <button type="button" className="text-danger hover:underline" onClick={() => handleHide(item.id, item.name)}>
+                          Ẩn
+                        </button>
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {data !== null && <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />}
+    </div>
+  )
+}
