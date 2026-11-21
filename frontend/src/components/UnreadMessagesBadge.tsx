@@ -3,7 +3,6 @@ import { getAdminUnreadCount, getMyUnreadCount } from '../api/messages'
 
 const POLL_MS = 30000
 
-// Số tin nhắn chưa đọc (admin = tin khách gửi, member = tin shop gửi); 0 thì ẩn
 export default function UnreadMessagesBadge({ admin }: { admin: boolean }) {
   const [count, setCount] = useState<number>(0)
 
@@ -19,11 +18,9 @@ export default function UnreadMessagesBadge({ admin }: { admin: boolean }) {
         setCount(data.count)
       }
     } catch (err) {
-      // Lỗi mạng: giữ số cũ
     }
   }
 
-  // Hỏi lại mỗi 30 giây, dọn timer khi huỷ
   useEffect(() => {
     load()
     const timer = window.setInterval(load, POLL_MS)
@@ -34,7 +31,7 @@ export default function UnreadMessagesBadge({ admin }: { admin: boolean }) {
     return null
   }
   return (
-    <span className="ml-1 inline-block rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-fill">
+    <span className="ml-1 inline-block rounded-full bg-hot px-2 py-0.5 text-xs font-bold text-on-fill">
       {count}
       <span className="sr-only"> tin chưa đọc</span>
     </span>

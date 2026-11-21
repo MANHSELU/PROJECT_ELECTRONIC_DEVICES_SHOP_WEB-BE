@@ -6,7 +6,6 @@ import { getErrorText } from '../utils/errors'
 
 const POLL_MS = 10000
 
-// Trang chat của khách với shop
 export default function MessagesPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [loading, setLoading] = useState<boolean>(true)
@@ -23,14 +22,12 @@ export default function MessagesPage() {
     setLoading(false)
   }
 
-  // Tải lần đầu, sau đó hỏi lại mỗi 10 giây; dọn timer khi rời trang
   useEffect(() => {
     load()
     const timer = window.setInterval(load, POLL_MS)
     return () => window.clearInterval(timer)
   }, [])
 
-  // Gửi tin rồi tải lại danh sách
   async function handleSend(content: string): Promise<boolean> {
     try {
       await sendMyMessage(content)
@@ -44,7 +41,7 @@ export default function MessagesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-1 text-2xl font-bold text-heading">Tin nhắn hỗ trợ</h1>
+      <h1 className="mb-1 font-display text-2xl font-bold uppercase tracking-wide text-heading md:text-3xl">Tin nhắn hỗ trợ</h1>
       <p className="mb-4 text-sm text-muted">Nhắn trực tiếp cho shop để được tư vấn linh kiện, báo giá, đơn hàng.</p>
       <div className="h-[60vh]">
         <ChatPanel messages={messages} loading={loading} error={error} onSend={handleSend} />
