@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SaleProject - Linh kiện điện tử</title>
+    <title>SaleProject - Linh kiện PC chính hãng</title>
     <script>
-      // Đặt chế độ sáng/tối trước khi vẽ trang để không bị nháy
       try {
         var saved = localStorage.getItem('theme')
-        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        if (dark) {
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark')
+        } else {
           document.documentElement.classList.add('dark')
         }
       } catch (error) {}
