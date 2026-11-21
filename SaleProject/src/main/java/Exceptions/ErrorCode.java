@@ -24,7 +24,16 @@ public enum ErrorCode {
     USER_NOT_ENABLED_NOT_EXPIRED(1003, "Your account is not verified yet. Pls check your mail to get verify link", HttpStatus.BAD_REQUEST),
     VERIFY_LINK_EXPIRED(1050, "Verify authenticate is expired!", HttpStatus.BAD_REQUEST),
     VERIFY_LINK_INVALID(1051, "Verify link is invalid", HttpStatus.BAD_REQUEST),
-    CATEGORY_NOT_EXISTED(1005, "Category not exists", HttpStatus.BAD_REQUEST);
+    CATEGORY_NOT_EXISTED(1005, "Category not exists", HttpStatus.BAD_REQUEST),
+    CART_EMPTY(4000, "Giỏ hàng đang trống", HttpStatus.BAD_REQUEST),
+    OUT_OF_STOCK(4001, "Sản phẩm không đủ hàng trong kho", HttpStatus.BAD_REQUEST),
+    INVALID_PHONE(4002, "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_FOUND(4003, "Không tìm thấy đơn hàng", HttpStatus.NOT_FOUND),
+    ORDER_CANNOT_CANCEL(4004, "Chỉ được hủy đơn khi đơn đang chờ xác nhận", HttpStatus.BAD_REQUEST),
+    INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
+    INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
