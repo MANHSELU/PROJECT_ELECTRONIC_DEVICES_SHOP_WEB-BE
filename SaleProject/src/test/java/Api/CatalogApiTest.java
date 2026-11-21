@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Test API danh sách / chi tiết / bộ lọc sản phẩm (công khai, không cần đăng nhập)
 class CatalogApiTest extends ApiTestBase {
 
     private Category mcu;
@@ -21,7 +20,6 @@ class CatalogApiTest extends ApiTestBase {
     private Products resistor;
     private Products hidden;
 
-    // Dữ liệu: danh mục MCU (con: ESP), Cảm biến; 4 sản phẩm
     @BeforeEach
     void setUpData() {
         mcu = createCategory("MCU", null);
@@ -56,7 +54,6 @@ class CatalogApiTest extends ApiTestBase {
         productRepository.save(hidden);
     }
 
-    // Mặc định: chỉ sản phẩm đang bán, sắp mới nhất trước, có thông tin phân trang
     @Test
     void listReturnsActiveProductsNewestFirst() throws Exception {
         get("/api/products", null)
@@ -68,7 +65,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.content[2].sku").value("ESP-001"));
     }
 
-    // Phân trang: size=2 cho 2 trang
     @Test
     void paginationSplitsPages() throws Exception {
         get("/api/products?size=2&page=0", null)
@@ -79,7 +75,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.content.length()").value(1));
     }
 
-    // Tìm theo từ khóa: tên, SKU, hãng
     @Test
     void keywordSearchMatchesNameSkuAndManufacturer() throws Exception {
         get("/api/products?keyword=esp32", null).andExpect(jsonPath("$.totalElements").value(1));
@@ -88,7 +83,6 @@ class CatalogApiTest extends ApiTestBase {
         get("/api/products?keyword=khongco", null).andExpect(jsonPath("$.totalElements").value(0));
     }
 
-    // Lọc theo danh mục cha thì gồm cả sản phẩm của danh mục con
     @Test
     void categoryFilterIncludesDescendants() throws Exception {
         get("/api/products?categoryId=" + mcu.getCategory_id(), null)
@@ -97,7 +91,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalElements").value(1));
     }
 
-    // Lọc nhiều hãng: các hãng là OR
     @Test
     void manufacturerFilterUsesOr() throws Exception {
         get("/api/products?manufacturer=Espressif&manufacturer=Arduino", null)
@@ -106,14 +99,12 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalElements").value(1));
     }
 
-    // Lọc thuộc tính: cùng tên là OR
     @Test
     void attributeValuesOfSameNameUseOr() throws Exception {
         get("/api/products?attr.Voltage=3.3V&attr.Voltage=5V", null)
                 .andExpect(jsonPath("$.totalElements").value(2));
     }
 
-    // Lọc thuộc tính: khác tên là AND
     @Test
     void attributesOfDifferentNamesUseAnd() throws Exception {
         get("/api/products?attr.Voltage=3.3V&attr.Package=Module", null)
@@ -123,7 +114,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalElements").value(0));
     }
 
-    // Lọc khoảng giá
     @Test
     void priceRangeFilter() throws Exception {
         get("/api/products?minPrice=1000&maxPrice=200000", null)
@@ -133,7 +123,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalElements").value(1));
     }
 
-    // inStock=true bỏ sản phẩm hết hàng
     @Test
     void inStockFilterHidesOutOfStock() throws Exception {
         get("/api/products?inStock=true", null)
@@ -142,14 +131,12 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalElements").value(3));
     }
 
-    // Trạng thái tồn kho hiển thị đúng
     @Test
     void outOfStockProductShowsStockStatus() throws Exception {
         get("/api/products?keyword=ard-001", null)
                 .andExpect(jsonPath("$.content[0].stockStatus").value("OUT_OF_STOCK"));
     }
 
-    // Mọi giá trị sort hợp lệ đều trả 200
     @Test
     void everyValidSortReturns200() throws Exception {
         String[] sorts = {"newest", "price_asc", "price_desc", "name_asc", "name_desc", "best_selling"};
@@ -158,7 +145,6 @@ class CatalogApiTest extends ApiTestBase {
         }
     }
 
-    // Kiểm tra thứ tự của từng cách sắp xếp
     @Test
     void sortOrdersAreCorrect() throws Exception {
         get("/api/products?sort=price_asc", null)
@@ -175,7 +161,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.content[1].sku").value("ESP-001"));
     }
 
-    // sort không hợp lệ -> 400
     @Test
     void invalidSortReturns400() throws Exception {
         get("/api/products?sort=abc", null)
@@ -183,7 +168,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.code").value(5002));
     }
 
-    // size sai (0, 49) hoặc page âm -> 400
     @Test
     void invalidPageAndSizeReturn400() throws Exception {
         get("/api/products?size=0", null).andExpect(status().isBadRequest());
@@ -192,7 +176,6 @@ class CatalogApiTest extends ApiTestBase {
         get("/api/products?size=48", null).andExpect(status().isOk());
     }
 
-    // Chi tiết sản phẩm: có thông số, đường dẫn danh mục
     @Test
     void detailReturnsAttributesAndBreadcrumb() throws Exception {
         get("/api/products/" + esp32.getProduct_id(), null)
@@ -202,7 +185,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.breadcrumb.length()").value(2));
     }
 
-    // Chi tiết có bảng giá theo bậc
     @Test
     void detailReturnsPriceTiers() throws Exception {
         addPriceTier(esp32, 10, "140000");
@@ -211,14 +193,12 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.priceTiers[0].minQty").value(10));
     }
 
-    // Sản phẩm bị ẩn hoặc không tồn tại -> 404
     @Test
     void detailOfHiddenOrMissingProductReturns404() throws Exception {
         get("/api/products/" + hidden.getProduct_id(), null).andExpect(status().isNotFound());
         get("/api/products/99999", null).andExpect(status().isNotFound());
     }
 
-    // Sản phẩm nổi bật: bán chạy nhất trước, không có sản phẩm ẩn
     @Test
     void topProductsAreBestSellingFirst() throws Exception {
         get("/api/products/top", null)
@@ -227,7 +207,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$[0].sku").value("RES-010"));
     }
 
-    // Cây danh mục công khai
     @Test
     void categoryTreeIsPublic() throws Exception {
         get("/api/categories", null)
@@ -235,7 +214,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.length()").value(2));
     }
 
-    // Bộ lọc của danh mục: hãng, khoảng giá, thuộc tính (tính cả danh mục con)
     @Test
     void filtersEndpointReturnsManufacturersPriceRangeAndAttributes() throws Exception {
         get("/api/categories/" + mcu.getCategory_id() + "/filters", null)
@@ -246,7 +224,6 @@ class CatalogApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.attributes.length()").value(2));
     }
 
-    // Bộ lọc của danh mục không tồn tại -> 404
     @Test
     void filtersOfMissingCategoryReturn404() throws Exception {
         get("/api/categories/99999/filters", null).andExpect(status().isNotFound());

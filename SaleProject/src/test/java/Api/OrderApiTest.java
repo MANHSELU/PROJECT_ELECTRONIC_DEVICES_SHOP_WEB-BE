@@ -14,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Test đặt hàng, hủy đơn, admin đổi trạng thái / thanh toán
 class OrderApiTest extends ApiTestBase {
 
     @Autowired
@@ -34,7 +33,6 @@ class OrderApiTest extends ApiTestBase {
         product = createProduct("ESP32", "ESP-001", category, "100000", 10);
     }
 
-    // Tạo đơn qua API rồi trả về id đơn
     private int createOrderViaApi(Users user, int quantity) throws Exception {
         addToCart(user, product, quantity);
         MvcResult result = post("/api/orders", user, orderJson(null))
@@ -43,7 +41,6 @@ class OrderApiTest extends ApiTestBase {
         return readOrderId(result);
     }
 
-    // Đọc orderId từ JSON trả về (orderId là trường đầu tiên của đơn)
     private int readOrderId(MvcResult result) throws Exception {
         String body = result.getResponse().getContentAsString();
         String idText = body.substring(body.indexOf("\"orderId\":") + 10);
@@ -55,7 +52,6 @@ class OrderApiTest extends ApiTestBase {
         return "{\"status\":\"" + status + "\"}";
     }
 
-    // Đặt hàng từ giỏ: server tự tính tiền, phí ship 30000 khi dưới ngưỡng, trừ kho, xóa giỏ
     @Test
     void createOrderComputesTotalsAndClearsCart() throws Exception {
         addToCart(member, product, 2);
@@ -73,7 +69,6 @@ class OrderApiTest extends ApiTestBase {
         assertEquals(0, cartRepository.FindListByUser_Id(member.getUser_id()).size());
     }
 
-    // Tiền hàng đạt 500000 thì miễn phí ship
     @Test
     void freeShippingWhenSubtotalReachesThreshold() throws Exception {
         addToCart(member, product, 5);
@@ -83,7 +78,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalPrice").value(500000));
     }
 
-    // Đơn dùng giá theo bậc giá
     @Test
     void orderUsesPriceTier() throws Exception {
         addPriceTier(product, 4, "90000");
@@ -94,7 +88,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalPrice").value(390000));
     }
 
-    // Giỏ trống -> 400
     @Test
     void emptyCartCannotCreateOrder() throws Exception {
         post("/api/orders", member, orderJson(null))
@@ -102,7 +95,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.code").value(4000));
     }
 
-    // Tồn kho giảm sau khi thêm vào giỏ -> 400 và không có gì thay đổi
     @Test
     void insufficientStockRejectsOrderAndChangesNothing() throws Exception {
         addToCart(member, product, 5);
@@ -116,7 +108,6 @@ class OrderApiTest extends ApiTestBase {
         assertEquals(0, orderRepository.count());
     }
 
-    // Giỏ có 2 sản phẩm, sản phẩm thứ 2 thiếu hàng: sản phẩm thứ 1 cũng không bị trừ kho
     @Test
     void failureOnSecondLineRollsBackFirstLine() throws Exception {
         Products second = createProduct("Uno", "ARD-001", product.getCategory(), "50000", 5);
@@ -130,7 +121,6 @@ class OrderApiTest extends ApiTestBase {
         assertEquals(2, cartRepository.FindListByUser_Id(member.getUser_id()).size());
     }
 
-    // Số điện thoại sai -> 400
     @Test
     void invalidPhoneIsRejected() throws Exception {
         addToCart(member, product, 1);
@@ -142,7 +132,6 @@ class OrderApiTest extends ApiTestBase {
         assertEquals(10, stockOf(product));
     }
 
-    // Thiếu tên người nhận hoặc phương thức thanh toán -> 400
     @Test
     void missingReceiverInfoIsRejected() throws Exception {
         addToCart(member, product, 1);
@@ -153,7 +142,6 @@ class OrderApiTest extends ApiTestBase {
         post("/api/orders", member, noPayment).andExpect(status().isBadRequest());
     }
 
-    // Tài khoản bị khóa không đặt hàng được
     @Test
     void bannedMemberCannotOrder() throws Exception {
         addToCart(member, product, 1);
@@ -162,7 +150,6 @@ class OrderApiTest extends ApiTestBase {
         post("/api/orders", member, orderJson(null)).andExpect(status().isBadRequest());
     }
 
-    // Hủy đơn PENDING: trạng thái CANCELLED và hoàn lại kho
     @Test
     void cancelRestoresStock() throws Exception {
         int orderId = createOrderViaApi(member, 3);
@@ -173,7 +160,6 @@ class OrderApiTest extends ApiTestBase {
         assertEquals(10, stockOf(product));
     }
 
-    // Hủy hai lần -> lần 2 bị từ chối và kho không hoàn thêm
     @Test
     void cannotCancelTwice() throws Exception {
         int orderId = createOrderViaApi(member, 3);
@@ -184,7 +170,6 @@ class OrderApiTest extends ApiTestBase {
         assertEquals(10, stockOf(product));
     }
 
-    // Đơn đã xác nhận thì member không hủy được
     @Test
     void cannotCancelAfterConfirmed() throws Exception {
         int orderId = createOrderViaApi(member, 1);
@@ -192,7 +177,6 @@ class OrderApiTest extends ApiTestBase {
         patch("/api/orders/" + orderId + "/cancel", member, null).andExpect(status().isBadRequest());
     }
 
-    // Chuỗi trạng thái hợp lệ PENDING -> CONFIRMED -> SHIPPING -> DELIVERED
     @Test
     void adminCanMoveOrderThroughValidChain() throws Exception {
         int orderId = createOrderViaApi(member, 1);
@@ -211,7 +195,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.history.length()").value(4));
     }
 
-    // Nhảy cóc trạng thái -> 400
     @Test
     void invalidStatusJumpReturns400() throws Exception {
         int orderId = createOrderViaApi(member, 1);
@@ -222,7 +205,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(status().isBadRequest());
     }
 
-    // Đơn đã giao không đổi tiếp được
     @Test
     void deliveredOrderCannotChangeStatus() throws Exception {
         Order order = createOrderWithStatus(member, product, 1, Order.Status.DELIVERED);
@@ -230,7 +212,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(status().isBadRequest());
     }
 
-    // Admin hủy đơn cũng hoàn kho
     @Test
     void adminCancelRestoresStock() throws Exception {
         int orderId = createOrderViaApi(member, 4);
@@ -242,7 +223,6 @@ class OrderApiTest extends ApiTestBase {
         assertEquals(10, stockOf(product));
     }
 
-    // Admin đánh dấu đã thanh toán
     @Test
     void adminCanMarkOrderPaid() throws Exception {
         int orderId = createOrderViaApi(member, 1);
@@ -251,7 +231,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.paymentStatus").value("PAID"));
     }
 
-    // Đơn đã hủy thì không đánh dấu PAID được
     @Test
     void cancelledOrderCannotBeMarkedPaid() throws Exception {
         int orderId = createOrderViaApi(member, 1);
@@ -260,7 +239,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(status().isBadRequest());
     }
 
-    // Member chỉ thấy đơn của mình trong danh sách
     @Test
     void memberListContainsOnlyOwnOrders() throws Exception {
         createOrderViaApi(member, 1);
@@ -270,7 +248,6 @@ class OrderApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalElements").value(1));
     }
 
-    // Xem / hủy đơn của người khác -> 404
     @Test
     void otherMembersOrderReturns404() throws Exception {
         int orderId = createOrderViaApi(member, 1);
@@ -280,7 +257,6 @@ class OrderApiTest extends ApiTestBase {
         get("/api/orders/" + orderId, member).andExpect(status().isOk());
     }
 
-    // Admin xem được mọi đơn và lọc theo trạng thái
     @Test
     void adminSeesAllOrdersAndFiltersByStatus() throws Exception {
         int first = createOrderViaApi(member, 1);
@@ -292,7 +268,6 @@ class OrderApiTest extends ApiTestBase {
         get("/api/admin/orders/99999", admin).andExpect(status().isNotFound());
     }
 
-    // Thông tin chuyển khoản chỉ có với đơn BANK_TRANSFER
     @Test
     void paymentInfoOnlyForBankTransfer() throws Exception {
         int codOrder = createOrderViaApi(member, 1);

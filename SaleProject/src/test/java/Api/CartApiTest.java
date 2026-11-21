@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Test giỏ hàng của member
 class CartApiTest extends ApiTestBase {
 
     @Autowired
@@ -34,12 +33,10 @@ class CartApiTest extends ApiTestBase {
         return "{\"productId\":" + p.getProduct_id() + ",\"quantity\":" + quantity + "}";
     }
 
-    // Lấy id dòng giỏ hàng đầu tiên của member
     private int firstCartItemId(Users user) {
         return cartRepository.FindListByUser_Id(user.getUser_id()).get(0).getCart_id();
     }
 
-    // Thêm vào giỏ -> 201, giỏ có đúng 1 dòng và tính tiền đúng
     @Test
     void addItemCreatesCartLine() throws Exception {
         post("/api/cart/items", member, itemJson(product, 3)).andExpect(status().isCreated());
@@ -53,7 +50,6 @@ class CartApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalItems").value(3));
     }
 
-    // Thêm lại cùng sản phẩm thì cộng dồn số lượng
     @Test
     void addingSameProductMergesQuantity() throws Exception {
         post("/api/cart/items", member, itemJson(product, 2)).andExpect(status().isCreated());
@@ -63,7 +59,6 @@ class CartApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.items[0].quantity").value(5));
     }
 
-    // Thêm vượt tồn kho -> 400
     @Test
     void cannotAddMoreThanStock() throws Exception {
         post("/api/cart/items", member, itemJson(product, 11))
@@ -71,28 +66,24 @@ class CartApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.code").value(3002));
     }
 
-    // Cộng dồn làm vượt tồn kho cũng bị chặn
     @Test
     void mergedQuantityCannotExceedStock() throws Exception {
         post("/api/cart/items", member, itemJson(product, 8)).andExpect(status().isCreated());
         post("/api/cart/items", member, itemJson(product, 3)).andExpect(status().isBadRequest());
     }
 
-    // Số lượng < 1 -> 400
     @Test
     void quantityBelowOneIsRejected() throws Exception {
         post("/api/cart/items", member, itemJson(product, 0)).andExpect(status().isBadRequest());
         post("/api/cart/items", member, itemJson(product, -2)).andExpect(status().isBadRequest());
     }
 
-    // Sản phẩm không tồn tại -> 400
     @Test
     void addingMissingProductIsRejected() throws Exception {
         post("/api/cart/items", member, "{\"productId\":99999,\"quantity\":1}")
                 .andExpect(status().isBadRequest());
     }
 
-    // Sửa số lượng
     @Test
     void updateChangesQuantity() throws Exception {
         post("/api/cart/items", member, itemJson(product, 2));
@@ -101,7 +92,6 @@ class CartApiTest extends ApiTestBase {
         get("/api/cart", member).andExpect(jsonPath("$.items[0].quantity").value(6));
     }
 
-    // Sửa vượt tồn kho -> 400
     @Test
     void updateCannotExceedStock() throws Exception {
         post("/api/cart/items", member, itemJson(product, 2));
@@ -109,7 +99,6 @@ class CartApiTest extends ApiTestBase {
         patch("/api/cart/items/" + itemId, member, "{\"quantity\":11}").andExpect(status().isBadRequest());
     }
 
-    // Xóa một dòng
     @Test
     void deleteRemovesCartLine() throws Exception {
         post("/api/cart/items", member, itemJson(product, 2));
@@ -118,7 +107,6 @@ class CartApiTest extends ApiTestBase {
         get("/api/cart", member).andExpect(jsonPath("$.items.length()").value(0));
     }
 
-    // Xóa toàn bộ giỏ
     @Test
     void clearCartRemovesEverything() throws Exception {
         post("/api/cart/items", member, itemJson(product, 2));
@@ -126,7 +114,6 @@ class CartApiTest extends ApiTestBase {
         assertEquals(0, cartRepository.FindListByUser_Id(member.getUser_id()).size());
     }
 
-    // Dòng giỏ của người khác -> 404 cho cả sửa và xóa
     @Test
     void otherUsersCartItemReturns404() throws Exception {
         post("/api/cart/items", member, itemJson(product, 2));
@@ -136,14 +123,12 @@ class CartApiTest extends ApiTestBase {
         assertEquals(1, cartRepository.FindListByUser_Id(member.getUser_id()).size());
     }
 
-    // Mỗi người chỉ thấy giỏ của mình
     @Test
     void cartsAreSeparatedPerUser() throws Exception {
         post("/api/cart/items", member, itemJson(product, 2));
         get("/api/cart", other).andExpect(jsonPath("$.items.length()").value(0));
     }
 
-    // MOQ: thêm mới ít hơn MOQ thì tự nâng lên MOQ
     @Test
     void addingBelowMoqRaisesQuantityToMoq() throws Exception {
         product.setMin_order_qty(5);
@@ -154,7 +139,6 @@ class CartApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.items[0].minOrderQty").value(5));
     }
 
-    // MOQ: sửa xuống dưới MOQ -> 400
     @Test
     void updateBelowMoqIsRejected() throws Exception {
         product.setMin_order_qty(5);
@@ -166,7 +150,6 @@ class CartApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.code").value(17000));
     }
 
-    // Bậc giá: số lượng đạt bậc thì đơn giá giảm
     @Test
     void priceTierLowersUnitPrice() throws Exception {
         addPriceTier(product, 5, "90000");
@@ -186,7 +169,6 @@ class CartApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.totalPrice").value(720000));
     }
 
-    // API cũ /api/addToCart vẫn thêm được vào giỏ
     @Test
     void legacyAddToCartEndpointWorks() throws Exception {
         post("/api/addToCart", member, "{\"product_id\":" + product.getProduct_id() + "}")

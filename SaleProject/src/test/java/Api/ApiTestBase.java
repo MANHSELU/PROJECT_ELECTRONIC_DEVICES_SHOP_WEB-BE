@@ -37,13 +37,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Lớp cha cho mọi test API: dựng Spring, xóa dữ liệu trước mỗi test và có các hàm tạo dữ liệu mẫu
 @SpringBootTest(classes = SaleProjectApplication.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public abstract class ApiTestBase {
 
-    // Không gửi mail thật và không upload ảnh lên Cloudinary thật
     @MockitoBean
     protected JavaMailSender javaMailSender;
     @MockitoBean
@@ -74,7 +72,6 @@ public abstract class ApiTestBase {
 
     public static final String PASSWORD = "Test@1234";
 
-    // Xóa sạch mọi bảng để các test không ảnh hưởng nhau
     @BeforeEach
     void cleanDatabase() {
         jdbcTemplate.execute("SET REFERENTIAL_INTEGRITY FALSE");
@@ -87,7 +84,6 @@ public abstract class ApiTestBase {
         jdbcTemplate.execute("SET REFERENTIAL_INTEGRITY TRUE");
     }
 
-    // ---------- Người dùng ----------
 
     protected Users createUser(String email, Users.Role role) {
         Users user = new Users();
@@ -110,12 +106,10 @@ public abstract class ApiTestBase {
         return createUser(email, Users.Role.ADMIN);
     }
 
-    // Cookie "token" giống như trình duyệt gửi sau khi đăng nhập
     protected Cookie tokenFor(Users user) {
         return new Cookie("token", jwtUtil.generateToken(user.getEmail()));
     }
 
-    // ---------- Gọi API ----------
 
     protected ResultActions get(String url, Users user) throws Exception {
         return send(MockMvcRequestBuilders.get(url), user, null);
@@ -133,7 +127,6 @@ public abstract class ApiTestBase {
         return send(MockMvcRequestBuilders.delete(url), user, null);
     }
 
-    // user = null nghĩa là chưa đăng nhập (không gửi cookie)
     private ResultActions send(MockHttpServletRequestBuilder request, Users user, String json) throws Exception {
         if (user != null) {
             request.cookie(tokenFor(user));
@@ -144,7 +137,6 @@ public abstract class ApiTestBase {
         return mockMvc.perform(request);
     }
 
-    // ---------- Dữ liệu mẫu: danh mục, sản phẩm, đơn hàng ----------
 
     protected Category createCategory(String name, Category parent) {
         Category category = new Category();
@@ -184,7 +176,6 @@ public abstract class ApiTestBase {
         priceTierRepository.save(tier);
     }
 
-    // Tạo sẵn một đơn hàng 1 dòng với trạng thái cho trước (không đi qua API)
     protected Order createOrderWithStatus(Users user, Products product, int quantity, Order.Status status) {
         Order order = new Order();
         order.setUsers(user);
@@ -211,12 +202,10 @@ public abstract class ApiTestBase {
         return order;
     }
 
-    // Đọc lại số lượng tồn kho từ DB
     protected int stockOf(Products product) {
         return productRepository.findById(product.getProduct_id()).get().getQuantity();
     }
 
-    // Body JSON cho tạo đơn hàng với thông tin nhận hàng hợp lệ
     protected String orderJson(String extraFields) {
         String json = "{\"receiverName\":\"Nguyen Van A\",\"receiverPhone\":\"0912345678\","
                 + "\"shippingAddress\":\"12 Le Loi, Quan 1\",\"paymentMethod\":\"COD\"";
@@ -226,7 +215,6 @@ public abstract class ApiTestBase {
         return json + "}";
     }
 
-    // Thêm sản phẩm vào giỏ qua API
     protected void addToCart(Users user, Products product, int quantity) throws Exception {
         post("/api/cart/items", user,
                 "{\"productId\":" + product.getProduct_id() + ",\"quantity\":" + quantity + "}");
