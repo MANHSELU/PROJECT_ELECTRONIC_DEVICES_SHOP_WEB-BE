@@ -42,6 +42,10 @@ public class Order {
     private String shippingAddress;
     @Column(name = "shipping_fee", precision = 15, scale = 2)
     private BigDecimal shippingFee;
+    @Column(name = "voucher_code", length = 30)
+    private String voucherCode;
+    @Column(name = "discount_amount", precision = 15, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
     @Column(name = "tracking_code")
     private String trackingCode;
     @Column(name = "shipping_unit")
@@ -175,6 +179,22 @@ public class Order {
 
     public void setShippingFee(BigDecimal shippingFee) {
         this.shippingFee = shippingFee;
+    }
+
+    public String getVoucherCode() {
+        return voucherCode;
+    }
+
+    public void setVoucherCode(String voucherCode) {
+        this.voucherCode = voucherCode;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
     }
 
     public String getTrackingCode() {

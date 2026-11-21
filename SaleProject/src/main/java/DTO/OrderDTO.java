@@ -17,6 +17,8 @@ public class OrderDTO {
     private String shippingAddress;
     private BigDecimal shippingFee;
     private BigDecimal totalPrice;
+    private String voucherCode;
+    private BigDecimal discountAmount;
     private String trackingCode;
     private String shippingUnit;
     private LocalDateTime createdAt;
@@ -104,6 +106,22 @@ public class OrderDTO {
 
     public void setTotalPrice(BigDecimal totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public String getVoucherCode() {
+        return voucherCode;
+    }
+
+    public void setVoucherCode(String voucherCode) {
+        this.voucherCode = voucherCode;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
     }
 
     public String getTrackingCode() {

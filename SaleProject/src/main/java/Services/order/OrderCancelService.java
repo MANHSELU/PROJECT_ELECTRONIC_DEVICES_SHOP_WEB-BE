@@ -8,6 +8,7 @@ import Model.OrderStatusHistory;
 import Repository.product.OrderRepository;
 import Repository.product.OrderStatusHistoryRepository;
 import Repository.product.ProductRepository;
+import Repository.product.VoucherRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,8 @@ public class OrderCancelService {
     private ProductRepository productRepository;
     @Autowired
     private OrderEmailService orderEmailService;
+    @Autowired
+    private VoucherRepository voucherRepository;
 
     @Transactional
     public void cancelOrder(int orderId, String changedBy, String note) {
@@ -36,6 +39,10 @@ public class OrderCancelService {
         }
         // Hoàn lại tồn kho cho từng dòng của đơn
         restoreStock(order);
+        // Trả lại lượt dùng mã giảm giá (nếu đơn có dùng mã)
+        if (order.getVoucherCode() != null) {
+            voucherRepository.decreaseUsedCount(order.getVoucherCode());
+        }
         Order.Status oldStatus = order.getStatus();
         order.setStatus(Order.Status.CANCELLED);
         orderRepository.save(order);
