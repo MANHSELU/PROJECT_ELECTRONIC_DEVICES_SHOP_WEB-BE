@@ -9,7 +9,8 @@ import Model.Category;
 import Model.Images;
 import Model.ProductAttribute;
 import Model.Products;
-import org.springframework.beans.factory.annotation.Value;
+import Interface.SettingsService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -18,15 +19,15 @@ import java.util.List;
 // Chuyển entity sản phẩm sang DTO cho các API công khai
 @Component
 public class ProductCatalogMapper {
-    @Value("${shop.low-stock-threshold:10}")
-    private int lowStockThreshold;
+    @Autowired
+    private SettingsService settingsService;
 
     // Tính trạng thái tồn kho từ số lượng
     public String toStockStatus(int quantity) {
         if (quantity <= 0) {
             return "OUT_OF_STOCK";
         }
-        if (quantity <= lowStockThreshold) {
+        if (quantity <= settingsService.getLowStockThreshold()) {
             return "LOW_STOCK";
         }
         return "IN_STOCK";

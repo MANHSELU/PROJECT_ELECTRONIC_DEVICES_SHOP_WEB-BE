@@ -4,12 +4,12 @@ import DTO.DashboardDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.DashboardService;
+import Interface.SettingsService;
 import Model.Order;
 import Model.Products;
 import Model.Users;
 import Repository.product.DashboardRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
@@ -26,8 +26,8 @@ public class DashboardServiceImpl implements DashboardService {
     @Autowired
     private DashboardRepository dashboardRepository;
 
-    @Value("${shop.low-stock-threshold:10}")
-    private int lowStockThreshold;
+    @Autowired
+    private SettingsService settingsService;
 
     @Override
     public DashboardDTO getDashboard(int days) {
@@ -116,7 +116,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     // Tối đa 10 sản phẩm có tồn kho <= ngưỡng cấu hình
     private List<DashboardDTO.LowStockProduct> buildLowStockProducts() {
-        List<Products> products = dashboardRepository.findLowStock(lowStockThreshold, PageRequest.of(0, 10));
+        List<Products> products = dashboardRepository.findLowStock(settingsService.getLowStockThreshold(), PageRequest.of(0, 10));
         List<DashboardDTO.LowStockProduct> result = new ArrayList<>();
         for (Products p : products) {
             result.add(new DashboardDTO.LowStockProduct(

@@ -1,5 +1,6 @@
 package Services.order;
 
+import DTO.BankInfoDTO;
 import DTO.CreateOrderDTO;
 import DTO.OrderDTO;
 import DTO.OrderPageDTO;
@@ -7,6 +8,7 @@ import DTO.PaymentInfoDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.OrderService;
+import Interface.SettingsService;
 import Mapper.OrderMapper;
 import Model.Order;
 import Model.OrderDetail;
@@ -25,7 +27,6 @@ import Util.OrderSpecs;
 import Util.OrderStatusRules;
 import Util.PriceCalculator;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -61,16 +62,8 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private OrderEmailService orderEmailService;
 
-    @Value("${shop.shipping-fee:30000}")
-    private BigDecimal shippingFee;
-    @Value("${shop.free-ship-threshold:500000}")
-    private BigDecimal freeShipThreshold;
-    @Value("${shop.bank.name:VCB}")
-    private String bankName;
-    @Value("${shop.bank.account:0123456789}")
-    private String bankAccount;
-    @Value("${shop.bank.owner:SALE PROJECT}")
-    private String bankOwner;
+    @Autowired
+    private SettingsService settingsService;
 
     @Override
     @Transactional
@@ -129,10 +122,11 @@ public class OrderServiceImpl implements OrderService {
         if (order.getPaymentMethod() != Order.PaymentMethod.BANK_TRANSFER) {
             throw new AppException(ErrorCode.ORDER_NOT_BANK_TRANSFER);
         }
+        BankInfoDTO bank = settingsService.getBank();
         PaymentInfoDTO info = new PaymentInfoDTO();
-        info.setBankName(bankName);
-        info.setAccountNumber(bankAccount);
-        info.setAccountOwner(bankOwner);
+        info.setBankName(bank.getName());
+        info.setAccountNumber(bank.getAccount());
+        info.setAccountOwner(bank.getOwner());
         info.setTransferContent(order.getOrderCode());
         info.setAmount(order.getTotal_price());
         info.setQrImageUrl(buildQrUrl(order));
@@ -218,10 +212,10 @@ public class OrderServiceImpl implements OrderService {
 
     // Miễn phí ship khi tiền hàng đạt ngưỡng
     private BigDecimal calculateShippingFee(BigDecimal subtotal) {
-        if (subtotal.compareTo(freeShipThreshold) >= 0) {
+        if (subtotal.compareTo(settingsService.getFreeShipThreshold()) >= 0) {
             return BigDecimal.ZERO;
         }
-        return shippingFee;
+        return settingsService.getShippingFee();
     }
 
     // Mã đơn dạng DH20261121-0001 (số thứ tự trong ngày)
@@ -255,7 +249,8 @@ public class OrderServiceImpl implements OrderService {
 
     // Lưu ý: định dạng URL VietQR này cần được kiểm tra lại với tài liệu VietQR
     private String buildQrUrl(Order order) {
-        return "https://img.vietqr.io/image/" + bankName + "-" + bankAccount + "-compact2.png"
+        BankInfoDTO bank = settingsService.getBank();
+        return "https://img.vietqr.io/image/" + bank.getName() + "-" + bank.getAccount() + "-compact2.png"
                 + "?amount=" + order.getTotal_price().toBigInteger()
                 + "&addInfo=" + order.getOrderCode();
     }
