@@ -9,7 +9,6 @@ import type { CategoryNode } from '../../types/admin'
 
 const MAX_LEVEL = 3
 
-// Một dòng phẳng của cây (để vẽ danh sách thụt lề)
 interface FlatCategory {
   id: number
   name: string
@@ -18,7 +17,6 @@ interface FlatCategory {
   childCount: number
 }
 
-// Duyệt cây thành danh sách phẳng, level bắt đầu từ 1
 function flattenTree(nodes: CategoryNode[], level: number, parentId: number | null, result: FlatCategory[]) {
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i]
@@ -27,7 +25,6 @@ function flattenTree(nodes: CategoryNode[], level: number, parentId: number | nu
   }
 }
 
-// Lấy id của một danh mục và toàn bộ con cháu (để không cho chuyển vào chính nó)
 function collectIds(list: FlatCategory[], rootId: number): number[] {
   const ids: number[] = [rootId]
   let changed = true
@@ -44,7 +41,6 @@ function collectIds(list: FlatCategory[], rootId: number): number[] {
   return ids
 }
 
-// Độ sâu của cây con (1 = chỉ có chính nó) để kiểm tra tối đa 3 cấp khi chuyển
 function subtreeDepth(list: FlatCategory[], rootId: number): number {
   const ids = collectIds(list, rootId)
   let rootLevel = 1
@@ -68,7 +64,6 @@ export default function AdminCategoriesPage() {
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
 
-  // Form dùng chung cho thêm / sửa. editingId = null nghĩa là đang thêm
   const [formOpen, setFormOpen] = useState<boolean>(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [name, setName] = useState<string>('')
@@ -96,7 +91,6 @@ export default function AdminCategoriesPage() {
     loadTree()
   }, [])
 
-  // Mở form thêm (có thể gắn sẵn danh mục cha)
   function openAdd(parent: number | null) {
     setEditingId(null)
     setName('')
@@ -106,7 +100,6 @@ export default function AdminCategoriesPage() {
     setFormOpen(true)
   }
 
-  // Mở form sửa tên / chuyển cha
   function openEdit(item: FlatCategory) {
     setEditingId(item.id)
     setName(item.name)
@@ -116,7 +109,6 @@ export default function AdminCategoriesPage() {
     setFormOpen(true)
   }
 
-  // Các danh mục được chọn làm cha: không phải chính nó/con cháu, và không vượt 3 cấp
   function getParentOptions(): FlatCategory[] {
     const options: FlatCategory[] = []
     let blockedIds: number[] = []
@@ -181,7 +173,6 @@ export default function AdminCategoriesPage() {
       showToast('success', 'Đã xóa danh mục')
       await loadTree()
     } catch (err) {
-      // Backend trả lỗi nếu còn danh mục con hoặc còn sản phẩm
       showToast('error', err instanceof Error ? err.message : 'Không xóa được danh mục')
     }
   }
@@ -190,8 +181,8 @@ export default function AdminCategoriesPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-heading">Danh mục</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Danh mục</h1>
         <Button type="button" variant="primary" onClick={() => openAdd(null)}>
           Thêm danh mục
         </Button>
@@ -200,8 +191,8 @@ export default function AdminCategoriesPage() {
       {error !== '' && <Alert type="error" text={error} />}
 
       {formOpen && (
-        <form onSubmit={handleSubmit} className="mb-6 max-w-md space-y-3 rounded-lg border border-line bg-card p-4">
-          <h2 className="font-semibold text-heading">{editingId === null ? 'Thêm danh mục' : 'Sửa danh mục'}</h2>
+        <form onSubmit={handleSubmit} className="notch mb-6 max-w-md space-y-3 border border-line bg-card p-4">
+          <h2 className="font-display font-semibold uppercase tracking-wide text-heading">{editingId === null ? 'Thêm danh mục' : 'Sửa danh mục'}</h2>
           {formError !== '' && <Alert type="error" text={formError} />}
           <FormField id="cat-name" label="Tên danh mục" value={name} onChange={(e) => setName(e.target.value)} />
           <div>
@@ -244,27 +235,27 @@ export default function AdminCategoriesPage() {
       {!loading && flat.length === 0 && <p className="text-muted">Chưa có danh mục nào.</p>}
 
       {!loading && flat.length > 0 && (
-        <ul className="rounded-lg border border-line bg-card">
+        <ul className="notch border border-line bg-card">
           {flat.map((item) => (
             <li
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 last:border-b-0"
+              className="row-glow flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 last:border-b-0 even:bg-soft/40"
               style={{ paddingLeft: 16 + (item.level - 1) * 24 }}
             >
-              <span>
+              <span className="text-heading">
                 {item.name}
                 <span className="ml-2 text-xs text-muted">(cấp {item.level})</span>
               </span>
-              <span className="flex gap-3 text-sm">
+              <span className="flex gap-1 text-sm">
                 {item.level < MAX_LEVEL && (
-                  <button type="button" className="text-info hover:underline" onClick={() => openAdd(item.id)}>
+                  <button type="button" className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10" onClick={() => openAdd(item.id)}>
                     Thêm con
                   </button>
                 )}
-                <button type="button" className="text-info hover:underline" onClick={() => openEdit(item)}>
+                <button type="button" className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10" onClick={() => openEdit(item)}>
                   Sửa / chuyển
                 </button>
-                <button type="button" className="text-danger hover:underline" onClick={() => handleDelete(item)}>
+                <button type="button" className="notch-sm px-2 py-1 font-semibold text-danger hover:bg-danger/10" onClick={() => handleDelete(item)}>
                   Xóa
                 </button>
               </span>
