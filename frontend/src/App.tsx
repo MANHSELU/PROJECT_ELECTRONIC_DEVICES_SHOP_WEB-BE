@@ -1,5 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
+import AdminLayout from './components/admin/AdminLayout'
+import RequireAdmin from './components/admin/RequireAdmin'
 import Layout from './components/Layout'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 import RequireLogin from './components/RequireLogin'
 import ComingSoonPage from './pages/ComingSoonPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
@@ -32,8 +35,19 @@ export default function App() {
         <Route path="/checkout" element={<ComingSoonPage title="Thanh toán" />} />
         <Route path="/orders" element={<ComingSoonPage title="Đơn hàng của tôi" />} />
         <Route path="/orders/:id" element={<ComingSoonPage title="Chi tiết đơn hàng" />} />
-        <Route path="/admin" element={<ComingSoonPage title="Quản trị" />} />
         <Route path="*" element={<ComingSoonPage title="Không tìm thấy trang" />} />
+      </Route>
+
+      {/* Khu vực quản trị: có khung riêng, chỉ ADMIN được vào */}
+      <Route
+        path="/admin"
+        element={
+          <RequireAdmin>
+            <AdminLayout />
+          </RequireAdmin>
+        }
+      >
+        <Route index element={<AdminDashboardPage />} />
       </Route>
     </Routes>
   )
