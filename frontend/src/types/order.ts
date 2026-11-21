@@ -29,6 +29,8 @@ export interface Order {
   receiverPhone: string
   shippingAddress: string
   shippingFee: number
+  voucherCode?: string | null
+  discountAmount?: number
   totalPrice: number
   trackingCode: string | null
   shippingUnit: string | null
@@ -71,4 +73,6 @@ export interface CreateOrderRequest {
   receiverPhone: string
   shippingAddress: string
   paymentMethod: PaymentMethod
+  voucherCode?: string
+  addressId?: number
 }

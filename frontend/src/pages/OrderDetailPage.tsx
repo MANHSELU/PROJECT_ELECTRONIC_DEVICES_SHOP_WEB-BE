@@ -86,7 +86,9 @@ export default function OrderDetailPage() {
   }
 
   const canPayVnpay = order.paymentMethod === 'VNPAY' && order.paymentStatus !== 'PAID' && order.status === 'PENDING'
-  const subtotal = order.totalPrice - order.shippingFee
+  // total = tạm tính - giảm giá + phí ship, nên tạm tính = total - ship + giảm giá
+  const discountAmount = order.discountAmount ?? 0
+  const subtotal = order.totalPrice - order.shippingFee + discountAmount
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
@@ -139,6 +141,14 @@ export default function OrderDetailPage() {
           <span>Tạm tính</span>
           <Price value={subtotal} />
         </div>
+        {discountAmount > 0 && (
+          <div className="flex justify-between text-sm">
+            <span>Giảm giá{order.voucherCode ? ' (' + order.voucherCode + ')' : ''}</span>
+            <span>
+              - <Price value={discountAmount} />
+            </span>
+          </div>
+        )}
         <div className="flex justify-between text-sm">
           <span>Phí vận chuyển</span>
           <Price value={order.shippingFee} />

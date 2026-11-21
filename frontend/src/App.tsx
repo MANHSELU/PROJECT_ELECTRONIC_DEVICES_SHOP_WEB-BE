@@ -10,7 +10,9 @@ import AdminOrdersPage from './pages/admin/AdminOrdersPage'
 import AdminProductFormPage from './pages/admin/AdminProductFormPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminReviewsPage from './pages/admin/AdminReviewsPage'
+import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
+import AdminVouchersPage from './pages/admin/AdminVouchersPage'
 import RequireLogin from './components/RequireLogin'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
@@ -75,6 +77,8 @@ export default function App() {
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="messages" element={<AdminMessagesPage />} />
         <Route path="reviews" element={<AdminReviewsPage />} />
+        <Route path="vouchers" element={<AdminVouchersPage />} />
+        <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
     </Routes>
   )
