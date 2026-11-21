@@ -48,3 +48,13 @@ export function updateProfile(data: UpdateProfileRequest): Promise<MessageRespon
 export function changePass(data: ChangePassRequest): Promise<null> {
   return request<null>('PATCH', '/api/changePass', data)
 }
+
+// Lấy clientId Google (rỗng nếu backend chưa cấu hình)
+export function getGoogleConfig(): Promise<{ clientId: string }> {
+  return request<{ clientId: string }>('GET', '/api/auth/google/config')
+}
+
+// Đăng nhập bằng Google: gửi idToken, backend set cookie
+export function loginWithGoogle(idToken: string): Promise<MessageResponse> {
+  return request<MessageResponse>('POST', '/api/auth/google', { idToken: idToken })
+}

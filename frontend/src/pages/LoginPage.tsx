@@ -6,6 +6,7 @@ import Alert from '../components/Alert'
 import AuthCard from '../components/AuthCard'
 import Button from '../components/Button'
 import FormField from '../components/FormField'
+import GoogleLoginButton from '../components/GoogleLoginButton'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 
@@ -68,6 +69,7 @@ export default function LoginPage() {
           {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </Button>
       </form>
+      <GoogleLoginButton onError={setErrorText} />
       <div className="mt-4 flex justify-between text-sm text-info">
         <Link to="/forgot-password" className="underline">
           Quên mật khẩu?
