@@ -1,7 +1,10 @@
 package Util;
 
 import Model.Order;
+import Model.Users;
+import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
@@ -35,7 +38,26 @@ public class OrderSpecs {
                 LocalDateTime end = toDate.plusDays(1).atStartOfDay();
                 conditions.add(cb.lessThan(root.<LocalDateTime>get("createdAt"), end));
             }
+            // Đơn mới nhất lên đầu
+            sortNewestFirst(root, query, cb);
             return cb.and(conditions.toArray(new Predicate[0]));
         };
+    }
+
+    // Các đơn của một người dùng, mới nhất lên đầu
+    public static Specification<Order> forUser(Users user) {
+        return (root, query, cb) -> {
+            sortNewestFirst(root, query, cb);
+            return cb.equal(root.get("users"), user);
+        };
+    }
+
+    // Sắp xếp bằng Criteria API, vì Sort của Spring Data hiểu sai dấu _ trong tên order_id.
+    // Câu đếm tổng số dòng thì không được có ORDER BY.
+    private static void sortNewestFirst(Root<Order> root, CriteriaQuery<?> query, jakarta.persistence.criteria.CriteriaBuilder cb) {
+        if (query.getResultType() == Long.class || query.getResultType() == long.class) {
+            return;
+        }
+        query.orderBy(cb.desc(root.get("order_id")));
     }
 }
