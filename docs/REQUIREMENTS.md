@@ -13,14 +13,14 @@
 | D3 | Đặt hàng | **Bắt buộc đăng nhập**, không có khách vãng lai |
 | D4 | Mục đích | **Đồ án môn học**, không vận hành thật. Chạy local/demo, VNPay sandbox, bỏ qua thủ tục pháp lý/thuế |
 | D5 | Giao diện | Phong cách "công nghệ – kỹ thuật", màu và hiệu ứng theo mục 9 |
-| D6 | Vị trí FE | FE React **nằm cùng repo** này, thư mục `frontend/` ngang hàng với backend `SaleProject/`. Không có repo FE riêng nên API được thiết kế mới, chỉ giữ tương thích với `login`, `register`, `verify` đã có |
+| D6 | Vị trí FE | FE React **nằm cùng repo** này, thư mục `frontend/` ngang hàng với backend `backend/`. Không có repo FE riêng nên API được thiết kế mới, chỉ giữ tương thích với `login`, `register`, `verify` đã có |
 | D7 | Cách viết code | Viết theo **trình độ fresher/junior**: cú pháp đơn giản, dễ đọc, dễ giải thích. Chi tiết ở mục 12.1 |
 | D8 | Quy trình làm việc | Làm theo mô hình **orchestrator**: tự chia nhánh, tự commit, tự chờ và tự merge **ở local**; commit đúng chuẩn và **không có co-author**. Chi tiết ở mục 12.2 |
 
 **Cấu trúc repo:**
 ```
 d:\SaleProject\
-├── SaleProject\   # backend Spring Boot (cổng 8080)
+├── backend\      # backend Spring Boot (cổng 8080)
 ├── frontend\      # FE React + Vite + TypeScript (cổng 5173)
 └── docs\          # tài liệu (file này)
 ```
