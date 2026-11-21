@@ -47,7 +47,9 @@ public enum ErrorCode {
     INVALID_DASHBOARD_DAYS(11000, "Số ngày thống kê phải từ 1 đến 365", HttpStatus.BAD_REQUEST),
     CANNOT_BAN_ADMIN(11001, "Không thể khóa tài khoản quản trị viên", HttpStatus.BAD_REQUEST),
     CANNOT_BAN_SELF(11002, "Không thể tự khóa chính mình", HttpStatus.BAD_REQUEST),
-    INVALID_USER_STATUS(11003, "Trạng thái người dùng phải là ACTIVE hoặc BANNED", HttpStatus.BAD_REQUEST);
+    INVALID_USER_STATUS(11003, "Trạng thái người dùng phải là ACTIVE hoặc BANNED", HttpStatus.BAD_REQUEST),
+    VNPAY_ORDER_INVALID(8000, "Đơn hàng không thể thanh toán bằng VNPay", HttpStatus.BAD_REQUEST),
+    VNPAY_NOT_CONFIGURED(8001, "VNPay chưa được cấu hình", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
