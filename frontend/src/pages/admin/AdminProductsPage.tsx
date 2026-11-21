@@ -11,7 +11,6 @@ import type { AdminProductPage, CategoryNode } from '../../types/admin'
 
 const PAGE_SIZE = 10
 
-// Biến cây danh mục thành danh sách { id, label } có thụt lề để đưa vào <select>
 export function buildCategoryOptions(nodes: CategoryNode[], level: number, result: { id: number; label: string }[]) {
   for (let i = 0; i < nodes.length; i++) {
     result.push({ id: nodes[i].id, label: '— '.repeat(level) + nodes[i].name })
@@ -31,7 +30,6 @@ export default function AdminProductsPage() {
   const [error, setError] = useState<string>('')
   const [reload, setReload] = useState<number>(0)
 
-  // Tải cây danh mục một lần cho ô lọc
   useEffect(() => {
     async function loadCategories() {
       try {
@@ -44,7 +42,6 @@ export default function AdminProductsPage() {
     loadCategories()
   }, [])
 
-  // Tải danh sách sản phẩm
   useEffect(() => {
     async function load() {
       setLoading(true)
@@ -66,7 +63,6 @@ export default function AdminProductsPage() {
     setApplied({ keyword: keyword.trim(), categoryId: categoryId })
   }
 
-  // Ẩn sản phẩm (xóa mềm)
   async function handleHide(id: number, name: string) {
     if (!window.confirm('Ẩn sản phẩm "' + name + '"?')) {
       return
@@ -80,7 +76,6 @@ export default function AdminProductsPage() {
     }
   }
 
-  // Hiện lại sản phẩm đã ẩn
   async function handleShow(id: number) {
     try {
       await showProduct(id)
@@ -96,9 +91,9 @@ export default function AdminProductsPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-heading">Sản phẩm</h1>
-        <Link to="/admin/products/new" className="rounded bg-accent px-4 py-2 font-semibold text-on-fill hover:bg-accent-hover">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Sản phẩm</h1>
+        <Link to="/admin/products/new" className="btn btn-primary">
           Thêm sản phẩm
         </Link>
       </div>
@@ -133,10 +128,10 @@ export default function AdminProductsPage() {
       {!loading && data !== null && data.content.length === 0 && <p className="text-muted">Không có sản phẩm nào.</p>}
 
       {data !== null && data.content.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-card">
+        <div className="notch max-h-[70vh] overflow-auto border border-line bg-card">
           <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-muted">
+            <thead className="sticky top-0 z-10 bg-soft">
+              <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
                 <th className="p-3">Ảnh</th>
                 <th className="p-3">Sản phẩm</th>
                 <th className="p-3">SKU</th>
@@ -148,10 +143,10 @@ export default function AdminProductsPage() {
             </thead>
             <tbody>
               {data.content.map((item) => (
-                <tr key={item.id} className="border-b border-line">
+                <tr key={item.id} className="row-glow border-b border-line even:bg-soft/40">
                   <td className="p-3">
                     {item.thumbnail ? (
-                      <img src={item.thumbnail} alt={item.name} className="h-10 w-10 rounded object-cover" />
+                      <img src={item.thumbnail} alt={item.name} className="h-10 w-10 border border-line object-cover" />
                     ) : (
                       <span className="text-xs text-muted">Không ảnh</span>
                     )}
@@ -168,7 +163,7 @@ export default function AdminProductsPage() {
                   <td className="p-3">
                     <span
                       className={
-                        'inline-block rounded border bg-card px-2 py-0.5 text-xs font-semibold ' +
+                        'notch-sm inline-block border bg-soft px-2 py-0.5 font-display text-xs font-semibold tracking-wide ' +
                         (item.isActive ? 'border-success text-success' : 'border-line-strong text-muted')
                       }
                     >
@@ -176,17 +171,17 @@ export default function AdminProductsPage() {
                     </span>
                   </td>
                   <td className="p-3">
-                    <span className="flex gap-3">
-                      <Link to={'/admin/products/' + item.id + '/edit'} className="text-info hover:underline">
+                    <span className="flex gap-1">
+                      <Link to={'/admin/products/' + item.id + '/edit'} className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10">
                         Sửa
                       </Link>
                       {item.isActive && (
-                        <button type="button" className="text-danger hover:underline" onClick={() => handleHide(item.id, item.name)}>
+                        <button type="button" className="notch-sm px-2 py-1 font-semibold text-danger hover:bg-danger/10" onClick={() => handleHide(item.id, item.name)}>
                           Ẩn
                         </button>
                       )}
                       {!item.isActive && (
-                        <button type="button" className="text-info hover:underline" onClick={() => handleShow(item.id)}>
+                        <button type="button" className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10" onClick={() => handleShow(item.id)}>
                           Hiện lại
                         </button>
                       )}

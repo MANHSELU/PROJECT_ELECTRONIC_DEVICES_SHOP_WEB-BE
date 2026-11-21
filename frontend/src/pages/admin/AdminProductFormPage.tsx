@@ -19,7 +19,6 @@ const MAX_IMAGES = 8
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 const ALLOWED_TYPES: string[] = ['image/jpeg', 'image/png', 'image/webp']
 
-// Một ảnh mới chọn kèm đường dẫn xem trước
 interface NewImage {
   file: File
   previewUrl: string
@@ -29,7 +28,6 @@ export default function AdminProductFormPage() {
   const params = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  // Có :id trên đường dẫn thì là sửa, không có thì là thêm mới
   const editingId: number | null = params.id ? Number(params.id) : null
 
   const [name, setName] = useState<string>('')
@@ -54,7 +52,6 @@ export default function AdminProductFormPage() {
   const [saving, setSaving] = useState<boolean>(false)
   const [errors, setErrors] = useState<string[]>([])
 
-  // Tải danh mục (và dữ liệu sản phẩm nếu đang sửa)
   useEffect(() => {
     async function load() {
       try {
@@ -80,7 +77,6 @@ export default function AdminProductFormPage() {
             list.push({ name: attr.name, value: attr.value, unit: attr.unit || '' })
           }
           setAttributes(list)
-          // Đổ các bậc giá và trạng thái đang bán / ẩn
           const tiers: TierRow[] = []
           const savedTiers = product.priceTiers || []
           for (let i = 0; i < savedTiers.length; i++) {
@@ -97,7 +93,6 @@ export default function AdminProductFormPage() {
     load()
   }, [editingId])
 
-  // ----- Thông số kỹ thuật (dòng động) -----
   function addAttribute() {
     setAttributes([...attributes, { name: '', value: '', unit: '' }])
   }
@@ -118,7 +113,6 @@ export default function AdminProductFormPage() {
     setAttributes(list)
   }
 
-  // ----- Ảnh -----
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const files = event.target.files
     if (files === null) {
@@ -141,7 +135,6 @@ export default function AdminProductFormPage() {
     }
     setErrors(problems)
     setNewImages([...newImages, ...added])
-    // Cho phép chọn lại cùng một file
     event.target.value = ''
   }
 
@@ -156,7 +149,6 @@ export default function AdminProductFormPage() {
     setNewImages(list)
   }
 
-  // Xóa ảnh cũ trên server (không được xóa ảnh cuối cùng)
   async function removeOldImage(image: ProductImage) {
     if (editingId === null) {
       return
@@ -183,7 +175,6 @@ export default function AdminProductFormPage() {
     }
   }
 
-  // ----- Kiểm tra dữ liệu phía client (khớp quy tắc backend) -----
   function validate(): string[] {
     const list: string[] = []
     if (name.trim() === '') {
@@ -223,7 +214,6 @@ export default function AdminProductFormPage() {
         usedNames.push(attrName.toLowerCase())
       }
     }
-    // Kiểm tra bậc giá (không trùng, giá giảm dần, nhỏ hơn giá gốc)
     const tierProblems = validateTiers(tierRows, priceNumber)
     for (let i = 0; i < tierProblems.length; i++) {
       list.push(tierProblems[i])
@@ -279,7 +269,6 @@ export default function AdminProductFormPage() {
       }
       navigate('/admin/products')
     } catch (err) {
-      // Ví dụ trùng SKU (409) hoặc dữ liệu sai (400) đều hiện thông báo của backend
       setErrors([err instanceof Error ? err.message : 'Lưu thất bại'])
     }
     setSaving(false)
@@ -294,13 +283,13 @@ export default function AdminProductFormPage() {
 
   return (
     <div className="max-w-3xl">
-      <Link to="/admin/products" className="text-sm text-info underline">
+      <Link to="/admin/products" className="text-sm text-brand underline">
         &larr; Danh sách sản phẩm
       </Link>
-      <h1 className="mb-4 mt-2 text-2xl font-bold text-heading">{editingId === null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}</h1>
+      <h1 className="mb-4 mt-2 font-display text-2xl font-bold uppercase tracking-wide text-heading">{editingId === null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}</h1>
 
       {errors.length > 0 && (
-        <div role="alert" className="mb-4 rounded border border-danger bg-card p-3 text-sm text-danger">
+        <div role="alert" className="notch-sm mb-4 border border-danger bg-card p-3 text-sm text-danger">
           <strong>Lỗi:</strong>
           <ul className="list-disc pl-5">
             {errors.map((text) => (
@@ -310,7 +299,7 @@ export default function AdminProductFormPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-line bg-card p-4">
+      <form onSubmit={handleSubmit} className="space-y-4 notch border border-line bg-card p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="p-name" className="mb-1 block text-sm font-semibold">
@@ -391,12 +380,12 @@ export default function AdminProductFormPage() {
         <PriceTierEditor rows={tierRows} onChange={setTierRows} />
 
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 accent-cyan-500" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
           {isActive ? 'Đang bán' : 'Đã ẩn'} (bỏ chọn để ẩn sản phẩm khỏi cửa hàng)
         </label>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Thông số kỹ thuật</legend>
+          <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Thông số kỹ thuật</legend>
           {attributes.length === 0 && <p className="mb-2 text-sm text-muted">Chưa có thông số nào.</p>}
           {attributes.map((attr, index) => (
             <div key={index} className="mb-2 flex flex-wrap gap-2">
@@ -421,7 +410,7 @@ export default function AdminProductFormPage() {
                 value={attr.unit}
                 onChange={(e) => changeAttribute(index, 'unit', e.target.value)}
               />
-              <button type="button" className="text-danger hover:underline" onClick={() => removeAttribute(index)}>
+              <button type="button" className="notch-sm px-2 py-2 text-danger hover:bg-danger/10" onClick={() => removeAttribute(index)}>
                 Xóa dòng
               </button>
             </div>
@@ -432,20 +421,20 @@ export default function AdminProductFormPage() {
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Ảnh (tối đa 8 ảnh, jpg/png/webp, mỗi ảnh tối đa 5MB)</legend>
+          <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Ảnh (tối đa 8 ảnh, jpg/png/webp, mỗi ảnh tối đa 5MB)</legend>
           <div className="mb-2 flex flex-wrap gap-3">
             {oldImages.map((image) => (
               <div key={image.id} className="w-24 text-center">
-                <img src={image.url} alt="Ảnh hiện có" className="h-24 w-24 rounded border border-line object-cover" />
-                <button type="button" className="text-xs text-danger hover:underline" onClick={() => removeOldImage(image)}>
+                <img src={image.url} alt="Ảnh hiện có" className="h-24 w-24 border border-line object-cover" />
+                <button type="button" className="notch-sm mt-1 w-full px-1 py-1 text-xs text-danger hover:bg-danger/10" onClick={() => removeOldImage(image)}>
                   Xóa ảnh
                 </button>
               </div>
             ))}
             {newImages.map((image, index) => (
               <div key={image.previewUrl} className="w-24 text-center">
-                <img src={image.previewUrl} alt={'Ảnh mới ' + (index + 1)} className="h-24 w-24 rounded border border-line object-cover" />
-                <button type="button" className="text-xs text-danger hover:underline" onClick={() => removeNewImage(index)}>
+                <img src={image.previewUrl} alt={'Ảnh mới ' + (index + 1)} className="h-24 w-24 border border-line object-cover" />
+                <button type="button" className="notch-sm mt-1 w-full px-1 py-1 text-xs text-danger hover:bg-danger/10" onClick={() => removeNewImage(index)}>
                   Bỏ ảnh
                 </button>
               </div>
@@ -454,14 +443,14 @@ export default function AdminProductFormPage() {
           <label htmlFor="p-images" className="mb-1 block text-sm text-muted">
             Chọn thêm ảnh
           </label>
-          <input id="p-images" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleFiles} />
+          <input id="p-images" type="file" className="input-field" accept="image/jpeg,image/png,image/webp" multiple onChange={handleFiles} />
         </fieldset>
 
         <div className="flex gap-2">
           <Button type="submit" variant="primary" disabled={saving}>
             {saving ? 'Đang lưu...' : 'Lưu sản phẩm'}
           </Button>
-          <Link to="/admin/products" className="rounded border border-line-strong bg-card px-4 py-2 font-semibold text-heading hover:bg-soft">
+          <Link to="/admin/products" className="btn btn-secondary">
             Hủy
           </Link>
         </div>
