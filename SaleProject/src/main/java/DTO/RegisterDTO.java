@@ -2,7 +2,6 @@ package DTO;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class RegisterDTO {
@@ -13,11 +12,7 @@ public class RegisterDTO {
     private String email;
     @NotBlank(message = "Password is required")
     @Size(min = 8, max = 20, message = "Password must be between 8-20 characters")
-    // Ít nhất 1 chữ hoa, 1 chữ thường, 1 số, 1 ký tự đặc biệt
-    @Pattern(
-            regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,20}$",
-            message = "Password must include at least 1 uppercase letter, lowercase letter, number, and special character"
-    )
+    // Độ mạnh mật khẩu được kiểm tra trong PasswordRules
     private String password;
     @NotBlank(message = "Confirm Password is required")
     private String confirmPassword;

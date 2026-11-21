@@ -7,6 +7,7 @@ import Model.Users;
 import Repository.user.UserRepository;
 import Services.email.EmailService;
 import Util.JwtUtil;
+import Util.LoginAttemptLimiter;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,16 +29,23 @@ public class LoginServices {
     private JwtUtil jwtUtil;
     @Autowired
     private EmailService emailService;
+    @Autowired
+    private LoginAttemptLimiter loginLimiter;
     @org.springframework.beans.factory.annotation.Value("${backend.url}")
     private String backendUrl;
 
     // Hàm Login
     public String Login(LoginDTO loginDTO) throws MessagingException {
+        // Chặn nếu đăng nhập sai quá nhiều lần
+        if (loginLimiter.isBlocked(loginDTO.getEmail())) {
+            throw new AppException(ErrorCode.TOO_MANY_LOGIN_ATTEMPTS);
+        }
         Users users = userRepository.FindByEmail(loginDTO.getEmail());
         if (users == null) {
             throw new AppException(ErrorCode.USER_NOT_EXISTED);
         }
         if (!passwordEncoder.matches(loginDTO.getPassword(), users.getPassword())) {
+            loginLimiter.recordFailure(loginDTO.getEmail());
             throw new AppException(ErrorCode.INVALID_PASSWORD);
         }
         if (!users.isIs_account_enabled()) {
@@ -58,6 +66,7 @@ public class LoginServices {
         if(users.getStatus().equals(Users.Status.BANNED)){
             throw new AppException(ErrorCode.USER_BANNED);
         }
+        loginLimiter.clear(loginDTO.getEmail());
         return jwtUtil.generateToken(users.getEmail());
     }
 

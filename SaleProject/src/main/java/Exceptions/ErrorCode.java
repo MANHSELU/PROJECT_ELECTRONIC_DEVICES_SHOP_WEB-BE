@@ -41,7 +41,9 @@ public enum ErrorCode {
     INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
     INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
     ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
-    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST),
+    OTP_TOO_MANY_ATTEMPTS(10000, "Bạn đã nhập sai OTP quá 5 lần, OTP đã bị hủy. Vui lòng yêu cầu OTP mới", HttpStatus.BAD_REQUEST),
+    TOO_MANY_LOGIN_ATTEMPTS(10001, "Đăng nhập sai quá 5 lần, vui lòng thử lại sau 10 phút", HttpStatus.TOO_MANY_REQUESTS);
 
 
     private final int code;
