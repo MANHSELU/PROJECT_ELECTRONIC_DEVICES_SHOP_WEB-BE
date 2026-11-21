@@ -1,6 +1,7 @@
 package Model;
 
 import jakarta.persistence.*;
+import org.hibernate.mapping.ToOne;
 
 import java.time.LocalDateTime;
 
@@ -9,7 +10,7 @@ public class Shopping_Cart {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int cart_id;
-    @OneToOne
+    @ManyToOne ///  ====> Sửa lại DB
     @JoinColumn(name = "user_id")
     private Users users;
     @ManyToOne

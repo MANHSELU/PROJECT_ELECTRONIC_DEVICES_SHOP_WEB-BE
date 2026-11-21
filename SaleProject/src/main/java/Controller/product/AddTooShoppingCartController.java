@@ -1,10 +1,11 @@
 package Controller.product;
 
-import Model.Shopping_Cart;
+import DTO.AddToCartDTO;
+import Exceptions.AppException;
+import Exceptions.ErrorCode;
 import Model.Users;
 import Repository.user.UserRepository;
-import Services.product.AddShoppingCartServices;
-import jakarta.servlet.http.HttpServletRequest;
+import Services.user.UserServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,21 +20,21 @@ import java.util.Map;
 @RequestMapping("/api")
 public class AddTooShoppingCartController {
     @Autowired
-    private AddShoppingCartServices addShoppingCartServices;
+    private UserServiceImpl userServiceImpl;
     @Autowired
     private UserRepository userRepository;
 
-    @PostMapping("/AddShoppingCart")
+    @PostMapping("/addToCart")
     @PreAuthorize("hasRole('MEMBER')")
-    public ResponseEntity<?> AddToShoppingCart(Authentication authentication, HttpServletRequest request, @RequestBody int quantity) {
+    public ResponseEntity<?> addToShoppingCart(Authentication authentication, @RequestBody AddToCartDTO addToCartDTO) {
         try {
             String email = (String) authentication.getPrincipal();
-            Users users = userRepository.FindByEmail(email);
-            int product_id = Integer.parseInt(request.getParameter("product_id"));
-            Shopping_Cart shoppingCart = addShoppingCartServices.addToShoppingCart(users.getUser_id(), product_id, quantity);
-            return ResponseEntity.status(201).body(shoppingCart);
-        } catch (Exception ex) {
-            return ResponseEntity.status(404).body(Map.of("message", ex.getMessage()));
+            Users users = userRepository.findByEmail(email);
+            userServiceImpl.addToCart(users.getUser_id(), addToCartDTO);
+            return ResponseEntity.status(201).body(Map.of("message", "Successfully added to cart"));
+        } catch (AppException ex) {
+            ErrorCode code = ex.getErrorCode();
+            return ResponseEntity.status(code.getStatusCode()).body(Map.of("code", code.getCode(), "message", code.getMessage()));
         }
     }
 }

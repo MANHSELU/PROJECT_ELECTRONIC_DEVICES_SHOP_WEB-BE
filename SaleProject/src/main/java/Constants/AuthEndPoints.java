@@ -3,7 +3,7 @@ package Constants;
 public class AuthEndPoints {
     public static final String[] AUTH_API = {
             "/api/profile",
-            "/api/AddShoppingCart",
+            "/api/addToCart",
             "/api/AddFavourite",
             "/api/unBanUser",
             "/api/banUser",
