@@ -1,3 +1,5 @@
+import type { PriceTier } from './product'
+
 // Khớp CartItemDTO / CartDTO của backend
 export interface CartItem {
   cartItemId: number
@@ -9,6 +11,8 @@ export interface CartItem {
   lineTotal: number
   stockQuantity: number
   available: boolean
+  minOrderQty: number
+  priceTiers: PriceTier[]
 }
 
 export interface Cart {
