@@ -3,6 +3,7 @@ import { useTilt } from '../hooks/useTilt'
 import ButtonLink from './ButtonLink'
 
 const HEADLINE = 'NÂNG CẤP SỨC MẠNH CHO BỘ MÁY CỦA BẠN'
+const FRONT_FANS = [0, 1, 2]
 
 export default function Hero() {
   const scrambled = useScramble(HEADLINE)
@@ -41,17 +42,35 @@ export default function Hero() {
           onMouseLeave={tilt.onMouseLeave}
           aria-hidden="true"
         >
-          <div className="chip-scene">
-            <div ref={tilt.ref} className="chip-tilt">
-              <div className="chip">
-                <div className="chip-glow" />
-                <div className="chip-face chip-back" />
-                <div className="chip-face chip-left" />
-                <div className="chip-face chip-right" />
-                <div className="chip-face chip-top" />
-                <div className="chip-face chip-bottom" />
-                <div className="chip-face chip-front">
-                  <div className="chip-die" />
+          <div className="pc-scene">
+            <div ref={tilt.ref} className="pc-tilt">
+              <div className="pc">
+                <div className="pc-shadow" />
+                <div className="pc-face pc-front">
+                  <div className="pc-vents" />
+                  <div className="pc-strip" />
+                </div>
+                <div className="pc-face pc-back" />
+                <div className="pc-face pc-steel" />
+                <div className="pc-face pc-top">
+                  <div className="pc-vents" />
+                </div>
+                <div className="pc-face pc-bottom" />
+                <div className="pc-face pc-glass">
+                  {FRONT_FANS.map((index) => (
+                    <div key={index} className={'pc-fan pc-fan-front-' + index} />
+                  ))}
+                  <div className="pc-board" />
+                  <div className="pc-cpu">
+                    <div className="pc-fan pc-fan-cpu" />
+                  </div>
+                  <div className="pc-ram pc-ram-1" />
+                  <div className="pc-ram pc-ram-2" />
+                  <div className="pc-gpu">
+                    <div className="pc-fan pc-fan-gpu" />
+                    <div className="pc-fan pc-fan-gpu" />
+                  </div>
+                  <div className="pc-psu" />
                 </div>
               </div>
             </div>
