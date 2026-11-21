@@ -32,7 +32,7 @@ export default function Header() {
           SaleProject
         </Link>
 
-        <form onSubmit={handleSearch} className="flex min-w-[280px] flex-1" role="search">
+        <form onSubmit={handleSearch} className="flex min-w-[240px] flex-1" role="search">
           <label htmlFor="header-search" className="sr-only">
             Tìm theo tên hoặc mã linh kiện
           </label>
@@ -41,7 +41,7 @@ export default function Header() {
             type="search"
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
-            placeholder="Tìm theo tên hoặc mã linh kiện (ESP32, 10k...)"
+            placeholder="Tìm linh kiện (ESP32, 10k...)"
             className="w-full rounded-l px-3 py-2 text-ink"
           />
           <button type="submit" className="rounded-r border border-white bg-navy px-4 py-2 font-semibold hover:bg-slate-700">
@@ -49,7 +49,7 @@ export default function Header() {
           </button>
         </form>
 
-        <nav className="flex flex-wrap items-center gap-4" aria-label="Tài khoản">
+        <nav className="flex flex-wrap items-center gap-3 text-sm md:gap-4" aria-label="Tài khoản">
           <Link to="/cart" className="relative" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
             <span>Giỏ hàng</span>
             <span key={bump} className="cart-bump ml-1 inline-block rounded-full bg-white px-2 py-0.5 text-xs font-bold text-navy">
