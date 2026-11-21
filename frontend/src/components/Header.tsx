@@ -2,12 +2,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-
-// Số lượng trong giỏ sẽ được worker giỏ hàng nối vào sau
-const CART_COUNT_PLACEHOLDER = 0
+import { useCart } from '../context/CartContext'
 
 export default function Header() {
   const { user, logout } = useAuth()
+  const { count, bump } = useCart()
   const navigate = useNavigate()
   const [keyword, setKeyword] = useState<string>('')
 
@@ -48,14 +47,20 @@ export default function Header() {
         </form>
 
         <nav className="flex items-center gap-4" aria-label="Tài khoản">
-          <Link to="/cart" className="relative" aria-label={'Giỏ hàng, ' + CART_COUNT_PLACEHOLDER + ' sản phẩm'}>
+          <Link to="/cart" className="relative" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
             <span>Giỏ hàng</span>
-            <span className="ml-1 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-navy">
-              {CART_COUNT_PLACEHOLDER}
+            <span key={bump} className="cart-bump ml-1 inline-block rounded-full bg-white px-2 py-0.5 text-xs font-bold text-navy">
+              {count}
             </span>
           </Link>
           {user ? (
             <>
+              <Link to="/favourites" className="hover:underline">
+                Yêu thích
+              </Link>
+              <Link to="/orders" className="hover:underline">
+                Đơn hàng
+              </Link>
               <Link to="/profile" className="hover:underline">
                 {user.userName}
               </Link>

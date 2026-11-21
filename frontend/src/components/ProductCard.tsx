@@ -8,8 +8,8 @@ export default function ProductCard({ product }: { product: ProductSummary }) {
   return (
     <Link to={'/products/' + product.id} className="product-card block overflow-hidden">
       <div className="aspect-square overflow-hidden bg-slate-100">
-        {product.imageUrl ? (
-          <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
+        {product.thumbnail ? (
+          <img src={product.thumbnail} alt={product.name} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted">Chưa có ảnh</div>
         )}
