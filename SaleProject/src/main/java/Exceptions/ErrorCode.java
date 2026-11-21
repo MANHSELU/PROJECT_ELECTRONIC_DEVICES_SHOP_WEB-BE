@@ -53,7 +53,12 @@ public enum ErrorCode {
     REVIEW_NOT_FOUND(7000, "Không tìm thấy đánh giá", HttpStatus.NOT_FOUND),
     REVIEW_NOT_PURCHASED(7001, "Bạn chỉ được đánh giá sản phẩm đã nhận hàng", HttpStatus.BAD_REQUEST),
     REVIEW_ALREADY_EXISTS(7002, "Bạn đã đánh giá sản phẩm này rồi", HttpStatus.BAD_REQUEST),
-    REVIEW_NOT_OWNER(7003, "Bạn chỉ được sửa hoặc xóa đánh giá của mình", HttpStatus.FORBIDDEN);
+    REVIEW_NOT_OWNER(7003, "Bạn chỉ được sửa hoặc xóa đánh giá của mình", HttpStatus.FORBIDDEN),
+    PRODUCT_NOT_FOUND(5000, "Không tìm thấy sản phẩm", HttpStatus.NOT_FOUND),
+    CATEGORY_NOT_FOUND(5001, "Không tìm thấy danh mục", HttpStatus.NOT_FOUND),
+    INVALID_SORT(5002, "Giá trị sort không hợp lệ", HttpStatus.BAD_REQUEST),
+    INVALID_PAGE_SIZE(5003, "size phải từ 1 đến 48", HttpStatus.BAD_REQUEST),
+    INVALID_PAGE(5004, "page phải từ 0 trở lên", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
