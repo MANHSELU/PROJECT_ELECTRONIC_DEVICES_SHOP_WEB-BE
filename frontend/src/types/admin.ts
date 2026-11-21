@@ -50,6 +50,11 @@ export interface CategoryRequest {
   moveToRoot?: boolean
 }
 
+export interface PriceTierInput {
+  minQty: number
+  unitPrice: number
+}
+
 export interface AttributeInput {
   name: string
   value: string
@@ -69,6 +74,8 @@ export interface ProductData {
   quantity: number
   categoryId: number
   minOrderQty: number
+  isActive: boolean
+  priceTiers: PriceTierInput[]
   attributes: AttributeInput[]
 }
 
@@ -103,6 +110,8 @@ export interface AdminProductDetail {
   price: number
   quantity: number
   minOrderQty: number | null
+  isActive: boolean
+  priceTiers: PriceTierInput[]
   images: ProductImage[]
   attributes: { name: string; value: string; unit: string | null }[]
   category: { id: number; name: string } | null

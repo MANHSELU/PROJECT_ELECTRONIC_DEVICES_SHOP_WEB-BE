@@ -7,6 +7,7 @@ import Alert from '../components/Alert'
 import Button from '../components/Button'
 import ImageGallery from '../components/ImageGallery'
 import Price from '../components/Price'
+import PriceTierTable from '../components/PriceTierTable'
 import ReviewSection from '../components/ReviewSection'
 import Skeleton from '../components/Skeleton'
 import StockBadge from '../components/StockBadge'
@@ -14,6 +15,8 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import type { ProductDetail } from '../types/product'
 import { getErrorText, useRedirectOn401 } from '../utils/errors'
+import { formatPrice } from '../utils/formatPrice'
+import { getAppliedPrice } from '../utils/priceTiers'
 
 export default function ProductDetailPage() {
   const params = useParams()
@@ -113,6 +116,11 @@ export default function ProductDetailPage() {
     setQuantity(next)
   }
 
+  // Đơn giá áp dụng và tổng tiền theo số lượng đang chọn
+  const tiers = product.priceTiers ?? []
+  const appliedPrice = getAppliedPrice(product.price, tiers, quantity)
+  const totalPrice = appliedPrice * quantity
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <nav className="mb-4 text-sm text-muted" aria-label="Đường dẫn">
@@ -143,7 +151,12 @@ export default function ProductDetailPage() {
             <span className="font-mono text-sm text-muted">Còn {product.quantity}</span>
           </div>
           <p className="text-sm text-muted">
-            Đặt tối thiểu: <span className="font-mono">{minQty}</span>
+            Đặt tối thiểu (MOQ): <span className="font-mono">{minQty}</span>
+          </p>
+          <PriceTierTable basePrice={product.price} tiers={tiers} quantity={quantity} />
+          <p className="text-sm">
+            Đơn giá áp dụng: <span className="font-mono font-semibold">{formatPrice(appliedPrice)}</span> | Tạm tính:{' '}
+            <span className="font-mono font-semibold text-navy">{formatPrice(totalPrice)}</span>
           </p>
 
           <div className="flex flex-wrap items-center gap-3">

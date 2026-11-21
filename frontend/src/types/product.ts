@@ -38,6 +38,12 @@ export interface ProductAttribute {
   unit: string | null
 }
 
+// Một bậc giá theo số lượng
+export interface PriceTier {
+  minQty: number
+  unitPrice: number
+}
+
 // Chi tiết sản phẩm (khớp GET /api/products/{id})
 export interface ProductDetail {
   id: number
@@ -52,6 +58,7 @@ export interface ProductDetail {
   quantity: number
   stockStatus: StockStatus
   minOrderQty: number
+  priceTiers: PriceTier[]
   images: ProductImage[]
   attributes: ProductAttribute[]
   category: CategoryRef | null

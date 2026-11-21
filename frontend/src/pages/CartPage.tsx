@@ -7,8 +7,10 @@ import Price from '../components/Price'
 import Skeleton from '../components/Skeleton'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
-import type { Cart } from '../types/cart'
+import type { Cart, CartItem } from '../types/cart'
 import { getErrorText, useRedirectOn401 } from '../utils/errors'
+import { formatPrice } from '../utils/formatPrice'
+import { findNextTier } from '../utils/priceTiers'
 
 export default function CartPage() {
   const { refreshCart } = useCart()
@@ -69,6 +71,28 @@ export default function CartPage() {
     }
   }
 
+  // Số lượng tối thiểu của một dòng (ít nhất là 1)
+  function getMinQty(item: CartItem): number {
+    if (item.minOrderQty > 1) {
+      return item.minOrderQty
+    }
+    return 1
+  }
+
+  // Gợi ý mua thêm để được giá bậc tiếp theo
+  function nextTierHint(item: CartItem) {
+    const tiers = item.priceTiers ?? []
+    const next = findNextTier(tiers, item.quantity)
+    if (next === null) {
+      return null
+    }
+    return (
+      <p className="text-xs text-info">
+        Mua từ {next.minQty} để được giá {formatPrice(next.unitPrice)}
+      </p>
+    )
+  }
+
   if (cart === null) {
     return (
       <div className="mx-auto max-w-4xl space-y-3 px-4 py-8">
@@ -118,7 +142,9 @@ export default function CartPage() {
               </Link>
               <p>
                 <Price value={item.unitPrice} className="text-sm text-muted" />
+                <span className="ml-2 text-xs text-muted">(đặt tối thiểu {item.minOrderQty})</span>
               </p>
+              {nextTierHint(item)}
               {!item.available && (
                 <p className="text-sm font-semibold text-danger">Không còn khả dụng (tồn kho {item.stockQuantity})</p>
               )}
@@ -127,7 +153,7 @@ export default function CartPage() {
               <Button
                 type="button"
                 aria-label="Giảm số lượng"
-                disabled={item.quantity <= 1}
+                disabled={item.quantity <= getMinQty(item)}
                 onClick={() => handleChangeQuantity(item.cartItemId, item.quantity - 1)}
               >
                 -
