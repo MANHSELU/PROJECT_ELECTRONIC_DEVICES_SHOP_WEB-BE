@@ -5,6 +5,7 @@ import java.util.List;
 
 // Chi tiết một sản phẩm (trang chi tiết)
 public class ProductDetailDTO {
+    private List<PriceTierDTO> priceTiers;
     private int id;
     private String sku;
     private String name;
@@ -151,5 +152,13 @@ public class ProductDetailDTO {
 
     public void setBreadcrumb(List<CategoryRefDTO> breadcrumb) {
         this.breadcrumb = breadcrumb;
+    }
+
+    public List<PriceTierDTO> getPriceTiers() {
+        return priceTiers;
+    }
+
+    public void setPriceTiers(List<PriceTierDTO> priceTiers) {
+        this.priceTiers = priceTiers;
     }
 }

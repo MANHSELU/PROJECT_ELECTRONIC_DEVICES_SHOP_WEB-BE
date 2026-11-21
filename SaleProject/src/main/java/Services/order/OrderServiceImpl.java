@@ -10,17 +10,20 @@ import Interface.OrderService;
 import Mapper.OrderMapper;
 import Model.Order;
 import Model.OrderDetail;
+import Model.PriceTier;
 import Model.Products;
 import Model.Shopping_Cart;
 import Model.Users;
 import Repository.product.OrderDetailRepository;
 import Repository.product.OrderRepository;
 import Repository.product.OrderStatusHistoryRepository;
+import Repository.product.PriceTierRepository;
 import Repository.product.ProductRepository;
 import Repository.product.ShoppingCartRepository;
 import Repository.user.UserRepository;
 import Util.OrderSpecs;
 import Util.OrderStatusRules;
+import Util.PriceCalculator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -49,6 +52,8 @@ public class OrderServiceImpl implements OrderService {
     private ShoppingCartRepository shoppingCartRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private PriceTierRepository priceTierRepository;
     @Autowired
     private OrderMapper orderMapper;
     @Autowired
@@ -169,6 +174,12 @@ public class OrderServiceImpl implements OrderService {
                 throw new AppException(ErrorCode.PRODUCT_NOT_EXISTED);
             }
             int quantity = line.getQuantity();
+            // Số lượng phải đạt MOQ, giá tính theo bậc giá của số lượng này
+            if (quantity < product.getMin_order_qty()) {
+                throw new AppException(ErrorCode.ORDER_BELOW_MIN_ORDER);
+            }
+            List<PriceTier> tiers = priceTierRepository.findByProductOrderByMinQtyAsc(product);
+            BigDecimal unitPrice = PriceCalculator.getUnitPrice(product.getProduct_price(), quantity, tiers);
             if (quantity < 1) {
                 throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
@@ -179,9 +190,9 @@ public class OrderServiceImpl implements OrderService {
             OrderDetail detail = new OrderDetail();
             detail.setProduct(product);
             detail.setQuantity(quantity);
-            detail.setPrice(product.getProduct_price());
+            detail.setPrice(unitPrice);
             details.add(detail);
-            subtotal = subtotal.add(product.getProduct_price().multiply(BigDecimal.valueOf(quantity)));
+            subtotal = subtotal.add(unitPrice.multiply(BigDecimal.valueOf(quantity)));
         }
         return subtotal;
     }

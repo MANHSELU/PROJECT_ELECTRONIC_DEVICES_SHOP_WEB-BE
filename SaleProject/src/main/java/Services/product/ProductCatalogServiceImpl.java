@@ -8,10 +8,12 @@ import DTO.ProductSearchDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.ProductCatalogService;
+import Mapper.PriceTierMapper;
 import Mapper.ProductCatalogMapper;
 import Model.Category;
 import Model.Images;
 import Model.Products;
+import Repository.product.PriceTierRepository;
 import Repository.product.ProductCatalogRepository;
 import Repository.product.ProductRepository;
 import Util.ProductSpecs;
@@ -38,6 +40,10 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
     private ProductCatalogRepository productCatalogRepository;
     @Autowired
     private ProductCatalogMapper productCatalogMapper;
+    @Autowired
+    private PriceTierRepository priceTierRepository;
+    @Autowired
+    private PriceTierMapper priceTierMapper;
     @Autowired
     private CategoryIdCollector categoryIdCollector;
 
@@ -73,9 +79,12 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         List<Integer> ids = new ArrayList<>();
         ids.add(productId);
         List<Images> images = productCatalogRepository.findImagesOfProducts(ids);
-        return productCatalogMapper.toDetailDTO(product, images,
+        ProductDetailDTO dto = productCatalogMapper.toDetailDTO(product, images,
                 productCatalogRepository.findAttributesOfProduct(productId),
                 createBreadcrumb(product.getCategory()));
+        // Thêm bảng giá theo bậc (minQty tăng dần)
+        dto.setPriceTiers(priceTierMapper.toDTOList(priceTierRepository.findByProductOrderByMinQtyAsc(product)));
+        return dto;
     }
 
     @Override
