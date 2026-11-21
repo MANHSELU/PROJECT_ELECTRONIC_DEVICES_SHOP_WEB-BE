@@ -3,13 +3,10 @@ export type Theme = 'light' | 'dark'
 const STORAGE_KEY = 'theme'
 
 export function getCurrentTheme(): Theme {
-  if (document.documentElement.classList.contains('light')) {
-    return 'light'
-  }
   if (document.documentElement.classList.contains('dark')) {
     return 'dark'
   }
-  return 'dark'
+  return 'light'
 }
 
 export function setTheme(theme: Theme): void {
