@@ -113,14 +113,14 @@ export default function AdminOrderDetailPage() {
         &larr; Danh sách đơn hàng
       </Link>
       <div className="mb-4 mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-mono text-2xl font-bold text-navy">{order.orderCode}</h1>
+        <h1 className="font-mono text-2xl font-bold text-heading">{order.orderCode}</h1>
         <StatusBadge value={order.status} />
         <StatusBadge value={order.paymentStatus} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold text-navy">Thông tin giao hàng</h2>
+        <section className="rounded-lg border border-line bg-card p-4">
+          <h2 className="mb-3 font-semibold text-heading">Thông tin giao hàng</h2>
           <dl className="space-y-1 text-sm">
             <div>
               <dt className="inline text-muted">Người nhận: </dt>
@@ -151,8 +151,8 @@ export default function AdminOrderDetailPage() {
           </dl>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold text-navy">Cập nhật đơn</h2>
+        <section className="rounded-lg border border-line bg-card p-4">
+          <h2 className="mb-3 font-semibold text-heading">Cập nhật đơn</h2>
           {nextStatuses.length === 0 && <p className="mb-3 text-sm text-muted">Đơn đã kết thúc, không đổi trạng thái được.</p>}
           {nextStatuses.length > 0 && (
             <div className="space-y-3">
@@ -192,7 +192,7 @@ export default function AdminOrderDetailPage() {
             </div>
           )}
           {order.paymentStatus !== 'PAID' && order.status !== 'CANCELLED' && (
-            <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="mt-4 border-t border-line pt-4">
               <Button type="button" disabled={working} onClick={handleMarkPaid}>
                 Đánh dấu đã thanh toán
               </Button>
@@ -201,12 +201,12 @@ export default function AdminOrderDetailPage() {
         </section>
       </div>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="mb-3 font-semibold text-navy">Sản phẩm</h2>
+      <section className="mt-6 rounded-lg border border-line bg-card p-4">
+        <h2 className="mb-3 font-semibold text-heading">Sản phẩm</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-muted">
+              <tr className="border-b border-line text-muted">
                 <th className="py-2">Sản phẩm</th>
                 <th className="py-2 text-right">Đơn giá</th>
                 <th className="py-2 text-right">SL</th>
@@ -215,7 +215,7 @@ export default function AdminOrderDetailPage() {
             </thead>
             <tbody>
               {order.items.map((item) => (
-                <tr key={item.productId} className="border-b border-slate-100">
+                <tr key={item.productId} className="border-b border-line">
                   <td className="py-2">{item.productName}</td>
                   <td className="py-2 text-right">
                     <Price value={item.price} />
@@ -237,10 +237,10 @@ export default function AdminOrderDetailPage() {
         </p>
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="mb-3 font-semibold text-navy">Lịch sử trạng thái</h2>
+      <section className="mt-6 rounded-lg border border-line bg-card p-4">
+        <h2 className="mb-3 font-semibold text-heading">Lịch sử trạng thái</h2>
         {order.history.length === 0 && <p className="text-muted">Chưa có lịch sử.</p>}
-        <ol className="space-y-3 border-l-2 border-slate-200 pl-4">
+        <ol className="space-y-3 border-l-2 border-line pl-4">
           {order.history.map((entry, index) => (
             <li key={index} className="text-sm">
               <p>

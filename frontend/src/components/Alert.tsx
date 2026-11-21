@@ -7,7 +7,7 @@ export default function Alert({ type, text }: { type: 'success' | 'error'; text:
     label = 'Lỗi: '
   }
   return (
-    <p role="alert" className={'mb-4 rounded border bg-white p-3 text-sm ' + colorClass}>
+    <p role="alert" className={'mb-4 rounded border bg-card p-3 text-sm ' + colorClass}>
       <strong>{label}</strong>
       {text}
     </p>

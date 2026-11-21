@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import NotificationBell from '../NotificationBell'
 import UnreadMessagesBadge from '../UnreadMessagesBadge'
+import ThemeToggle from '../ThemeToggle'
 
 interface MenuItem {
   to: string
@@ -53,14 +54,15 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
+        <header className="flex items-center justify-between border-b border-line bg-card px-4 py-3">
           <Link to="/" className="text-sm text-info underline">
             Về cửa hàng
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <NotificationBell />
+            <ThemeToggle className="text-heading hover:bg-soft" />
             <span className="text-muted">{user ? user.userName : ''}</span>
-            <button type="button" onClick={handleLogout} className="font-semibold text-navy hover:underline">
+            <button type="button" onClick={handleLogout} className="font-semibold text-heading hover:underline">
               Đăng xuất
             </button>
           </div>

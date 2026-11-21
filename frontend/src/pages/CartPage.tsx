@@ -115,7 +115,7 @@ export default function CartPage() {
   if (cart.items.length === 0) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-navy">Giỏ hàng trống</h1>
+        <h1 className="text-2xl font-bold text-heading">Giỏ hàng trống</h1>
         <Link to="/products" className="mt-4 inline-block text-info underline">
           Tiếp tục mua sắm
         </Link>
@@ -125,15 +125,15 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-navy">Giỏ hàng ({cart.totalItems})</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Giỏ hàng ({cart.totalItems})</h1>
       {hasUnavailable && (
         <Alert type="error" text="Có sản phẩm không còn khả dụng. Hãy xóa chúng trước khi thanh toán." />
       )}
 
       <ul className="space-y-3">
         {cart.items.map((item) => (
-          <li key={item.cartItemId} className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-white p-3">
-            <div className="h-16 w-16 overflow-hidden rounded bg-slate-100">
+          <li key={item.cartItemId} className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-card p-3">
+            <div className="h-16 w-16 overflow-hidden rounded bg-soft">
               {item.thumbnail && <img src={item.thumbnail} alt="" className="h-full w-full object-cover" />}
             </div>
             <div className="min-w-[160px] flex-1">
@@ -168,7 +168,7 @@ export default function CartPage() {
                 +
               </Button>
             </div>
-            <Price value={item.lineTotal} className="w-32 text-right text-navy" />
+            <Price value={item.lineTotal} className="w-32 text-right text-heading" />
             <Button type="button" onClick={() => handleRemove(item.cartItemId)}>
               Xóa
             </Button>
@@ -182,7 +182,7 @@ export default function CartPage() {
         </Button>
         <div className="text-right">
           <p className="text-sm text-muted">Tạm tính (chưa gồm phí vận chuyển)</p>
-          <Price value={cart.totalPrice} className="text-2xl text-navy" />
+          <Price value={cart.totalPrice} className="text-2xl text-heading" />
         </div>
       </div>
 
@@ -194,7 +194,7 @@ export default function CartPage() {
         ) : (
           <Link
             to="/checkout"
-            className="inline-block rounded bg-accent px-6 py-3 font-semibold text-white transition-colors duration-150 hover:bg-accent-hover"
+            className="inline-block rounded bg-accent px-6 py-3 font-semibold text-on-fill transition-colors duration-150 hover:bg-accent-hover"
           >
             Tiến hành thanh toán
           </Link>

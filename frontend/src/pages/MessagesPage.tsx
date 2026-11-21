@@ -44,7 +44,7 @@ export default function MessagesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-1 text-2xl font-bold text-navy">Tin nhắn hỗ trợ</h1>
+      <h1 className="mb-1 text-2xl font-bold text-heading">Tin nhắn hỗ trợ</h1>
       <p className="mb-4 text-sm text-muted">Nhắn trực tiếp cho shop để được tư vấn linh kiện, báo giá, đơn hàng.</p>
       <div className="h-[60vh]">
         <ChatPanel messages={messages} loading={loading} error={error} onSend={handleSend} />

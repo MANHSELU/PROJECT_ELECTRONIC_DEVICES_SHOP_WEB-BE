@@ -13,7 +13,7 @@ export default function Hero() {
         </p>
         <Link
           to="/products"
-          className="mt-8 inline-block rounded bg-accent px-6 py-3 font-semibold text-white transition-colors duration-150 hover:bg-accent-hover"
+          className="mt-8 inline-block rounded bg-accent px-6 py-3 font-semibold text-on-fill transition-colors duration-150 hover:bg-accent-hover"
         >
           Xem sản phẩm
         </Link>

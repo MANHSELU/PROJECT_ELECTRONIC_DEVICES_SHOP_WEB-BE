@@ -34,7 +34,7 @@ export default function UnreadMessagesBadge({ admin }: { admin: boolean }) {
     return null
   }
   return (
-    <span className="ml-1 inline-block rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">
+    <span className="ml-1 inline-block rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-fill">
       {count}
       <span className="sr-only"> tin chưa đọc</span>
     </span>

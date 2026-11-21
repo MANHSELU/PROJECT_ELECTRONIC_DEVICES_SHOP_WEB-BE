@@ -85,16 +85,16 @@ export default function AdminMessagesPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-navy">Tin nhắn khách hàng</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Tin nhắn khách hàng</h1>
       {listError !== '' && <Alert type="error" text={listError} />}
       <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
-        <ul className="max-h-[70vh] overflow-y-auto rounded border border-slate-200 bg-white">
+        <ul className="max-h-[70vh] overflow-y-auto rounded border border-line bg-card">
           {loadingList && <li className="p-3 text-muted">Đang tải...</li>}
           {!loadingList && conversations.length === 0 && <li className="p-3 text-muted">Chưa có cuộc trò chuyện nào.</li>}
           {conversations.map((item) => {
-            let rowClass = 'block w-full border-b border-slate-100 p-3 text-left hover:bg-slate-50'
+            let rowClass = 'block w-full border-b border-line p-3 text-left hover:bg-soft'
             if (item.userId === selectedId) {
-              rowClass = 'block w-full border-b border-slate-100 bg-slate-100 p-3 text-left'
+              rowClass = 'block w-full border-b border-line bg-soft p-3 text-left'
             }
             return (
               <li key={item.userId}>
@@ -102,7 +102,7 @@ export default function AdminMessagesPage() {
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate font-semibold">{item.userName}</span>
                     {item.unreadCount > 0 && (
-                      <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-fill">
                         {item.unreadCount}
                         <span className="sr-only"> tin chưa đọc</span>
                       </span>
@@ -118,10 +118,10 @@ export default function AdminMessagesPage() {
 
         <div className="h-[70vh]">
           {selectedId === null ? (
-            <p className="rounded border border-slate-200 bg-white p-4 text-muted">Chọn một cuộc trò chuyện để xem.</p>
+            <p className="rounded border border-line bg-card p-4 text-muted">Chọn một cuộc trò chuyện để xem.</p>
           ) : (
             <div className="flex h-full flex-col">
-              <p className="mb-2 font-semibold text-navy">{selectedName}</p>
+              <p className="mb-2 font-semibold text-heading">{selectedName}</p>
               <div className="min-h-0 flex-1">
                 <ChatPanel messages={messages} loading={loadingChat} error={chatError} onSend={handleSend} />
               </div>

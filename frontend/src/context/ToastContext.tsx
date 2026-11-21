@@ -59,7 +59,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((item) => (
           <div
             key={item.id}
-            className={'toast-item rounded border-l-4 bg-white p-3 shadow-lg ' + getBorderClass(item.type)}
+            className={'toast-item rounded border-l-4 bg-card p-3 shadow-lg ' + getBorderClass(item.type)}
           >
             <p className="text-sm font-semibold text-ink">{getLabel(item.type)}</p>
             <p className="text-sm text-muted">{item.text}</p>

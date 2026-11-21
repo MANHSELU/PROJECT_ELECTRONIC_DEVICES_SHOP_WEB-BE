@@ -103,7 +103,7 @@ export default function AddressBook() {
   }
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-6 md:col-span-2">
+    <section className="rounded-lg border border-line bg-card p-6 md:col-span-2">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-semibold">Sổ địa chỉ</h2>
         {!formOpen && (
@@ -115,7 +115,7 @@ export default function AddressBook() {
       {error !== '' && <Alert type="error" text={error} />}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="mb-4 space-y-3 rounded border border-slate-200 p-4">
+        <form onSubmit={handleSave} className="mb-4 space-y-3 rounded border border-line p-4">
           {formError !== '' && <Alert type="error" text={formError} />}
           <FormField id="addr-name" label="Họ tên người nhận" value={receiverName} required onChange={(event) => setReceiverName(event.target.value)} />
           <FormField id="addr-phone" label="Số điện thoại (10 số, bắt đầu bằng 0)" value={phone} required onChange={(event) => setPhone(event.target.value)} />
@@ -136,10 +136,10 @@ export default function AddressBook() {
       {addresses.length === 0 && <p className="text-sm text-muted">Bạn chưa có địa chỉ nào.</p>}
       <ul className="space-y-3">
         {addresses.map((address) => (
-          <li key={address.id} className="rounded border border-slate-200 p-3 text-sm">
+          <li key={address.id} className="rounded border border-line p-3 text-sm">
             <p className="font-semibold">
               {address.receiverName} - <span className="font-mono">{address.phone}</span>
-              {address.isDefault && <span className="ml-2 rounded border border-navy px-2 py-0.5 text-xs text-navy">Mặc định</span>}
+              {address.isDefault && <span className="ml-2 rounded border border-line-strong px-2 py-0.5 text-xs text-heading">Mặc định</span>}
             </p>
             <p className="text-muted">{address.addressLine}</p>
             <div className="mt-2 flex flex-wrap gap-3">

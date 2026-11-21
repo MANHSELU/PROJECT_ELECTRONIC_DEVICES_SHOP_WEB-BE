@@ -153,7 +153,7 @@ export default function AdminVouchersPage() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-navy">Mã giảm giá</h1>
+        <h1 className="text-2xl font-bold text-heading">Mã giảm giá</h1>
         {!formOpen && (
           <Button type="button" variant="primary" onClick={openAddForm}>
             Tạo mã mới
@@ -163,7 +163,7 @@ export default function AdminVouchersPage() {
       {error !== '' && <Alert type="error" text={error} />}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="mb-6 grid gap-4 rounded-lg border border-slate-200 bg-white p-4 md:grid-cols-2">
+        <form onSubmit={handleSave} className="mb-6 grid gap-4 rounded-lg border border-line bg-card p-4 md:grid-cols-2">
           {formError !== '' && (
             <div className="md:col-span-2">
               <Alert type="error" text={formError} />
@@ -205,9 +205,9 @@ export default function AdminVouchersPage() {
       {loading && <p className="text-muted">Đang tải...</p>}
       {!loading && vouchers.length === 0 && <p className="text-muted">Chưa có mã giảm giá nào.</p>}
       {vouchers.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-card">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-100">
+            <thead className="bg-soft">
               <tr>
                 <th className="p-2">Mã</th>
                 <th className="p-2">Giảm</th>
@@ -220,7 +220,7 @@ export default function AdminVouchersPage() {
             </thead>
             <tbody>
               {vouchers.map((voucher) => (
-                <tr key={voucher.id} className="border-t border-slate-200">
+                <tr key={voucher.id} className="border-t border-line">
                   <td className="p-2 font-mono font-semibold">{voucher.code}</td>
                   <td className="p-2">{describeValue(voucher)}</td>
                   <td className="p-2">{formatPrice(voucher.minOrderAmount)}</td>

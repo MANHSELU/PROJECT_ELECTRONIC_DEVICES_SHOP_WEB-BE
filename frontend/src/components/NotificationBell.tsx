@@ -89,14 +89,14 @@ export default function NotificationBell() {
       >
         <span>Thông báo</span>
         {unread > 0 && (
-          <span className="ml-1 inline-block rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">{unread}</span>
+          <span className="ml-1 inline-block rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-fill">{unread}</span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-80 max-w-[90vw] rounded border border-slate-200 bg-white text-ink shadow-lg">
-          <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
-            <span className="font-semibold text-navy">Thông báo</span>
+        <div className="absolute right-0 z-20 mt-2 w-80 max-w-[90vw] rounded border border-line bg-card text-ink shadow-lg">
+          <div className="flex items-center justify-between border-b border-line px-3 py-2">
+            <span className="font-semibold text-heading">Thông báo</span>
             <button type="button" onClick={handleReadAll} className="text-sm text-info underline">
               Đánh dấu đã đọc tất cả
             </button>
@@ -104,9 +104,9 @@ export default function NotificationBell() {
           <ul className="max-h-96 overflow-y-auto">
             {items.length === 0 && <li className="p-3 text-sm text-muted">Chưa có thông báo nào.</li>}
             {items.map((item) => {
-              let rowClass = 'block w-full border-b border-slate-100 px-3 py-2 text-left hover:bg-slate-50'
+              let rowClass = 'block w-full border-b border-line px-3 py-2 text-left hover:bg-soft'
               if (!item.read) {
-                rowClass = rowClass + ' bg-slate-100'
+                rowClass = rowClass + ' bg-soft'
               }
               return (
                 <li key={item.id}>

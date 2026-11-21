@@ -43,7 +43,7 @@ export default function FilterPanel(props: FilterPanelProps) {
       </label>
 
       <fieldset>
-        <legend className="mb-2 font-bold text-navy">Giá (₫)</legend>
+        <legend className="mb-2 font-bold text-heading">Giá (₫)</legend>
         <div className="flex items-center gap-2">
           <input
             type="number"
@@ -72,7 +72,7 @@ export default function FilterPanel(props: FilterPanelProps) {
 
       {props.filters && props.filters.manufacturers.length > 0 && (
         <fieldset>
-          <legend className="mb-2 font-bold text-navy">Hãng sản xuất</legend>
+          <legend className="mb-2 font-bold text-heading">Hãng sản xuất</legend>
           {props.filters.manufacturers.map((item) => (
             <label key={item.value} className="flex items-center gap-2 py-0.5 text-sm">
               <input
@@ -90,7 +90,7 @@ export default function FilterPanel(props: FilterPanelProps) {
       {props.filters &&
         props.filters.attributes.map((attribute) => (
           <fieldset key={attribute.name}>
-            <legend className="mb-2 font-bold text-navy">{attribute.name}</legend>
+            <legend className="mb-2 font-bold text-heading">{attribute.name}</legend>
             {attribute.values.map((item) => (
               <label key={item.value} className="flex items-center gap-2 py-0.5 text-sm">
                 <input

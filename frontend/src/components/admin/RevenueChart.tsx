@@ -31,7 +31,7 @@ export default function RevenueChart({ data }: { data: RevenueByDay[] }) {
     const x = paddingLeft + i * slot + (slot - barWidth) / 2
     const y = chartHeight - barHeight
     bars.push(
-      <rect key={item.date} x={x} y={y} width={barWidth} height={barHeight} fill="#0F2A43">
+      <rect key={item.date} x={x} y={y} width={barWidth} height={barHeight} className="fill-heading">
         <title>{item.date + ': ' + formatPrice(item.revenue) + ' (' + item.orderCount + ' đơn)'}</title>
       </rect>,
     )
@@ -48,12 +48,12 @@ export default function RevenueChart({ data }: { data: RevenueByDay[] }) {
         role="img"
         aria-label={'Biểu đồ doanh thu từ ' + firstDate + ' đến ' + lastDate}
       >
-        <line x1={paddingLeft} y1={chartHeight} x2={width} y2={chartHeight} stroke="#94A3B8" />
+        <line x1={paddingLeft} y1={chartHeight} x2={width} y2={chartHeight} className="stroke-line-strong" />
         {bars}
-        <text x={paddingLeft} y={height - 6} fontSize="11" fill="#475569">
+        <text x={paddingLeft} y={height - 6} fontSize="11" className="fill-muted">
           {firstDate}
         </text>
-        <text x={width} y={height - 6} fontSize="11" fill="#475569" textAnchor="end">
+        <text x={width} y={height - 6} fontSize="11" className="fill-muted" textAnchor="end">
           {lastDate}
         </text>
       </svg>

@@ -7,7 +7,7 @@ import StockBadge from './StockBadge'
 export default function ProductCard({ product }: { product: ProductSummary }) {
   return (
     <Link to={'/products/' + product.id} className="product-card block overflow-hidden">
-      <div className="aspect-square overflow-hidden bg-slate-100">
+      <div className="aspect-square overflow-hidden bg-soft">
         {product.thumbnail ? (
           <img src={product.thumbnail} alt={product.name} className="h-full w-full object-cover" />
         ) : (
@@ -17,7 +17,7 @@ export default function ProductCard({ product }: { product: ProductSummary }) {
       <div className="space-y-1 p-3">
         <p className="font-mono text-xs text-muted">{product.partNumber}</p>
         <h3 className="line-clamp-2 font-semibold text-ink">{product.name}</h3>
-        <Price value={product.price} className="text-navy" />
+        <Price value={product.price} className="text-heading" />
         <div>
           <StockBadge status={product.stockStatus} />
         </div>

@@ -60,7 +60,7 @@ export default function AdminReviewsPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-navy">Đánh giá</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Đánh giá</h1>
 
       <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
         <label htmlFor="rv-product" className="sr-only">
@@ -94,10 +94,10 @@ export default function AdminReviewsPage() {
       {!loading && data !== null && data.items.length === 0 && <p className="text-muted">Không có đánh giá nào.</p>}
 
       {data !== null && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-muted">
+              <tr className="border-b border-line text-muted">
                 <th className="p-3">Sản phẩm</th>
                 <th className="p-3">Người đánh giá</th>
                 <th className="p-3">Sao</th>
@@ -108,7 +108,7 @@ export default function AdminReviewsPage() {
             </thead>
             <tbody>
               {data.items.map((item) => (
-                <tr key={item.reviewId} className="border-b border-slate-100 align-top">
+                <tr key={item.reviewId} className="border-b border-line align-top">
                   <td className="p-3">
                     <Link to={'/products/' + item.productId} className="text-info hover:underline">
                       {item.productName}

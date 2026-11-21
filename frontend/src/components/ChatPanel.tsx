@@ -53,7 +53,7 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
   }
 
   return (
-    <div className="flex h-full min-h-[400px] flex-col rounded border border-slate-200 bg-white">
+    <div className="flex h-full min-h-[400px] flex-col rounded border border-line bg-card">
       <div className="flex-1 space-y-2 overflow-y-auto p-3" aria-live="polite">
         {loading && <p className="text-muted">Đang tải tin nhắn...</p>}
         {!loading && messages.length === 0 && error === '' && (
@@ -61,7 +61,7 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
         )}
         {messages.map((message) => {
           let rowClass = 'flex justify-start'
-          let bubbleClass = 'bg-slate-100 text-ink'
+          let bubbleClass = 'bg-soft text-ink'
           if (message.fromMe) {
             rowClass = 'flex justify-end'
             bubbleClass = 'bg-navy text-white'
@@ -78,7 +78,7 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={handleSubmit} className="border-t border-slate-200 p-3">
+      <form onSubmit={handleSubmit} className="border-t border-line p-3">
         {error !== '' && <Alert type="error" text={error} />}
         <label htmlFor="chat-input" className="sr-only">
           Nội dung tin nhắn
@@ -92,7 +92,7 @@ export default function ChatPanel({ messages, loading, error, onSend }: ChatPane
             maxLength={1000}
             rows={2}
             placeholder="Nhập tin nhắn (Enter để gửi)"
-            className="flex-1 rounded border border-slate-300 px-3 py-2"
+            className="flex-1 rounded border border-line-strong px-3 py-2"
           />
           <Button type="submit" variant="primary" disabled={sending || text.trim() === ''}>
             Gửi

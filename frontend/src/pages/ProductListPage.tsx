@@ -168,12 +168,12 @@ export default function ProductListPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-navy">
+      <h1 className="mb-4 text-2xl font-bold text-heading">
         {keyword !== '' ? 'Kết quả cho "' + keyword + '"' : 'Sản phẩm'}
       </h1>
 
       <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <aside className="space-y-6 self-start rounded-lg border border-slate-200 bg-white p-4 md:sticky md:top-4">
+        <aside className="space-y-6 self-start rounded-lg border border-line bg-card p-4 md:sticky md:top-4">
           <CategoryTree categories={categories} selectedId={categoryId} onSelect={handleSelectCategory} />
           <FilterPanel
             filters={filters}
@@ -209,7 +209,7 @@ export default function ProductListPage() {
           </div>
 
           {error !== '' && (
-            <p role="alert" className="mb-4 rounded border border-danger bg-white p-3 text-sm text-danger">
+            <p role="alert" className="mb-4 rounded border border-danger bg-card p-3 text-sm text-danger">
               <strong>Lỗi: </strong>
               {error}
             </p>

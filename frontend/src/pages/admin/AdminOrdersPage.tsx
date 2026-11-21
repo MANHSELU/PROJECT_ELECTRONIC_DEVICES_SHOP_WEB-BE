@@ -60,7 +60,7 @@ export default function AdminOrdersPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-navy">Đơn hàng</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Đơn hàng</h1>
 
       <form onSubmit={handleFilter} className="mb-4 flex flex-wrap items-end gap-2">
         <div>
@@ -102,10 +102,10 @@ export default function AdminOrdersPage() {
       {!loading && data !== null && data.items.length === 0 && <p className="text-muted">Không có đơn hàng nào.</p>}
 
       {data !== null && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-muted">
+              <tr className="border-b border-line text-muted">
                 <th className="p-3">Mã đơn</th>
                 <th className="p-3">Ngày đặt</th>
                 <th className="p-3">Người nhận</th>
@@ -116,7 +116,7 @@ export default function AdminOrdersPage() {
             </thead>
             <tbody>
               {data.items.map((order) => (
-                <tr key={order.orderId} className="border-b border-slate-100">
+                <tr key={order.orderId} className="border-b border-line">
                   <td className="p-3 font-mono">
                     <Link to={'/admin/orders/' + order.orderId} className="text-info underline">
                       {order.orderCode}

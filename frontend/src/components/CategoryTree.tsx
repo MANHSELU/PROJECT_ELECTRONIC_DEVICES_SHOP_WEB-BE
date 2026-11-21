@@ -10,7 +10,7 @@ interface CategoryTreeProps {
 function renderNode(node: CategoryNode, level: number, selectedId: number | null, onSelect: (id: number | null) => void) {
   let weightClass = ''
   if (node.id === selectedId) {
-    weightClass = 'font-bold text-navy underline'
+    weightClass = 'font-bold text-heading underline'
   }
   return (
     <li key={node.id}>
@@ -34,13 +34,13 @@ function renderNode(node: CategoryNode, level: number, selectedId: number | null
 export default function CategoryTree({ categories, selectedId, onSelect }: CategoryTreeProps) {
   return (
     <div>
-      <h2 className="mb-2 font-bold text-navy">Danh mục</h2>
+      <h2 className="mb-2 font-bold text-heading">Danh mục</h2>
       <ul>
         <li>
           <button
             type="button"
             onClick={() => onSelect(null)}
-            className={'block w-full py-1 text-left text-sm hover:text-info ' + (selectedId === null ? 'font-bold text-navy underline' : '')}
+            className={'block w-full py-1 text-left text-sm hover:text-info ' + (selectedId === null ? 'font-bold text-heading underline' : '')}
           >
             Tất cả
           </button>

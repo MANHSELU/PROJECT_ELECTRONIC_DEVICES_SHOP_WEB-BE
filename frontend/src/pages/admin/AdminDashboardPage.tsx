@@ -14,9 +14,9 @@ const STATUSES: string[] = ['PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CA
 // Thẻ số liệu tổng quan
 function KpiCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
+    <div className="rounded-lg border border-line bg-card p-4">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 font-mono text-xl font-bold text-navy">{value}</p>
+      <p className="mt-1 font-mono text-xl font-bold text-heading">{value}</p>
     </div>
   )
 }
@@ -46,7 +46,7 @@ export default function AdminDashboardPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-navy">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-heading">Dashboard</h1>
         <div className="flex gap-2" role="group" aria-label="Khoảng thời gian">
           {RANGES.map((value) => (
             <Button
@@ -82,14 +82,14 @@ export default function AdminDashboardPage() {
             <KpiCard label={'Khách mới (' + days + ' ngày)'} value={String(data.totals.newCustomersInRange)} />
           </div>
 
-          <section className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-semibold text-navy">Doanh thu theo ngày</h2>
+          <section className="mt-6 rounded-lg border border-line bg-card p-4">
+            <h2 className="mb-3 font-semibold text-heading">Doanh thu theo ngày</h2>
             <RevenueChart data={data.revenueByDay} />
           </section>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="mb-3 font-semibold text-navy">Đơn hàng theo trạng thái</h2>
+            <section className="rounded-lg border border-line bg-card p-4">
+              <h2 className="mb-3 font-semibold text-heading">Đơn hàng theo trạng thái</h2>
               <ul className="space-y-2">
                 {STATUSES.map((status) => (
                   <li key={status} className="flex items-center justify-between">
@@ -100,13 +100,13 @@ export default function AdminDashboardPage() {
               </ul>
             </section>
 
-            <section className="rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="mb-3 font-semibold text-navy">Sản phẩm sắp hết hàng</h2>
+            <section className="rounded-lg border border-line bg-card p-4">
+              <h2 className="mb-3 font-semibold text-heading">Sản phẩm sắp hết hàng</h2>
               {data.lowStockProducts.length === 0 && <p className="text-muted">Không có sản phẩm nào.</p>}
               {data.lowStockProducts.length > 0 && (
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-muted">
+                    <tr className="border-b border-line text-muted">
                       <th className="py-2">Sản phẩm</th>
                       <th className="py-2">SKU</th>
                       <th className="py-2 text-right">Tồn</th>
@@ -114,7 +114,7 @@ export default function AdminDashboardPage() {
                   </thead>
                   <tbody>
                     {data.lowStockProducts.map((item) => (
-                      <tr key={item.productId} className="border-b border-slate-100">
+                      <tr key={item.productId} className="border-b border-line">
                         <td className="py-2">{item.name}</td>
                         <td className="py-2 font-mono">{item.sku}</td>
                         <td className="py-2 text-right font-mono">{item.quantity}</td>
@@ -126,14 +126,14 @@ export default function AdminDashboardPage() {
             </section>
           </div>
 
-          <section className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-semibold text-navy">Sản phẩm bán chạy</h2>
+          <section className="mt-6 rounded-lg border border-line bg-card p-4">
+            <h2 className="mb-3 font-semibold text-heading">Sản phẩm bán chạy</h2>
             {data.topProducts.length === 0 && <p className="text-muted">Chưa có dữ liệu.</p>}
             {data.topProducts.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-muted">
+                    <tr className="border-b border-line text-muted">
                       <th className="py-2">Sản phẩm</th>
                       <th className="py-2">SKU</th>
                       <th className="py-2 text-right">Đã bán</th>
@@ -142,7 +142,7 @@ export default function AdminDashboardPage() {
                   </thead>
                   <tbody>
                     {data.topProducts.map((item) => (
-                      <tr key={item.productId} className="border-b border-slate-100">
+                      <tr key={item.productId} className="border-b border-line">
                         <td className="py-2">{item.name}</td>
                         <td className="py-2 font-mono">{item.sku}</td>
                         <td className="py-2 text-right font-mono">{item.soldQuantity}</td>

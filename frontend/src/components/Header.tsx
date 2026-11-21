@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import NotificationBell from './NotificationBell'
 import UnreadMessagesBadge from './UnreadMessagesBadge'
+import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
   const { user, logout } = useAuth()
@@ -87,6 +88,7 @@ export default function Header() {
               </Link>
             </>
           )}
+          <ThemeToggle className="hover:bg-white/10" />
         </nav>
       </div>
     </header>

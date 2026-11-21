@@ -46,12 +46,12 @@ export default function ReviewSection({ productId }: { productId: number }) {
 
   return (
     <section className="mt-10">
-      <h2 className="mb-4 text-xl font-bold text-navy">Đánh giá ({reviews.length})</h2>
+      <h2 className="mb-4 text-xl font-bold text-heading">Đánh giá ({reviews.length})</h2>
 
       {reviews.length === 0 && <p className="text-sm text-muted">Chưa có đánh giá nào.</p>}
       <ul className="space-y-3">
         {reviews.map((review) => (
-          <li key={review.id} className="rounded-lg border border-slate-200 bg-white p-3">
+          <li key={review.id} className="rounded-lg border border-line bg-card p-3">
             <p className="text-sm font-semibold">
               {review.userName} <span className="font-mono text-warning">{review.rating}/5 sao</span>
             </p>
@@ -62,7 +62,7 @@ export default function ReviewSection({ productId }: { productId: number }) {
 
       {user !== null ? (
         <form onSubmit={handleSubmit} className="mt-6 max-w-lg space-y-3">
-          <h3 className="font-bold text-navy">Viết đánh giá</h3>
+          <h3 className="font-bold text-heading">Viết đánh giá</h3>
           {error !== '' && <Alert type="error" text={error} />}
           <label className="block text-sm">
             Số sao

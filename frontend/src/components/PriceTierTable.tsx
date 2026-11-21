@@ -24,10 +24,10 @@ export default function PriceTierTable({ basePrice, tiers, quantity }: PriceTier
 
   return (
     <div>
-      <h2 className="mb-2 text-sm font-semibold text-navy">Giá theo số lượng</h2>
-      <table className="w-full max-w-sm border-collapse bg-white text-sm">
+      <h2 className="mb-2 text-sm font-semibold text-heading">Giá theo số lượng</h2>
+      <table className="w-full max-w-sm border-collapse bg-card text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-muted">
+          <tr className="border-b border-line text-left text-muted">
             <th className="p-2">Từ số lượng</th>
             <th className="p-2 text-right">Đơn giá</th>
           </tr>
@@ -38,7 +38,7 @@ export default function PriceTierTable({ basePrice, tiers, quantity }: PriceTier
             return (
               <tr
                 key={row.minQty}
-                className={'border-b border-slate-100 ' + (isApplied ? 'bg-slate-100 font-semibold text-navy' : '')}
+                className={'border-b border-line ' + (isApplied ? 'bg-soft font-semibold text-heading' : '')}
               >
                 <td className="p-2 font-mono">
                   {row.minQty}+{isApplied && <span className="ml-2 text-xs">(đang áp dụng)</span>}

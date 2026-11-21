@@ -141,11 +141,11 @@ export default function ProductDetailPage() {
         <ImageGallery images={product.images} name={product.name} />
 
         <div className="space-y-4">
-          <h1 className="text-2xl font-bold text-navy">{product.name}</h1>
+          <h1 className="text-2xl font-bold text-heading">{product.name}</h1>
           <p className="font-mono text-sm text-muted">
             Mã linh kiện: <span className="text-ink">{product.partNumber}</span> | SKU: {product.sku}
           </p>
-          <Price value={product.price} className="block text-3xl text-navy" />
+          <Price value={product.price} className="block text-3xl text-heading" />
           <div className="flex items-center gap-3">
             <StockBadge status={product.stockStatus} />
             <span className="font-mono text-sm text-muted">Còn {product.quantity}</span>
@@ -156,7 +156,7 @@ export default function ProductDetailPage() {
           <PriceTierTable basePrice={product.price} tiers={tiers} quantity={quantity} />
           <p className="text-sm">
             Đơn giá áp dụng: <span className="font-mono font-semibold">{formatPrice(appliedPrice)}</span> | Tạm tính:{' '}
-            <span className="font-mono font-semibold text-navy">{formatPrice(totalPrice)}</span>
+            <span className="font-mono font-semibold text-heading">{formatPrice(totalPrice)}</span>
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -188,27 +188,27 @@ export default function ProductDetailPage() {
       </div>
 
       <section className="mt-10">
-        <h2 className="mb-3 text-xl font-bold text-navy">Thông số kỹ thuật</h2>
-        <table className="w-full max-w-2xl border-collapse bg-white text-sm">
+        <h2 className="mb-3 text-xl font-bold text-heading">Thông số kỹ thuật</h2>
+        <table className="w-full max-w-2xl border-collapse bg-card text-sm">
           <tbody>
-            <tr className="border-b border-slate-200">
+            <tr className="border-b border-line">
               <th className="w-1/3 p-2 text-left font-semibold">Mã linh kiện</th>
               <td className="p-2 font-mono">{product.partNumber}</td>
             </tr>
             {product.manufacturer && (
-              <tr className="border-b border-slate-200">
+              <tr className="border-b border-line">
                 <th className="p-2 text-left font-semibold">Hãng sản xuất</th>
                 <td className="p-2">{product.manufacturer}</td>
               </tr>
             )}
             {product.packageType && (
-              <tr className="border-b border-slate-200">
+              <tr className="border-b border-line">
                 <th className="p-2 text-left font-semibold">Kiểu chân / package</th>
                 <td className="p-2 font-mono">{product.packageType}</td>
               </tr>
             )}
             {product.attributes.map((attribute) => (
-              <tr key={attribute.name} className="border-b border-slate-200">
+              <tr key={attribute.name} className="border-b border-line">
                 <th className="p-2 text-left font-semibold">{attribute.name}</th>
                 <td className="p-2 font-mono">
                   {attribute.value} {attribute.unit ?? ''}
@@ -221,7 +221,7 @@ export default function ProductDetailPage() {
 
       {product.description && (
         <section className="mt-8">
-          <h2 className="mb-3 text-xl font-bold text-navy">Mô tả</h2>
+          <h2 className="mb-3 text-xl font-bold text-heading">Mô tả</h2>
           <p className="max-w-3xl whitespace-pre-line text-ink">{product.description}</p>
         </section>
       )}

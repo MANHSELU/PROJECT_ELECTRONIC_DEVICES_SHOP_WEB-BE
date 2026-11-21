@@ -69,7 +69,7 @@ export default function AdminUsersPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-navy">Người dùng</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Người dùng</h1>
 
       <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
         <label htmlFor="user-keyword" className="sr-only">
@@ -99,10 +99,10 @@ export default function AdminUsersPage() {
       {!loading && data !== null && data.items.length === 0 && <p className="text-muted">Không có người dùng nào.</p>}
 
       {data !== null && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-muted">
+              <tr className="border-b border-line text-muted">
                 <th className="p-3">Tên</th>
                 <th className="p-3">Email</th>
                 <th className="p-3">Vai trò</th>
@@ -113,7 +113,7 @@ export default function AdminUsersPage() {
             </thead>
             <tbody>
               {data.items.map((user) => (
-                <tr key={user.user_id} className="border-b border-slate-100">
+                <tr key={user.user_id} className="border-b border-line">
                   <td className="p-3">{user.user_name}</td>
                   <td className="p-3 font-mono">{user.email}</td>
                   <td className="p-3">{user.role}</td>
