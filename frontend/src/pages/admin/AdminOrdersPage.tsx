@@ -14,12 +14,10 @@ const PAGE_SIZE = 10
 const STATUSES: string[] = ['PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED']
 
 export default function AdminOrdersPage() {
-  // Giá trị đang nhập trong form
   const [status, setStatus] = useState<string>('')
   const [keyword, setKeyword] = useState<string>('')
   const [fromDate, setFromDate] = useState<string>('')
   const [toDate, setToDate] = useState<string>('')
-  // Giá trị đã áp dụng khi bấm Lọc
   const [filters, setFilters] = useState({ status: '', keyword: '', fromDate: '', toDate: '' })
   const [page, setPage] = useState<number>(0)
   const [data, setData] = useState<OrderPage | null>(null)
@@ -60,7 +58,7 @@ export default function AdminOrdersPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-heading">Đơn hàng</h1>
+      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Đơn hàng</h1>
 
       <form onSubmit={handleFilter} className="mb-4 flex flex-wrap items-end gap-2">
         <div>
@@ -102,10 +100,10 @@ export default function AdminOrdersPage() {
       {!loading && data !== null && data.items.length === 0 && <p className="text-muted">Không có đơn hàng nào.</p>}
 
       {data !== null && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-card">
+        <div className="notch max-h-[70vh] overflow-auto border border-line bg-card">
           <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-muted">
+            <thead className="sticky top-0 z-10 bg-soft">
+              <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
                 <th className="p-3">Mã đơn</th>
                 <th className="p-3">Ngày đặt</th>
                 <th className="p-3">Người nhận</th>
@@ -116,9 +114,9 @@ export default function AdminOrdersPage() {
             </thead>
             <tbody>
               {data.items.map((order) => (
-                <tr key={order.orderId} className="border-b border-line">
+                <tr key={order.orderId} className="row-glow border-b border-line even:bg-soft/40">
                   <td className="p-3 font-mono">
-                    <Link to={'/admin/orders/' + order.orderId} className="text-info underline">
+                    <Link to={'/admin/orders/' + order.orderId} className="text-brand underline">
                       {order.orderCode}
                     </Link>
                   </td>
