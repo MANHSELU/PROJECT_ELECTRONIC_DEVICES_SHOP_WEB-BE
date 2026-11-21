@@ -27,6 +27,6 @@ public interface ProductRepository extends JpaRepository<Products, Integer> {
     List<Products> FindByProductNameASC();
     @Query(value = "select * from Products order by product_name desc",nativeQuery = true)
     List<Products> FindByProductNameDESC();
-    @Query(value = "select top 5 * from Products", nativeQuery = true)
+    @Query(value = "select * from Products limit 5", nativeQuery = true)
     List<Products> FindTopProductsList();
 }
