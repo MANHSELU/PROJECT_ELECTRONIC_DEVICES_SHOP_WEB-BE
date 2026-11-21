@@ -10,6 +10,7 @@ import Alert from '../components/Alert'
 import Button from '../components/Button'
 import FormField from '../components/FormField'
 import Price from '../components/Price'
+import RadioCard from '../components/RadioCard'
 import Skeleton from '../components/Skeleton'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
@@ -31,7 +32,6 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD')
   const [error, setError] = useState<string>('')
   const [addresses, setAddresses] = useState<Address[]>([])
-  // null nghĩa là nhập địa chỉ mới bằng tay
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null)
   const [settings, setSettings] = useState<PublicSettings | null>(null)
   const [voucherInput, setVoucherInput] = useState<string>('')
@@ -41,7 +41,6 @@ export default function CheckoutPage() {
   const [voucherError, setVoucherError] = useState<boolean>(false)
   const [submitting, setSubmitting] = useState<boolean>(false)
 
-  // Điền sẵn thông tin người nhận từ hồ sơ
   useEffect(() => {
     if (user !== null) {
       setReceiverName(user.userName)
@@ -50,7 +49,6 @@ export default function CheckoutPage() {
     }
   }, [user])
 
-  // Tải giỏ hàng để hiển thị tóm tắt
   useEffect(() => {
     getCart()
       .then((data) => setCart(data))
@@ -61,14 +59,12 @@ export default function CheckoutPage() {
       })
   }, [])
 
-  // Tải phí ship và ngưỡng miễn phí từ cài đặt cửa hàng
   useEffect(() => {
     getPublicSettings()
       .then((data) => setSettings(data))
       .catch((err) => setError(getErrorText(err)))
   }, [])
 
-  // Tải sổ địa chỉ, chọn sẵn địa chỉ mặc định
   useEffect(() => {
     getAddresses()
       .then((data) => {
@@ -82,7 +78,6 @@ export default function CheckoutPage() {
       .catch(() => setAddresses([]))
   }, [])
 
-  // Kiểm tra lại mã giảm giá mỗi khi tạm tính thay đổi
   const subtotal = cart === null ? 0 : cart.totalPrice
   useEffect(() => {
     if (appliedCode === '') {
@@ -102,7 +97,6 @@ export default function CheckoutPage() {
       .catch((err) => setVoucherMessage(getErrorText(err)))
   }, [subtotal])
 
-  // Bấm "Áp dụng": gọi validate rồi hiện giảm giá
   async function handleApplyVoucher() {
     const code = voucherInput.trim().toUpperCase()
     if (code === '') {
@@ -130,7 +124,6 @@ export default function CheckoutPage() {
     }
   }
 
-  // Bỏ mã giảm giá
   function handleRemoveVoucher() {
     setAppliedCode('')
     setDiscount(0)
@@ -138,7 +131,6 @@ export default function CheckoutPage() {
     setVoucherInput('')
   }
 
-  // Đặt hàng, VNPay thì chuyển sang cổng thanh toán
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError('')
@@ -180,15 +172,14 @@ export default function CheckoutPage() {
   if (cart.items.length === 0) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-heading">Giỏ hàng trống</h1>
-        <Link to="/products" className="mt-4 inline-block text-info underline">
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading md:text-3xl">Giỏ hàng trống</h1>
+        <Link to="/products" className="mt-4 inline-block text-accent underline">
           Tiếp tục mua sắm
         </Link>
       </div>
     )
   }
 
-  // Phí ship lấy từ cài đặt; miễn phí khi tạm tính đạt ngưỡng
   let shippingFee = 0
   if (settings !== null) {
     shippingFee = settings.shippingFee
@@ -200,29 +191,30 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-heading">Thanh toán</h1>
+      <h1 className="mb-6 font-display text-2xl font-bold uppercase tracking-wide text-heading md:text-3xl">Thanh toán</h1>
       {error !== '' && <Alert type="error" text={error} />}
 
       <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-2">
         <div className="space-y-4">
-          <h2 className="font-bold text-heading">Thông tin nhận hàng</h2>
+          <h2 className="font-display font-bold uppercase tracking-wide text-heading">Thông tin nhận hàng</h2>
 
           {addresses.length > 0 && (
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold">Địa chỉ đã lưu</legend>
+              <legend className="mb-2 text-sm font-semibold text-heading">Địa chỉ đã lưu</legend>
               {addresses.map((address) => (
-                <label key={address.id} className="flex items-start gap-2 py-1 text-sm">
-                  <input type="radio" name="address" checked={selectedAddressId === address.id} onChange={() => setSelectedAddressId(address.id)} />
-                  <span>
-                    {address.receiverName} - {address.phone} - {address.addressLine}
-                    {address.isDefault && <span className="ml-1 text-muted">(Mặc định)</span>}
-                  </span>
-                </label>
+                <RadioCard
+                  key={address.id}
+                  name="address"
+                  checked={selectedAddressId === address.id}
+                  onChange={() => setSelectedAddressId(address.id)}
+                >
+                  {address.receiverName} - {address.phone} - {address.addressLine}
+                  {address.isDefault && <span className="ml-1 text-muted">(Mặc định)</span>}
+                </RadioCard>
               ))}
-              <label className="flex items-center gap-2 py-1 text-sm">
-                <input type="radio" name="address" checked={selectedAddressId === null} onChange={() => setSelectedAddressId(null)} />
+              <RadioCard name="address" checked={selectedAddressId === null} onChange={() => setSelectedAddressId(null)}>
                 Nhập địa chỉ mới
-              </label>
+              </RadioCard>
             </fieldset>
           )}
 
@@ -235,25 +227,22 @@ export default function CheckoutPage() {
           )}
 
           <fieldset>
-            <legend className="mb-2 font-bold text-heading">Phương thức thanh toán</legend>
-            <label className="flex items-center gap-2 py-1">
-              <input type="radio" name="payment" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} />
+            <legend className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Phương thức thanh toán</legend>
+            <RadioCard name="payment" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')}>
               Thanh toán khi nhận hàng (COD)
-            </label>
-            <label className="flex items-center gap-2 py-1">
-              <input type="radio" name="payment" checked={paymentMethod === 'BANK_TRANSFER'} onChange={() => setPaymentMethod('BANK_TRANSFER')} />
+            </RadioCard>
+            <RadioCard name="payment" checked={paymentMethod === 'BANK_TRANSFER'} onChange={() => setPaymentMethod('BANK_TRANSFER')}>
               Chuyển khoản ngân hàng (VietQR)
-            </label>
-            <label className="flex items-center gap-2 py-1">
-              <input type="radio" name="payment" checked={paymentMethod === 'VNPAY'} onChange={() => setPaymentMethod('VNPAY')} />
+            </RadioCard>
+            <RadioCard name="payment" checked={paymentMethod === 'VNPAY'} onChange={() => setPaymentMethod('VNPAY')}>
               Thanh toán qua VNPay
-            </label>
+            </RadioCard>
           </fieldset>
         </div>
 
-        <div className="space-y-3 self-start rounded-lg border border-line bg-card p-4">
-          <h2 className="font-bold text-heading">Đơn hàng</h2>
-          <ul className="space-y-1 text-sm">
+        <div className="notch space-y-3 self-start border border-line bg-card p-4 md:sticky md:top-20">
+          <h2 className="font-display font-bold uppercase tracking-wide text-heading">Đơn hàng</h2>
+          <ul className="space-y-1 text-sm text-ink">
             {cart.items.map((item) => (
               <li key={item.cartItemId} className="flex justify-between gap-2">
                 <span>
@@ -263,12 +252,12 @@ export default function CheckoutPage() {
               </li>
             ))}
           </ul>
-          <div className="flex justify-between border-t border-line pt-2 text-sm">
+          <div className="flex justify-between border-t border-line pt-2 text-sm text-ink">
             <span>Tạm tính</span>
             <Price value={cart.totalPrice} />
           </div>
           <div>
-            <label htmlFor="voucher" className="mb-1 block text-sm font-semibold">
+            <label htmlFor="voucher" className="mb-1 block text-sm font-semibold text-heading">
               Mã giảm giá
             </label>
             <div className="flex items-center gap-2">
@@ -290,20 +279,20 @@ export default function CheckoutPage() {
             )}
           </div>
           {discount > 0 && (
-            <div className="flex justify-between text-sm">
+            <div className="flex justify-between text-sm text-success">
               <span>Giảm giá ({appliedCode})</span>
               <span>
                 - <Price value={discount} />
               </span>
             </div>
           )}
-          <div className="flex justify-between text-sm">
+          <div className="flex justify-between text-sm text-ink">
             <span>Phí vận chuyển (dự kiến)</span>
             <Price value={shippingFee} />
           </div>
-          <div className="flex justify-between text-lg font-bold">
+          <div className="flex justify-between border-t border-line pt-2 text-lg font-bold text-heading">
             <span>Tổng cộng</span>
-            <Price value={total} className="text-heading" />
+            <Price value={total} className="text-gradient text-xl" />
           </div>
           <Button type="submit" variant="primary" className="w-full" disabled={submitting}>
             {submitting ? 'Đang đặt hàng...' : 'Đặt hàng'}
