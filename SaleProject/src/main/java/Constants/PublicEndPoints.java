@@ -14,6 +14,7 @@ public class PublicEndPoints {
             "/api/products/**",
             "/api/categories",
             "/api/categories/**",
+            "/api/settings/public",
             "/api/payments/vnpay/return",
             "/api/payments/vnpay/ipn"
     };

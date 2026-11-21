@@ -1,5 +1,6 @@
 package Services.order;
 
+import DTO.BankInfoDTO;
 import DTO.CreateOrderDTO;
 import DTO.OrderDTO;
 import DTO.OrderPageDTO;
@@ -7,7 +8,10 @@ import DTO.PaymentInfoDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.OrderService;
+import Interface.SettingsService;
+import Interface.VoucherService;
 import Mapper.OrderMapper;
+import Model.Address;
 import Model.Order;
 import Model.OrderDetail;
 import Model.PriceTier;
@@ -20,12 +24,12 @@ import Repository.product.OrderStatusHistoryRepository;
 import Repository.product.PriceTierRepository;
 import Repository.product.ProductRepository;
 import Repository.product.ShoppingCartRepository;
+import Repository.user.AddressRepository;
 import Repository.user.UserRepository;
 import Util.OrderSpecs;
 import Util.OrderStatusRules;
 import Util.PriceCalculator;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -61,22 +65,20 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private OrderEmailService orderEmailService;
 
-    @Value("${shop.shipping-fee:30000}")
-    private BigDecimal shippingFee;
-    @Value("${shop.free-ship-threshold:500000}")
-    private BigDecimal freeShipThreshold;
-    @Value("${shop.bank.name:VCB}")
-    private String bankName;
-    @Value("${shop.bank.account:0123456789}")
-    private String bankAccount;
-    @Value("${shop.bank.owner:SALE PROJECT}")
-    private String bankOwner;
+    @Autowired
+    private SettingsService settingsService;
+    @Autowired
+    private VoucherService voucherService;
+    @Autowired
+    private AddressRepository addressRepository;
 
     @Override
     @Transactional
     public OrderDTO createOrder(String email, CreateOrderDTO request) {
         validateRequest(request);
         Users user = findUser(email);
+        // Có addressId thì lấy thông tin nhận hàng từ sổ địa chỉ của người đặt
+        fillFromAddress(user, request);
         List<Shopping_Cart> cartLines = shoppingCartRepository.FindListByUser_Id(user.getUser_id());
         if (cartLines == null || cartLines.isEmpty()) {
             throw new AppException(ErrorCode.CART_EMPTY);
@@ -84,8 +86,13 @@ public class OrderServiceImpl implements OrderService {
         // Trừ kho từng dòng và tính tiền hàng theo giá trong DB
         List<OrderDetail> details = new ArrayList<>();
         BigDecimal subtotal = takeStockAndBuildDetails(cartLines, details);
+        // Áp mã giảm giá (kiểm tra lại và tăng lượt dùng trong cùng transaction)
+        BigDecimal discount = BigDecimal.ZERO;
+        if (!isBlank(request.getVoucherCode())) {
+            discount = voucherService.applyVoucher(request.getVoucherCode(), subtotal);
+        }
         // Tạo đơn rồi lưu các dòng chi tiết
-        Order order = buildOrder(user, request, subtotal);
+        Order order = buildOrder(user, request, subtotal, discount);
         orderRepository.save(order);
         saveDetails(order, details);
         // Xóa các dòng giỏ hàng đã đặt và ghi lịch sử đầu tiên
@@ -129,10 +136,11 @@ public class OrderServiceImpl implements OrderService {
         if (order.getPaymentMethod() != Order.PaymentMethod.BANK_TRANSFER) {
             throw new AppException(ErrorCode.ORDER_NOT_BANK_TRANSFER);
         }
+        BankInfoDTO bank = settingsService.getBank();
         PaymentInfoDTO info = new PaymentInfoDTO();
-        info.setBankName(bankName);
-        info.setAccountNumber(bankAccount);
-        info.setAccountOwner(bankOwner);
+        info.setBankName(bank.getName());
+        info.setAccountNumber(bank.getAccount());
+        info.setAccountOwner(bank.getOwner());
         info.setTransferContent(order.getOrderCode());
         info.setAmount(order.getTotal_price());
         info.setQrImageUrl(buildQrUrl(order));
@@ -141,13 +149,33 @@ public class OrderServiceImpl implements OrderService {
 
     // Kiểm tra dữ liệu người dùng gửi lên
     private void validateRequest(CreateOrderDTO request) {
-        if (request == null || isBlank(request.getReceiverName())
-                || isBlank(request.getShippingAddress()) || request.getPaymentMethod() == null) {
+        if (request == null || request.getPaymentMethod() == null) {
+            throw new AppException(ErrorCode.INVALID_ORDER_INFO);
+        }
+        // Có addressId thì thông tin nhận hàng gửi kèm được bỏ qua
+        if (request.getAddressId() != null) {
+            return;
+        }
+        if (isBlank(request.getReceiverName()) || isBlank(request.getShippingAddress())) {
             throw new AppException(ErrorCode.INVALID_ORDER_INFO);
         }
         if (!OrderStatusRules.isValidPhone(request.getReceiverPhone())) {
             throw new AppException(ErrorCode.INVALID_PHONE);
         }
+    }
+
+    // Địa chỉ phải thuộc về chính người đặt, nếu không coi như không tìm thấy
+    private void fillFromAddress(Users user, CreateOrderDTO request) {
+        if (request.getAddressId() == null) {
+            return;
+        }
+        Address address = addressRepository.findById(request.getAddressId()).orElse(null);
+        if (address == null || address.getUser().getUser_id() != user.getUser_id()) {
+            throw new AppException(ErrorCode.ADDRESS_NOT_FOUND);
+        }
+        request.setReceiverName(address.getReceiverName());
+        request.setReceiverPhone(address.getPhone());
+        request.setShippingAddress(address.getAddressLine());
     }
 
     private boolean isBlank(String text) {
@@ -197,7 +225,7 @@ public class OrderServiceImpl implements OrderService {
         return subtotal;
     }
 
-    private Order buildOrder(Users user, CreateOrderDTO request, BigDecimal subtotal) {
+    private Order buildOrder(Users user, CreateOrderDTO request, BigDecimal subtotal, BigDecimal discount) {
         BigDecimal fee = calculateShippingFee(subtotal);
         LocalDateTime now = LocalDateTime.now();
         Order order = new Order();
@@ -209,7 +237,12 @@ public class OrderServiceImpl implements OrderService {
         order.setReceiverPhone(request.getReceiverPhone());
         order.setShippingAddress(request.getShippingAddress().trim());
         order.setShippingFee(fee);
-        order.setTotal_price(subtotal.add(fee));
+        // Tổng = tiền hàng - giảm giá + phí ship (phí ship không được giảm)
+        order.setDiscountAmount(discount);
+        if (!isBlank(request.getVoucherCode())) {
+            order.setVoucherCode(request.getVoucherCode().trim().toUpperCase());
+        }
+        order.setTotal_price(subtotal.subtract(discount).add(fee));
         order.setOrder_Date(now);
         order.setCreatedAt(now);
         order.setOrderCode(generateOrderCode(now));
@@ -218,10 +251,10 @@ public class OrderServiceImpl implements OrderService {
 
     // Miễn phí ship khi tiền hàng đạt ngưỡng
     private BigDecimal calculateShippingFee(BigDecimal subtotal) {
-        if (subtotal.compareTo(freeShipThreshold) >= 0) {
+        if (subtotal.compareTo(settingsService.getFreeShipThreshold()) >= 0) {
             return BigDecimal.ZERO;
         }
-        return shippingFee;
+        return settingsService.getShippingFee();
     }
 
     // Mã đơn dạng DH20261121-0001 (số thứ tự trong ngày)
@@ -255,7 +288,8 @@ public class OrderServiceImpl implements OrderService {
 
     // Lưu ý: định dạng URL VietQR này cần được kiểm tra lại với tài liệu VietQR
     private String buildQrUrl(Order order) {
-        return "https://img.vietqr.io/image/" + bankName + "-" + bankAccount + "-compact2.png"
+        BankInfoDTO bank = settingsService.getBank();
+        return "https://img.vietqr.io/image/" + bank.getName() + "-" + bank.getAccount() + "-compact2.png"
                 + "?amount=" + order.getTotal_price().toBigInteger()
                 + "&addInfo=" + order.getOrderCode();
     }

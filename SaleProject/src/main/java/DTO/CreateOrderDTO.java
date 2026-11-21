@@ -7,6 +7,8 @@ public class CreateOrderDTO {
     private String receiverPhone;
     private String shippingAddress;
     private Order.PaymentMethod paymentMethod;
+    private String voucherCode;
+    private Integer addressId;
 
     public CreateOrderDTO() {
     }
@@ -33,6 +35,22 @@ public class CreateOrderDTO {
 
     public void setShippingAddress(String shippingAddress) {
         this.shippingAddress = shippingAddress;
+    }
+
+    public String getVoucherCode() {
+        return voucherCode;
+    }
+
+    public void setVoucherCode(String voucherCode) {
+        this.voucherCode = voucherCode;
+    }
+
+    public Integer getAddressId() {
+        return addressId;
+    }
+
+    public void setAddressId(Integer addressId) {
+        this.addressId = addressId;
     }
 
     public Order.PaymentMethod getPaymentMethod() {

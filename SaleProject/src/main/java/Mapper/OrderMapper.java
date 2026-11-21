@@ -30,6 +30,13 @@ public class OrderMapper {
         dto.setShippingAddress(order.getShippingAddress());
         dto.setShippingFee(order.getShippingFee());
         dto.setTotalPrice(order.getTotal_price());
+        dto.setVoucherCode(order.getVoucherCode());
+        // Đơn cũ chưa có cột giảm giá thì coi như 0
+        if (order.getDiscountAmount() == null) {
+            dto.setDiscountAmount(BigDecimal.ZERO);
+        } else {
+            dto.setDiscountAmount(order.getDiscountAmount());
+        }
         dto.setTrackingCode(order.getTrackingCode());
         dto.setShippingUnit(order.getShippingUnit());
         dto.setCreatedAt(order.getCreatedAt());
