@@ -1,5 +1,7 @@
 package Controller.product;
 
+import java.math.BigDecimal;
+
 
 import Exceptions.AppException;
 import Model.Order;
@@ -27,7 +29,7 @@ public class CheckOrderController {
 
     @PostMapping("/CheckOrder")
     @PreAuthorize("hasRole('MEMBER')")
-    public ResponseEntity<?> checkOut(Authentication authentication, HttpServletRequest request, @RequestBody Double total_price) {
+    public ResponseEntity<?> checkOut(Authentication authentication, HttpServletRequest request, @RequestBody BigDecimal total_price) {
         try {
             String email = (String) authentication.getPrincipal();
             Users users = userRepository.FindByEmail(email);

@@ -29,7 +29,7 @@ public class CheckOutOrderServices {
     @Autowired
     private ShoppingCartRepository  shoppingCartRepository;
 
-    public Order CheckoutOrder(int user_id,int product_id, Double total_price){
+    public Order CheckoutOrder(int user_id,int product_id, BigDecimal total_price){
         Users users = userRepository.FindById(user_id);
         if(users == null){
             throw new AppException(ErrorCode.USER_NOT_EXISTED);

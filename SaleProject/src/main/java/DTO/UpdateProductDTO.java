@@ -1,5 +1,7 @@
 package DTO;
 
+import java.math.BigDecimal;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,7 +18,7 @@ public class UpdateProductDTO {
         private int category_id;
         @NotBlank(message = "Product name is required")
         @Min(value = 1, message = "Price must be > 0")
-        private Double product_price;
+        private BigDecimal product_price;
 
     public String getProduct_name() {
         return product_name;
@@ -50,11 +52,11 @@ public class UpdateProductDTO {
         this.category_id = category_id;
     }
 
-    public Double getProduct_price() {
+    public BigDecimal getProduct_price() {
         return product_price;
     }
 
-    public void setProduct_price(Double product_price) {
+    public void setProduct_price(BigDecimal product_price) {
         this.product_price = product_price;
     }
 }

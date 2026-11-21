@@ -1,5 +1,7 @@
 package DTO;
 
+import java.math.BigDecimal;
+
 import java.util.List;
 
 public class GetAllProductDTO {
@@ -7,11 +9,11 @@ public class GetAllProductDTO {
     private int product_id;
     private String product_name;
     private String description;
-    private Double product_price;
+    private BigDecimal product_price;
     private String category;
     private List<ImagesDTO> images;
 
-    public GetAllProductDTO(int product_id, String product_name, String description, Double product_price, String category, List<ImagesDTO> images) {
+    public GetAllProductDTO(int product_id, String product_name, String description, BigDecimal product_price, String category, List<ImagesDTO> images) {
         this.product_id = product_id;
         this.product_name = product_name;
         this.description = description;
@@ -44,11 +46,11 @@ public class GetAllProductDTO {
         this.description = description;
     }
 
-    public Double getProduct_price() {
+    public BigDecimal getProduct_price() {
         return product_price;
     }
 
-    public void setProduct_price(Double product_price) {
+    public void setProduct_price(BigDecimal product_price) {
         this.product_price = product_price;
     }
 

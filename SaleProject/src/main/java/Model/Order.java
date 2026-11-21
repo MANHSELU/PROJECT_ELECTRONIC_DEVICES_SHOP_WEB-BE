@@ -1,5 +1,7 @@
 package Model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -21,8 +23,8 @@ public class Order {
     private Status status;
     @Column(name = "order_Date")
     private LocalDateTime order_Date;
-    @Column(name = "total_price")
-    private Double total_price;
+    @Column(name = "total_price", precision = 15, scale = 2)
+    private BigDecimal total_price;
 
     public enum Status {
         ACTIVE, PENDING, CANCEL;
@@ -31,7 +33,7 @@ public class Order {
     public Order() {
     }
 
-    public Order(int order_id, Users users, List<OrderDetail> orderDetails, Status status, LocalDateTime order_Date, Double total_price) {
+    public Order(int order_id, Users users, List<OrderDetail> orderDetails, Status status, LocalDateTime order_Date, BigDecimal total_price) {
         this.order_id = order_id;
         this.users = users;
         this.orderDetails = orderDetails;
@@ -80,11 +82,11 @@ public class Order {
         this.order_Date = order_Date;
     }
 
-    public Double getTotal_price() {
+    public BigDecimal getTotal_price() {
         return total_price;
     }
 
-    public void setTotal_price(Double total_price) {
+    public void setTotal_price(BigDecimal total_price) {
         this.total_price = total_price;
     }
 }

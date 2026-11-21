@@ -17,7 +17,8 @@ public class OrderDetail {
     @JoinColumn(name = "product_id")
     private Products product;
     private int quantity;
-    private Double price;
+    @Column(name = "price", precision = 15, scale = 2)
+    private BigDecimal price;
 
     public OrderDetail() {
     }
@@ -54,11 +55,11 @@ public class OrderDetail {
         this.quantity = quantity;
     }
 
-    public Double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(Double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 

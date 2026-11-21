@@ -1,5 +1,7 @@
 package Services.product;
 
+import java.math.BigDecimal;
+
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Model.Category;
@@ -63,7 +65,7 @@ public class UpdateProductServices {
         return imagesList;
     }
     public Products updateProduct(int product_id, String productName, int category_id, int quantity,
-                              String description, Double product_price, MultipartFile[] image) throws IOException {
+                              String description, BigDecimal product_price, MultipartFile[] image) throws IOException {
         Category category = categoryRepository.FindById(category_id);
         Products products = productRepository.FindById(product_id);
         if(products == null){

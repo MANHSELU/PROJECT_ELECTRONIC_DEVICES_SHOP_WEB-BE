@@ -1,5 +1,7 @@
 package Model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -19,15 +21,15 @@ public class Products {
     private int quantity;
     @Column(name = "description")
     private String description;
-    @Column(name = "product_price")
-    private Double product_price;
+    @Column(name = "product_price", precision = 15, scale = 2)
+    private BigDecimal product_price;
     @OneToMany(mappedBy = "products")
     private List<Images> images;
 
     public Products() {
     }
 
-    public Products(int product_id, Category category, String product_name, int quantity, String description, Double product_price, List<Images> images) {
+    public Products(int product_id, Category category, String product_name, int quantity, String description, BigDecimal product_price, List<Images> images) {
         this.product_id = product_id;
         this.category = category;
         this.product_name = product_name;
@@ -85,11 +87,11 @@ public class Products {
         this.description = description;
     }
 
-    public Double getProduct_price() {
+    public BigDecimal getProduct_price() {
         return product_price;
     }
 
-    public void setProduct_price(Double product_price) {
+    public void setProduct_price(BigDecimal product_price) {
         this.product_price = product_price;
     }
 }
