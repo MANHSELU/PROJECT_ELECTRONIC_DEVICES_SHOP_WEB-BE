@@ -21,4 +21,6 @@ public interface UserRepository extends JpaRepository<Users, Integer> {
     List<Users> FindAll();
 
     Users findByEmail(String email);
+
+    List<Users> findByRole(Users.Role role);
 }
