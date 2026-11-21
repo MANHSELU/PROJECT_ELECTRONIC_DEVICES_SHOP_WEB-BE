@@ -175,7 +175,6 @@ export default function ProductListPage() {
 
       <div className="grid gap-6 md:grid-cols-[240px_1fr]">
         <div className="self-start md:sticky md:top-4">
-        {/* Trên điện thoại: nút bật/tắt bộ lọc cho đỡ dài */}
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
