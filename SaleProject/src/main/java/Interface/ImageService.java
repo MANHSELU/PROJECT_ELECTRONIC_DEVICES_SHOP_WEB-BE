@@ -12,4 +12,6 @@ import java.util.List;
 public interface ImageService {
     Images uploadFile(MultipartFile file, Products products) throws IOException;
     List<Images> uploadMultiImageFiles(MultipartFile[] files, Products products);
+    List<Images> uploadImagesOrFail(MultipartFile[] files, Products products);
+    void deleteFromCloudinary(String publicId);
 }

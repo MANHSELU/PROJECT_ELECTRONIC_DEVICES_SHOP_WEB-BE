@@ -1,5 +1,7 @@
 package Services.product;
 
+import Exceptions.AppException;
+import Exceptions.ErrorCode;
 import Interface.ImageService;
 import Model.Images;
 import Model.Products;
@@ -46,4 +48,35 @@ public class ImageServiceImpl implements ImageService {
         return imagesList;
     }
 
+
+    // Tải nhiều ảnh, lỗi một ảnh thì xóa các ảnh đã tải lên Cloudinary và ném lỗi để hủy giao dịch
+    @Override
+    public List<Images> uploadImagesOrFail(MultipartFile[] files, Products products) {
+        List<Images> uploaded = new ArrayList<>();
+        for (MultipartFile file : files) {
+            try {
+                Images image = uploadFile(file, products);
+                uploaded.add(image);
+            } catch (Exception ex) {
+                for (Images done : uploaded) {
+                    deleteFromCloudinary(done.getPublic_image_url());
+                }
+                throw new AppException(ErrorCode.PRODUCT_IMAGE_UPLOAD_FAILED);
+            }
+        }
+        return uploaded;
+    }
+
+    // Xóa một ảnh trên Cloudinary theo public id (bỏ qua nếu không có public id)
+    @Override
+    public void deleteFromCloudinary(String publicId) {
+        if (publicId == null) {
+            return;
+        }
+        try {
+            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
 }
