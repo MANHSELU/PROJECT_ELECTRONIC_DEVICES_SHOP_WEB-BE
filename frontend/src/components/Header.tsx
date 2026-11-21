@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import NotificationBell from './NotificationBell'
+import UnreadMessagesBadge from './UnreadMessagesBadge'
 
 export default function Header() {
   const { user, logout } = useAuth()
@@ -61,7 +63,14 @@ export default function Header() {
               <Link to="/orders" className="hover:underline">
                 Đơn hàng
               </Link>
-              <Link to="/profile" className="hover:underline">
+              {user.role !== 'ADMIN' && (
+                <Link to="/messages" className="hover:underline">
+                  Tin nhắn
+                  <UnreadMessagesBadge admin={false} />
+                </Link>
+              )}
+              <NotificationBell />
+              <Link to="/profile"className="hover:underline">
                 {user.userName}
               </Link>
               <button type="button" onClick={handleLogout} className="hover:underline">
