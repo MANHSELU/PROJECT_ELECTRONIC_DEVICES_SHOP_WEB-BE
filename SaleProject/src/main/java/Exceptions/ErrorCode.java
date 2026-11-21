@@ -41,7 +41,12 @@ public enum ErrorCode {
     INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
     INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
     ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
-    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST),
+    PRODUCT_NOT_FOUND(5000, "Không tìm thấy sản phẩm", HttpStatus.NOT_FOUND),
+    CATEGORY_NOT_FOUND(5001, "Không tìm thấy danh mục", HttpStatus.NOT_FOUND),
+    INVALID_SORT(5002, "Giá trị sort không hợp lệ", HttpStatus.BAD_REQUEST),
+    INVALID_PAGE_SIZE(5003, "size phải từ 1 đến 48", HttpStatus.BAD_REQUEST),
+    INVALID_PAGE(5004, "page phải từ 0 trở lên", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
