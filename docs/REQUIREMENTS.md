@@ -476,17 +476,17 @@ return result;
 - **Worker**: nhận một nhiệm vụ, làm trên **nhánh riêng**, tự biên dịch và kiểm tra, tự commit, rồi báo lại cho orchestrator.
 
 **Nhánh**
-- Nhánh gốc để tích hợp: `feature/manh` (nhánh hiện tại). **Không** đụng tới `main`.
-- Mỗi nhiệm vụ một nhánh con tách từ `feature/manh`, đặt tên theo **chức năng**: `feature/<chức năng>`, ví dụ `feature/category`, `feature/cart`, `feature/order`, `feature/vnpay`, `feature/frontend`. Mỗi chức năng một nhánh, tên ngắn, viết thường, nối bằng dấu gạch ngang nếu cần.
+- Nhánh gốc để tích hợp: `develop` (thay cho `develop`, nhánh này không dùng nữa). **Không** đụng tới `main`.
+- Mỗi nhiệm vụ một nhánh con tách từ `develop`, đặt tên theo **chức năng**: `feature/<chức năng>`, ví dụ `feature/category`, `feature/cart`, `feature/order`, `feature/vnpay`, `feature/frontend`. Mỗi chức năng một nhánh, tên ngắn, viết thường, nối bằng dấu gạch ngang nếu cần.
 - Mỗi worker làm trong **một worktree riêng** để không dẫm lên file của nhau.
 - Chia việc sao cho các nhánh **sửa file khác nhau**. Việc phụ thuộc nhau (ví dụ entity trước, API sau) thì làm **tuần tự**; việc độc lập mới làm **song song**.
 
 **Vòng làm việc của mỗi nhiệm vụ**
-1. Orchestrator đảm bảo `feature/manh` đã sạch (mọi thay đổi trước đó đã được commit), rồi tạo nhánh và giao việc.
+1. Orchestrator đảm bảo `develop` đã sạch (mọi thay đổi trước đó đã được commit), rồi tạo nhánh và giao việc.
 2. Worker code, chạy `mvnw.cmd -q compile` (và test nếu có) cho đến khi **pass**.
 3. Worker commit (có thể nhiều commit nhỏ), báo lại danh sách file đã đổi và kết quả kiểm tra.
-4. Orchestrator **chờ** worker xong, xem lại thay đổi, rồi **merge vào `feature/manh` ở local** theo đúng thứ tự phụ thuộc.
-5. Sau mỗi lần merge, orchestrator chạy lại biên dịch và kiểm tra. Nếu hỏng: sửa tiếp hoặc hoàn tác merge đó, **không** để `feature/manh` ở trạng thái không biên dịch được.
+4. Orchestrator **chờ** worker xong, xem lại thay đổi, rồi **merge vào `develop` ở local** theo đúng thứ tự phụ thuộc.
+5. Sau mỗi lần merge, orchestrator chạy lại biên dịch và kiểm tra. Nếu hỏng: sửa tiếp hoặc hoàn tác merge đó, **không** để `develop` ở trạng thái không biên dịch được.
 6. Merge xong thì xóa nhánh con ở local.
 
 **Quy tắc an toàn**
@@ -510,7 +510,7 @@ Theo kiểu **Conventional Commits** (khớp với lịch sử repo hiện có):
 - Dòng đầu: **tiếng Anh**, viết thường, thể mệnh lệnh ("add", "fix", không phải "added"), **≤ 72 ký tự**, không dấu chấm cuối. Không có khoảng trắng trước dấu hai chấm (khác vài commit cũ như `refactor : ...`).
 - **Một commit = một thay đổi có ý nghĩa**, biên dịch được. Không gộp việc không liên quan vào một commit.
 - **Tuyệt đối không có** dòng `Co-Authored-By`, không có dòng "Generated with ..." hay bất kỳ ghi chú nào về công cụ AI. Tác giả commit là tài khoản git của chủ dự án.
-- Commit merge dùng mô tả mặc định rõ ràng: `merge feature/category into feature/manh`.
+- Commit merge dùng mô tả mặc định rõ ràng: `merge feature/category into develop`.
 
 Ví dụ:
 ```
