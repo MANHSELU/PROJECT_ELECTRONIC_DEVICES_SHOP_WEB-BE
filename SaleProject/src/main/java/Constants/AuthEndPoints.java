@@ -5,8 +5,6 @@ public class AuthEndPoints {
             "/api/profile",
             "/api/addToCart",
             "/api/AddFavourite",
-            "/api/unBanUser",
-            "/api/banUser",
             "/api/createNewProducts",
             "/api/updateProfile",
             "/api/changePass",
