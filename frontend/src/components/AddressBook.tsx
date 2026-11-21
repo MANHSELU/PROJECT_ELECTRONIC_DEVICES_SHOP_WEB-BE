@@ -8,13 +8,11 @@ import Alert from './Alert'
 import Button from './Button'
 import FormField from './FormField'
 
-// Sổ địa chỉ trong trang hồ sơ: xem, thêm, sửa, xóa, đặt mặc định
 export default function AddressBook() {
   const { showToast } = useToast()
   const [addresses, setAddresses] = useState<Address[]>([])
   const [error, setError] = useState<string>('')
 
-  // Form dùng chung cho thêm / sửa (editingId = null nghĩa là thêm mới)
   const [formOpen, setFormOpen] = useState<boolean>(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [receiverName, setReceiverName] = useState<string>('')
@@ -23,7 +21,6 @@ export default function AddressBook() {
   const [isDefault, setIsDefault] = useState<boolean>(false)
   const [formError, setFormError] = useState<string>('')
 
-  // Tải danh sách địa chỉ
   async function loadAddresses() {
     try {
       const data = await getAddresses()
@@ -57,7 +54,6 @@ export default function AddressBook() {
     setFormOpen(true)
   }
 
-  // Lưu địa chỉ (thêm hoặc sửa)
   async function handleSave(event: FormEvent) {
     event.preventDefault()
     setFormError('')
@@ -77,7 +73,6 @@ export default function AddressBook() {
     }
   }
 
-  // Xóa địa chỉ sau khi xác nhận
   async function handleDelete(address: Address) {
     if (!window.confirm('Xóa địa chỉ của ' + address.receiverName + '?')) {
       return
@@ -91,7 +86,6 @@ export default function AddressBook() {
     }
   }
 
-  // Đặt địa chỉ mặc định
   async function handleSetDefault(address: Address) {
     try {
       await setDefaultAddress(address.id)
@@ -103,9 +97,9 @@ export default function AddressBook() {
   }
 
   return (
-    <section className="rounded-lg border border-line bg-card p-6 md:col-span-2">
+    <section className="notch border border-line bg-card p-6 md:col-span-2">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Sổ địa chỉ</h2>
+        <h2 className="flex items-center gap-3 font-display text-lg font-bold uppercase tracking-wide text-heading"><span className="h-5 w-1.5 bg-brand-gradient" aria-hidden="true" />Sổ địa chỉ</h2>
         {!formOpen && (
           <Button type="button" onClick={openAddForm}>
             Thêm địa chỉ
@@ -115,12 +109,12 @@ export default function AddressBook() {
       {error !== '' && <Alert type="error" text={error} />}
 
       {formOpen && (
-        <form onSubmit={handleSave} className="mb-4 space-y-3 rounded border border-line p-4">
+        <form onSubmit={handleSave} className="notch-sm mb-4 space-y-3 border border-line bg-soft p-4">
           {formError !== '' && <Alert type="error" text={formError} />}
           <FormField id="addr-name" label="Họ tên người nhận" value={receiverName} required onChange={(event) => setReceiverName(event.target.value)} />
           <FormField id="addr-phone" label="Số điện thoại (10 số, bắt đầu bằng 0)" value={phone} required onChange={(event) => setPhone(event.target.value)} />
           <FormField id="addr-line" label="Địa chỉ" value={addressLine} required onChange={(event) => setAddressLine(event.target.value)} />
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm text-ink">
             <input type="checkbox" checked={isDefault} onChange={(event) => setIsDefault(event.target.checked)} />
             Đặt làm địa chỉ mặc định
           </label>
@@ -136,18 +130,18 @@ export default function AddressBook() {
       {addresses.length === 0 && <p className="text-sm text-muted">Bạn chưa có địa chỉ nào.</p>}
       <ul className="space-y-3">
         {addresses.map((address) => (
-          <li key={address.id} className="rounded border border-line p-3 text-sm">
-            <p className="font-semibold">
+          <li key={address.id} className="row-glow notch-sm border border-line p-3 text-sm">
+            <p className="font-semibold text-heading">
               {address.receiverName} - <span className="font-mono">{address.phone}</span>
-              {address.isDefault && <span className="ml-2 rounded border border-line-strong px-2 py-0.5 text-xs text-heading">Mặc định</span>}
+              {address.isDefault && <span className="notch-sm ml-2 bg-brand-2 px-2 py-0.5 text-xs text-on-fill">Mặc định</span>}
             </p>
             <p className="text-muted">{address.addressLine}</p>
             <div className="mt-2 flex flex-wrap gap-3">
-              <button type="button" onClick={() => openEditForm(address)} className="text-info underline">
+              <button type="button" onClick={() => openEditForm(address)} className="text-accent underline hover:text-accent-hover">
                 Sửa
               </button>
               {!address.isDefault && (
-                <button type="button" onClick={() => handleSetDefault(address)} className="text-info underline">
+                <button type="button" onClick={() => handleSetDefault(address)} className="text-accent underline hover:text-accent-hover">
                   Đặt mặc định
                 </button>
               )}
