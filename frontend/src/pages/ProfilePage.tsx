@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { changePass, updateProfile } from '../api/auth'
+import AddressBook from '../components/AddressBook'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
 import FormField from '../components/FormField'
@@ -146,6 +147,9 @@ export default function ProfilePage() {
             <Button type="submit">Đổi mật khẩu</Button>
           </form>
         </section>
+
+        {/* Sổ địa chỉ */}
+        <AddressBook />
       </div>
     </div>
   )
