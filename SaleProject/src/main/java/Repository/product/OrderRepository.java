@@ -1,9 +1,24 @@
 package Repository.product;
 
 import Model.Order;
+import Model.Users;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @Repository
-public interface OrderRepository extends JpaRepository<Order, Integer> {
+public interface OrderRepository extends JpaRepository<Order, Integer>, JpaSpecificationExecutor<Order> {
+    Page<Order> findByUsers(Users users, Pageable pageable);
+
+    long countByOrderCodeStartingWith(String prefix);
+
+    // Lấy các đơn chưa thanh toán, tạo trước mốc thời gian cho trước
+    List<Order> findByStatusAndPaymentMethodAndPaymentStatusAndCreatedAtBefore(
+            Order.Status status, Order.PaymentMethod paymentMethod,
+            Order.PaymentStatus paymentStatus, LocalDateTime createdAt);
 }

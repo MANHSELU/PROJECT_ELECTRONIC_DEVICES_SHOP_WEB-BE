@@ -7,7 +7,6 @@ public class AuthEndPoints {
             "/api/AddFavourite",
             "/api/unBanUser",
             "/api/banUser",
-            "/api/CheckOrder",
             "/api/createNewProducts",
             "/api/updateProfile",
             "/api/changePass",

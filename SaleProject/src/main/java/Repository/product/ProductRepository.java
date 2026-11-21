@@ -2,6 +2,7 @@ package Repository.product;
 
 import Model.Products;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -29,4 +30,14 @@ public interface ProductRepository extends JpaRepository<Products, Integer> {
     List<Products> FindByProductNameDESC();
     @Query(value = "select * from Products limit 5", nativeQuery = true)
     List<Products> FindTopProductsList();
+
+    // Trừ kho có điều kiện: trả về 0 nếu không đủ hàng
+    @Modifying
+    @Query("update Products p set p.quantity = p.quantity - :qty where p.product_id = :id and p.quantity >= :qty")
+    int decreaseStock(@Param("id") int id, @Param("qty") int qty);
+
+    // Cộng lại kho khi hủy đơn
+    @Modifying
+    @Query("update Products p set p.quantity = p.quantity + :qty where p.product_id = :id")
+    int increaseStock(@Param("id") int id, @Param("qty") int qty);
 }

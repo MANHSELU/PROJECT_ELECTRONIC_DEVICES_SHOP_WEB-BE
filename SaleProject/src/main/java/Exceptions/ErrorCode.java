@@ -32,7 +32,16 @@ public enum ErrorCode {
     CATEGORY_HAS_PRODUCTS(2004, "Danh mục còn sản phẩm, không thể xóa", HttpStatus.BAD_REQUEST),
     CART_ITEM_NOT_FOUND(3000, "Không tìm thấy sản phẩm trong giỏ hàng", HttpStatus.NOT_FOUND),
     CART_QUANTITY_INVALID(3001, "Số lượng phải lớn hơn hoặc bằng 1", HttpStatus.BAD_REQUEST),
-    CART_QUANTITY_EXCEEDS_STOCK(3002, "Số lượng vượt quá tồn kho", HttpStatus.BAD_REQUEST);
+    CART_QUANTITY_EXCEEDS_STOCK(3002, "Số lượng vượt quá tồn kho", HttpStatus.BAD_REQUEST),
+    CART_EMPTY(4000, "Giỏ hàng đang trống", HttpStatus.BAD_REQUEST),
+    OUT_OF_STOCK(4001, "Sản phẩm không đủ hàng trong kho", HttpStatus.BAD_REQUEST),
+    INVALID_PHONE(4002, "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_FOUND(4003, "Không tìm thấy đơn hàng", HttpStatus.NOT_FOUND),
+    ORDER_CANNOT_CANCEL(4004, "Chỉ được hủy đơn khi đơn đang chờ xác nhận", HttpStatus.BAD_REQUEST),
+    INVALID_ORDER_STATUS(4005, "Không thể chuyển đơn sang trạng thái này", HttpStatus.BAD_REQUEST),
+    INVALID_ORDER_INFO(4006, "Thiếu thông tin người nhận, địa chỉ hoặc phương thức thanh toán", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_BANK_TRANSFER(4007, "Đơn hàng này không thanh toán bằng chuyển khoản", HttpStatus.BAD_REQUEST),
+    INVALID_PAYMENT_STATUS(4008, "Trạng thái thanh toán không hợp lệ", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
