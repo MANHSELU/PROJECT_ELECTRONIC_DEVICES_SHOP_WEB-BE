@@ -73,7 +73,10 @@ public enum ErrorCode {
     PRODUCT_LAST_IMAGE(6011, "Không thể xóa ảnh cuối cùng của sản phẩm", HttpStatus.BAD_REQUEST),
     PRODUCT_IMAGE_UPLOAD_FAILED(6012, "Tải ảnh lên thất bại, thao tác đã được hủy", HttpStatus.INTERNAL_SERVER_ERROR),
     PRODUCT_PAGING_INVALID(6014, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
-    REVIEW_PAGING_INVALID(16000, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST);
+    REVIEW_PAGING_INVALID(16000, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    GOOGLE_NOT_CONFIGURED(15000, "Đăng nhập Google chưa được cấu hình", HttpStatus.BAD_REQUEST),
+    GOOGLE_TOKEN_INVALID(15001, "Token Google không hợp lệ", HttpStatus.BAD_REQUEST),
+    GOOGLE_EMAIL_NOT_VERIFIED(15002, "Email Google chưa được xác minh", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
