@@ -31,7 +31,7 @@ export default function OrdersPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-navy">Đơn hàng của tôi</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Đơn hàng của tôi</h1>
       {error !== '' && <Alert type="error" text={error} />}
 
       {result === null && error === '' && (
@@ -57,7 +57,7 @@ export default function OrdersPage() {
                   <p className="font-mono text-xs text-muted">{formatDateTime(order.createdAt)}</p>
                 </div>
                 <span className="text-sm font-semibold">{statusLabel(order.status)}</span>
-                <Price value={order.totalPrice} className="text-navy" />
+                <Price value={order.totalPrice} className="text-heading" />
               </Link>
             </li>
           ))}

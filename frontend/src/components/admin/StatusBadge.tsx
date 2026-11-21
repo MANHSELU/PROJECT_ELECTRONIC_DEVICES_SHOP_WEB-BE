@@ -30,7 +30,7 @@ function getBadgeInfo(value: string): BadgeInfo {
     return { label: 'Thanh toán lỗi', colorClass: 'border-danger text-danger' }
   }
   if (value === 'REFUNDED') {
-    return { label: 'Đã hoàn tiền', colorClass: 'border-slate-400 text-muted' }
+    return { label: 'Đã hoàn tiền', colorClass: 'border-line-strong text-muted' }
   }
   if (value === 'ACTIVE') {
     return { label: 'Hoạt động', colorClass: 'border-success text-success' }
@@ -38,7 +38,7 @@ function getBadgeInfo(value: string): BadgeInfo {
   if (value === 'BANNED') {
     return { label: 'Bị khóa', colorClass: 'border-danger text-danger' }
   }
-  return { label: value, colorClass: 'border-slate-400 text-muted' }
+  return { label: value, colorClass: 'border-line-strong text-muted' }
 }
 
 export function getStatusLabel(value: string): string {
@@ -48,7 +48,7 @@ export function getStatusLabel(value: string): string {
 export default function StatusBadge({ value }: { value: string }) {
   const info = getBadgeInfo(value)
   return (
-    <span className={'inline-block rounded border bg-white px-2 py-0.5 text-xs font-semibold ' + info.colorClass}>
+    <span className={'inline-block rounded border bg-card px-2 py-0.5 text-xs font-semibold ' + info.colorClass}>
       {info.label}
     </span>
   )

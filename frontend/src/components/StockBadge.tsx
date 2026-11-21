@@ -13,7 +13,7 @@ export default function StockBadge({ status }: { status: StockStatus }) {
     colorClass = 'bg-danger'
   }
   return (
-    <span className={'inline-block rounded px-2 py-0.5 text-xs font-semibold text-white ' + colorClass}>
+    <span className={'inline-block rounded px-2 py-0.5 text-xs font-semibold text-on-fill ' + colorClass}>
       {text}
     </span>
   )

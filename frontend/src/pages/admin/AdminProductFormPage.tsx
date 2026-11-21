@@ -278,10 +278,10 @@ export default function AdminProductFormPage() {
       <Link to="/admin/products" className="text-sm text-info underline">
         &larr; Danh sách sản phẩm
       </Link>
-      <h1 className="mb-4 mt-2 text-2xl font-bold text-navy">{editingId === null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}</h1>
+      <h1 className="mb-4 mt-2 text-2xl font-bold text-heading">{editingId === null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}</h1>
 
       {errors.length > 0 && (
-        <div role="alert" className="mb-4 rounded border border-danger bg-white p-3 text-sm text-danger">
+        <div role="alert" className="mb-4 rounded border border-danger bg-card p-3 text-sm text-danger">
           <strong>Lỗi:</strong>
           <ul className="list-disc pl-5">
             {errors.map((text) => (
@@ -291,7 +291,7 @@ export default function AdminProductFormPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-line bg-card p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="p-name" className="mb-1 block text-sm font-semibold">
@@ -410,7 +410,7 @@ export default function AdminProductFormPage() {
           <div className="mb-2 flex flex-wrap gap-3">
             {oldImages.map((image) => (
               <div key={image.id} className="w-24 text-center">
-                <img src={image.url} alt="Ảnh hiện có" className="h-24 w-24 rounded border border-slate-200 object-cover" />
+                <img src={image.url} alt="Ảnh hiện có" className="h-24 w-24 rounded border border-line object-cover" />
                 <button type="button" className="text-xs text-danger hover:underline" onClick={() => removeOldImage(image)}>
                   Xóa ảnh
                 </button>
@@ -418,7 +418,7 @@ export default function AdminProductFormPage() {
             ))}
             {newImages.map((image, index) => (
               <div key={image.previewUrl} className="w-24 text-center">
-                <img src={image.previewUrl} alt={'Ảnh mới ' + (index + 1)} className="h-24 w-24 rounded border border-slate-200 object-cover" />
+                <img src={image.previewUrl} alt={'Ảnh mới ' + (index + 1)} className="h-24 w-24 rounded border border-line object-cover" />
                 <button type="button" className="text-xs text-danger hover:underline" onClick={() => removeNewImage(index)}>
                   Bỏ ảnh
                 </button>
@@ -435,7 +435,7 @@ export default function AdminProductFormPage() {
           <Button type="submit" variant="primary" disabled={saving}>
             {saving ? 'Đang lưu...' : 'Lưu sản phẩm'}
           </Button>
-          <Link to="/admin/products" className="rounded border border-navy bg-white px-4 py-2 font-semibold text-navy hover:bg-slate-100">
+          <Link to="/admin/products" className="rounded border border-line-strong bg-card px-4 py-2 font-semibold text-heading hover:bg-soft">
             Hủy
           </Link>
         </div>

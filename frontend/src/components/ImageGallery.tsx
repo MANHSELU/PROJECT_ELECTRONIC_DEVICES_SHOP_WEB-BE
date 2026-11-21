@@ -8,7 +8,7 @@ export default function ImageGallery({ images, name }: { images: ProductImage[];
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square items-center justify-center rounded-lg bg-slate-100 text-sm text-muted">
+      <div className="flex aspect-square items-center justify-center rounded-lg bg-soft text-sm text-muted">
         Chưa có ảnh
       </div>
     )
@@ -23,7 +23,7 @@ export default function ImageGallery({ images, name }: { images: ProductImage[];
   return (
     <div>
       <div
-        className="aspect-square cursor-zoom-in overflow-hidden rounded-lg border border-slate-200 bg-white"
+        className="aspect-square cursor-zoom-in overflow-hidden rounded-lg border border-line bg-card"
         onMouseEnter={() => setZoom(true)}
         onMouseLeave={() => setZoom(false)}
       >
@@ -37,8 +37,8 @@ export default function ImageGallery({ images, name }: { images: ProductImage[];
             onClick={() => setSelected(index)}
             aria-label={'Xem ảnh ' + (index + 1)}
             className={
-              'h-16 w-16 overflow-hidden rounded border bg-white ' +
-              (index === selected ? 'border-navy border-2' : 'border-slate-300')
+              'h-16 w-16 overflow-hidden rounded border bg-card ' +
+              (index === selected ? 'border-line-strong border-2' : 'border-line-strong')
             }
           >
             <img src={image.url} alt="" className="h-full w-full object-cover" />

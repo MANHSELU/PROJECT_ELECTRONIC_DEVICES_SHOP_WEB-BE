@@ -86,8 +86,8 @@ export default function AdminProductsPage() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-navy">Sản phẩm</h1>
-        <Link to="/admin/products/new" className="rounded bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover">
+        <h1 className="text-2xl font-bold text-heading">Sản phẩm</h1>
+        <Link to="/admin/products/new" className="rounded bg-accent px-4 py-2 font-semibold text-on-fill hover:bg-accent-hover">
           Thêm sản phẩm
         </Link>
       </div>
@@ -122,10 +122,10 @@ export default function AdminProductsPage() {
       {!loading && data !== null && data.content.length === 0 && <p className="text-muted">Không có sản phẩm nào.</p>}
 
       {data !== null && data.content.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-muted">
+              <tr className="border-b border-line text-muted">
                 <th className="p-3">Ảnh</th>
                 <th className="p-3">Sản phẩm</th>
                 <th className="p-3">SKU</th>
@@ -137,7 +137,7 @@ export default function AdminProductsPage() {
             </thead>
             <tbody>
               {data.content.map((item) => (
-                <tr key={item.id} className="border-b border-slate-100">
+                <tr key={item.id} className="border-b border-line">
                   <td className="p-3">
                     {item.thumbnail ? (
                       <img src={item.thumbnail} alt={item.name} className="h-10 w-10 rounded object-cover" />
@@ -157,8 +157,8 @@ export default function AdminProductsPage() {
                   <td className="p-3">
                     <span
                       className={
-                        'inline-block rounded border bg-white px-2 py-0.5 text-xs font-semibold ' +
-                        (item.isActive ? 'border-success text-success' : 'border-slate-400 text-muted')
+                        'inline-block rounded border bg-card px-2 py-0.5 text-xs font-semibold ' +
+                        (item.isActive ? 'border-success text-success' : 'border-line-strong text-muted')
                       }
                     >
                       {item.isActive ? 'Đang bán' : 'Đã ẩn'}

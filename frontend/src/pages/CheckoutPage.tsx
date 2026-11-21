@@ -92,7 +92,7 @@ export default function CheckoutPage() {
   if (cart.items.length === 0) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-navy">Giỏ hàng trống</h1>
+        <h1 className="text-2xl font-bold text-heading">Giỏ hàng trống</h1>
         <Link to="/products" className="mt-4 inline-block text-info underline">
           Tiếp tục mua sắm
         </Link>
@@ -108,18 +108,18 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-navy">Thanh toán</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Thanh toán</h1>
       {error !== '' && <Alert type="error" text={error} />}
 
       <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-2">
         <div className="space-y-4">
-          <h2 className="font-bold text-navy">Thông tin nhận hàng</h2>
+          <h2 className="font-bold text-heading">Thông tin nhận hàng</h2>
           <FormField id="receiverName" label="Họ tên người nhận" value={receiverName} required onChange={(event) => setReceiverName(event.target.value)} />
           <FormField id="receiverPhone" label="Số điện thoại" value={receiverPhone} required onChange={(event) => setReceiverPhone(event.target.value)} />
           <FormField id="shippingAddress" label="Địa chỉ giao hàng" value={shippingAddress} required onChange={(event) => setShippingAddress(event.target.value)} />
 
           <fieldset>
-            <legend className="mb-2 font-bold text-navy">Phương thức thanh toán</legend>
+            <legend className="mb-2 font-bold text-heading">Phương thức thanh toán</legend>
             <label className="flex items-center gap-2 py-1">
               <input type="radio" name="payment" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} />
               Thanh toán khi nhận hàng (COD)
@@ -135,8 +135,8 @@ export default function CheckoutPage() {
           </fieldset>
         </div>
 
-        <div className="space-y-3 self-start rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-bold text-navy">Đơn hàng</h2>
+        <div className="space-y-3 self-start rounded-lg border border-line bg-card p-4">
+          <h2 className="font-bold text-heading">Đơn hàng</h2>
           <ul className="space-y-1 text-sm">
             {cart.items.map((item) => (
               <li key={item.cartItemId} className="flex justify-between gap-2">
@@ -147,7 +147,7 @@ export default function CheckoutPage() {
               </li>
             ))}
           </ul>
-          <div className="flex justify-between border-t border-slate-200 pt-2 text-sm">
+          <div className="flex justify-between border-t border-line pt-2 text-sm">
             <span>Tạm tính</span>
             <Price value={cart.totalPrice} />
           </div>
@@ -157,7 +157,7 @@ export default function CheckoutPage() {
           </div>
           <div className="flex justify-between text-lg font-bold">
             <span>Tổng cộng</span>
-            <Price value={total} className="text-navy" />
+            <Price value={total} className="text-heading" />
           </div>
           <Button type="submit" variant="primary" className="w-full" disabled={submitting}>
             {submitting ? 'Đang đặt hàng...' : 'Đặt hàng'}

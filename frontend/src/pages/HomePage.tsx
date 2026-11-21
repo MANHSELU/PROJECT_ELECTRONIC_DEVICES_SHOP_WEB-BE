@@ -34,14 +34,14 @@ export default function HomePage() {
       <Hero />
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
         {error !== '' && (
-          <p role="alert" className="rounded border border-danger bg-white p-3 text-sm text-danger">
+          <p role="alert" className="rounded border border-danger bg-card p-3 text-sm text-danger">
             <strong>Lỗi: </strong>
             {error}
           </p>
         )}
 
         <section>
-          <h2 className="mb-4 text-xl font-bold text-navy">Danh mục sản phẩm</h2>
+          <h2 className="mb-4 text-xl font-bold text-heading">Danh mục sản phẩm</h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {loading && (
               <>
@@ -55,7 +55,7 @@ export default function HomePage() {
               <Link
                 key={category.id}
                 to={'/products?categoryId=' + category.id}
-                className="product-card flex h-24 items-center justify-center p-3 text-center font-semibold text-navy"
+                className="product-card flex h-24 items-center justify-center p-3 text-center font-semibold text-heading"
               >
                 {category.name}
               </Link>
@@ -64,7 +64,7 @@ export default function HomePage() {
         </section>
 
         <section>
-          <h2 className="mb-4 text-xl font-bold text-navy">Sản phẩm bán chạy</h2>
+          <h2 className="mb-4 text-xl font-bold text-heading">Sản phẩm bán chạy</h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {loading && (
               <>

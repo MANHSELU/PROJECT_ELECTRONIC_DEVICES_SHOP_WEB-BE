@@ -24,7 +24,7 @@ export default function FavouritesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold text-navy">Sản phẩm yêu thích</h1>
+      <h1 className="mb-4 text-2xl font-bold text-heading">Sản phẩm yêu thích</h1>
       {error !== '' && <Alert type="error" text={error} />}
 
       {products === null && error === '' && (

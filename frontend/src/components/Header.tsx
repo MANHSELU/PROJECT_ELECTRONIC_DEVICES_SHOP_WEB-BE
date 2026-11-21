@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
   const { user, logout } = useAuth()
@@ -78,6 +79,7 @@ export default function Header() {
               </Link>
             </>
           )}
+          <ThemeToggle className="hover:bg-white/10" />
         </nav>
       </div>
     </header>

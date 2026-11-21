@@ -96,7 +96,7 @@ export default function OrderDetailPage() {
         <Alert type="error" text="Thanh toán VNPay không thành công. Bạn có thể thử thanh toán lại." />
       )}
 
-      <h1 className="text-2xl font-bold text-navy">
+      <h1 className="text-2xl font-bold text-heading">
         Đơn hàng <span className="font-mono">{order.orderCode}</span>
       </h1>
       <p className="mt-1 text-sm text-muted">
@@ -105,8 +105,8 @@ export default function OrderDetailPage() {
       </p>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-2 font-bold text-navy">Giao tới</h2>
+        <section className="rounded-lg border border-line bg-card p-4">
+          <h2 className="mb-2 font-bold text-heading">Giao tới</h2>
           <p>{order.receiverName}</p>
           <p className="font-mono text-sm">{order.receiverPhone}</p>
           <p className="text-sm text-muted">{order.shippingAddress}</p>
@@ -117,14 +117,14 @@ export default function OrderDetailPage() {
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-2 font-bold text-navy">Trạng thái đơn hàng</h2>
+        <section className="rounded-lg border border-line bg-card p-4">
+          <h2 className="mb-2 font-bold text-heading">Trạng thái đơn hàng</h2>
           <OrderTimeline history={order.history} />
         </section>
       </div>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="mb-2 font-bold text-navy">Sản phẩm</h2>
+      <section className="mt-6 rounded-lg border border-line bg-card p-4">
+        <h2 className="mb-2 font-bold text-heading">Sản phẩm</h2>
         <ul className="space-y-1 text-sm">
           {order.items.map((item) => (
             <li key={item.productId} className="flex justify-between gap-2">
@@ -135,7 +135,7 @@ export default function OrderDetailPage() {
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex justify-between border-t border-slate-200 pt-2 text-sm">
+        <div className="mt-3 flex justify-between border-t border-line pt-2 text-sm">
           <span>Tạm tính</span>
           <Price value={subtotal} />
         </div>
@@ -145,13 +145,13 @@ export default function OrderDetailPage() {
         </div>
         <div className="flex justify-between text-lg font-bold">
           <span>Tổng cộng</span>
-          <Price value={order.totalPrice} className="text-navy" />
+          <Price value={order.totalPrice} className="text-heading" />
         </div>
       </section>
 
       {paymentInfo !== null && (
-        <section className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-2 font-bold text-navy">Chuyển khoản ngân hàng</h2>
+        <section className="mt-6 rounded-lg border border-line bg-card p-4">
+          <h2 className="mb-2 font-bold text-heading">Chuyển khoản ngân hàng</h2>
           <div className="flex flex-wrap gap-6">
             <img src={paymentInfo.qrImageUrl} alt="Mã VietQR để chuyển khoản" className="h-48 w-48 object-contain" />
             <dl className="space-y-1 text-sm">

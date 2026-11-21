@@ -191,7 +191,7 @@ export default function AdminCategoriesPage() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-navy">Danh mục</h1>
+        <h1 className="text-2xl font-bold text-heading">Danh mục</h1>
         <Button type="button" variant="primary" onClick={() => openAdd(null)}>
           Thêm danh mục
         </Button>
@@ -200,8 +200,8 @@ export default function AdminCategoriesPage() {
       {error !== '' && <Alert type="error" text={error} />}
 
       {formOpen && (
-        <form onSubmit={handleSubmit} className="mb-6 max-w-md space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-semibold text-navy">{editingId === null ? 'Thêm danh mục' : 'Sửa danh mục'}</h2>
+        <form onSubmit={handleSubmit} className="mb-6 max-w-md space-y-3 rounded-lg border border-line bg-card p-4">
+          <h2 className="font-semibold text-heading">{editingId === null ? 'Thêm danh mục' : 'Sửa danh mục'}</h2>
           {formError !== '' && <Alert type="error" text={formError} />}
           <FormField id="cat-name" label="Tên danh mục" value={name} onChange={(e) => setName(e.target.value)} />
           <div>
@@ -244,11 +244,11 @@ export default function AdminCategoriesPage() {
       {!loading && flat.length === 0 && <p className="text-muted">Chưa có danh mục nào.</p>}
 
       {!loading && flat.length > 0 && (
-        <ul className="rounded-lg border border-slate-200 bg-white">
+        <ul className="rounded-lg border border-line bg-card">
           {flat.map((item) => (
             <li
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2 last:border-b-0"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 last:border-b-0"
               style={{ paddingLeft: 16 + (item.level - 1) * 24 }}
             >
               <span>

@@ -83,9 +83,9 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold text-navy">Hồ sơ của tôi</h1>
+      <h1 className="mb-6 text-2xl font-bold text-heading">Hồ sơ của tôi</h1>
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-6">
+        <section className="rounded-lg border border-line bg-card p-6">
           <h2 className="mb-4 text-lg font-semibold">Thông tin cá nhân</h2>
           {profileError !== '' && <Alert type="error" text={profileError} />}
           <form onSubmit={handleUpdateProfile} className="space-y-4">
@@ -115,7 +115,7 @@ export default function ProfilePage() {
           </form>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-6">
+        <section className="rounded-lg border border-line bg-card p-6">
           <h2 className="mb-4 text-lg font-semibold">Đổi mật khẩu</h2>
           {passError !== '' && <Alert type="error" text={passError} />}
           <form onSubmit={handleChangePass} className="space-y-4">
