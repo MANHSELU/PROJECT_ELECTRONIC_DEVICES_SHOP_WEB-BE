@@ -7,15 +7,9 @@ public class PublicEndPoints {
             "/api/verify",
             "/api/sendOTP",
             "/api/resetPass",
-            "/api/topProducts",
+            "/api/products",
+            "/api/products/**",
             "/api/categories",
-            "/api/getDetailProduct",
-            "/api/getAllProduct",
-            "/api/findByCategory",
-            "/api/searchProduct",
-            "/api/filterProductByPriceASC",
-            "/api/filterProductByPriceDESC",
-            "/api/filterProductByNameASC",
-            "/api/filterProductByNameDESC"
+            "/api/categories/**"
     };
 }
