@@ -4,9 +4,14 @@ import java.math.BigDecimal;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
+@Table(indexes = {
+        @Index(name = "idx_products_part_number", columnList = "part_number"),
+        @Index(name = "idx_products_manufacturer", columnList = "manufacturer")
+})
 public class Products {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,6 +30,24 @@ public class Products {
     private BigDecimal product_price;
     @OneToMany(mappedBy = "products")
     private List<Images> images;
+    @Column(name = "sku", length = 64, unique = true)
+    private String sku;
+    @Column(name = "part_number", length = 100)
+    private String part_number;
+    @Column(name = "manufacturer", length = 100)
+    private String manufacturer;
+    @Column(name = "package_type", length = 50)
+    private String package_type;
+    @Column(name = "datasheet_url", length = 500)
+    private String datasheet_url;
+    @Column(name = "min_order_qty")
+    private int min_order_qty = 1;
+    @Column(name = "is_active")
+    private boolean is_active = true;
+    @Column(name = "sold_count")
+    private int sold_count = 0;
+    @Column(name = "created_at")
+    private LocalDateTime created_at = LocalDateTime.now();
 
     public Products() {
     }
@@ -93,5 +116,77 @@ public class Products {
 
     public void setProduct_price(BigDecimal product_price) {
         this.product_price = product_price;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public void setSku(String sku) {
+        this.sku = sku;
+    }
+
+    public String getPart_number() {
+        return part_number;
+    }
+
+    public void setPart_number(String part_number) {
+        this.part_number = part_number;
+    }
+
+    public String getManufacturer() {
+        return manufacturer;
+    }
+
+    public void setManufacturer(String manufacturer) {
+        this.manufacturer = manufacturer;
+    }
+
+    public String getPackage_type() {
+        return package_type;
+    }
+
+    public void setPackage_type(String package_type) {
+        this.package_type = package_type;
+    }
+
+    public String getDatasheet_url() {
+        return datasheet_url;
+    }
+
+    public void setDatasheet_url(String datasheet_url) {
+        this.datasheet_url = datasheet_url;
+    }
+
+    public int getMin_order_qty() {
+        return min_order_qty;
+    }
+
+    public void setMin_order_qty(int min_order_qty) {
+        this.min_order_qty = min_order_qty;
+    }
+
+    public boolean isIs_active() {
+        return is_active;
+    }
+
+    public void setIs_active(boolean is_active) {
+        this.is_active = is_active;
+    }
+
+    public int getSold_count() {
+        return sold_count;
+    }
+
+    public void setSold_count(int sold_count) {
+        this.sold_count = sold_count;
+    }
+
+    public LocalDateTime getCreated_at() {
+        return created_at;
+    }
+
+    public void setCreated_at(LocalDateTime created_at) {
+        this.created_at = created_at;
     }
 }

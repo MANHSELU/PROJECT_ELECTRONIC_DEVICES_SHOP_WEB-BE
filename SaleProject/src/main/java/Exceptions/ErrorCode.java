@@ -25,6 +25,11 @@ public enum ErrorCode {
     VERIFY_LINK_EXPIRED(1050, "Verify authenticate is expired!", HttpStatus.BAD_REQUEST),
     VERIFY_LINK_INVALID(1051, "Verify link is invalid", HttpStatus.BAD_REQUEST),
     CATEGORY_NOT_EXISTED(1005, "Category not exists", HttpStatus.BAD_REQUEST),
+    CATEGORY_NAME_REQUIRED(2000, "Tên danh mục không được để trống", HttpStatus.BAD_REQUEST),
+    CATEGORY_TOO_DEEP(2001, "Danh mục chỉ được tối đa 3 cấp", HttpStatus.BAD_REQUEST),
+    CATEGORY_CYCLE(2002, "Không thể chọn chính nó hoặc danh mục con làm danh mục cha", HttpStatus.BAD_REQUEST),
+    CATEGORY_HAS_CHILDREN(2003, "Danh mục còn danh mục con, không thể xóa", HttpStatus.BAD_REQUEST),
+    CATEGORY_HAS_PRODUCTS(2004, "Danh mục còn sản phẩm, không thể xóa", HttpStatus.BAD_REQUEST),
     CART_ITEM_NOT_FOUND(3000, "Không tìm thấy sản phẩm trong giỏ hàng", HttpStatus.NOT_FOUND),
     CART_QUANTITY_INVALID(3001, "Số lượng phải lớn hơn hoặc bằng 1", HttpStatus.BAD_REQUEST),
     CART_QUANTITY_EXCEEDS_STOCK(3002, "Số lượng vượt quá tồn kho", HttpStatus.BAD_REQUEST);

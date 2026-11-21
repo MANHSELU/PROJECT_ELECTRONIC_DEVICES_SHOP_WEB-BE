@@ -10,6 +10,14 @@ public class Category {
     private int category_id;
     @Column(name = "category_name")
     private String category_name;
+    // Danh mục cha, null nghĩa là danh mục gốc
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    private Category parent;
+    @Column(name = "slug", length = 120, unique = true, nullable = false)
+    private String slug;
+    @Column(name = "sort_order")
+    private int sort_order = 0;
 
     public Category() {
     }
@@ -33,5 +41,29 @@ public class Category {
 
     public void setCategory_name(String category_name) {
         this.category_name = category_name;
+    }
+
+    public Category getParent() {
+        return parent;
+    }
+
+    public void setParent(Category parent) {
+        this.parent = parent;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
+
+    public int getSort_order() {
+        return sort_order;
+    }
+
+    public void setSort_order(int sort_order) {
+        this.sort_order = sort_order;
     }
 }
