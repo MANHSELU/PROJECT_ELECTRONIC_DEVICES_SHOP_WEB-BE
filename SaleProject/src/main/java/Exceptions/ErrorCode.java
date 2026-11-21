@@ -90,7 +90,11 @@ public enum ErrorCode {
     CART_BELOW_MIN_ORDER(17000, "Số lượng phải lớn hơn hoặc bằng số lượng đặt tối thiểu của sản phẩm", HttpStatus.BAD_REQUEST),
     ORDER_BELOW_MIN_ORDER(17001, "Có sản phẩm trong giỏ chưa đạt số lượng đặt tối thiểu", HttpStatus.BAD_REQUEST),
     PRICE_TIER_INVALID(17002, "Bậc giá không hợp lệ (số lượng >= 2, không trùng, giá nhỏ hơn giá gốc và giảm dần)", HttpStatus.BAD_REQUEST),
-    SETTING_INVALID(18000, "Giá trị cài đặt không hợp lệ (số phải >= 0)", HttpStatus.BAD_REQUEST);
+    SETTING_INVALID(18000, "Giá trị cài đặt không hợp lệ (số phải >= 0)", HttpStatus.BAD_REQUEST),
+    VOUCHER_NOT_FOUND(18001, "Không tìm thấy mã giảm giá", HttpStatus.NOT_FOUND),
+    VOUCHER_INVALID(18002, "Thông tin mã giảm giá không hợp lệ", HttpStatus.BAD_REQUEST),
+    VOUCHER_CODE_EXISTS(18003, "Mã giảm giá đã tồn tại", HttpStatus.CONFLICT),
+    VOUCHER_NOT_APPLICABLE(18004, "Mã giảm giá không thể áp dụng cho đơn hàng này", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
