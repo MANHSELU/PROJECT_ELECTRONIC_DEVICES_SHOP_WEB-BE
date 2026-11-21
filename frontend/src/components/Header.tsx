@@ -13,23 +13,22 @@ export default function Header() {
   const navigate = useNavigate()
   const [keyword, setKeyword] = useState<string>('')
 
-  // Tìm kiếm: chuyển sang trang danh sách kèm từ khóa
   function handleSearch(event: FormEvent) {
     event.preventDefault()
     navigate('/products?keyword=' + encodeURIComponent(keyword))
   }
 
-  // Đăng xuất rồi về trang chủ
   async function handleLogout() {
     await logout()
     navigate('/')
   }
 
   return (
-    <header className="bg-navy text-white">
+    <header className="sticky top-0 z-40 border-b border-line bg-page/75 text-ink backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
-        <Link to="/" className="font-mono text-xl font-bold">
-          SaleProject
+        <Link to="/" className="font-display text-xl font-bold uppercase tracking-wider">
+          <span className="text-gradient">Sale</span>
+          <span className="text-heading">Project</span>
         </Link>
 
         <form onSubmit={handleSearch} className="flex min-w-[240px] flex-1" role="search">
@@ -41,54 +40,63 @@ export default function Header() {
             type="search"
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
-            placeholder="Tìm linh kiện (ESP32, 10k...)"
-            className="w-full rounded-l px-3 py-2 text-ink"
+            placeholder="Tìm CPU, VGA, RAM, SSD..."
+            className="input-field rounded-r-none"
           />
-          <button type="submit" className="rounded-r border border-white bg-navy px-4 py-2 font-semibold hover:bg-slate-700">
+          <button
+            type="submit"
+            className="btn btn-primary rounded-none"
+          >
             Tìm
           </button>
         </form>
 
-        <nav className="flex flex-wrap items-center gap-3 text-sm md:gap-4" aria-label="Tài khoản">
-          <Link to="/cart" className="relative" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
+        <nav className="flex flex-wrap items-center gap-3 text-sm md:gap-5" aria-label="Tài khoản">
+          <Link to="/products" className="nav-link">
+            Sản phẩm
+          </Link>
+          <Link to="/cart" className="nav-link relative" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
             <span>Giỏ hàng</span>
-            <span key={bump} className="cart-bump ml-1 inline-block rounded-full bg-white px-2 py-0.5 text-xs font-bold text-navy">
+            <span
+              key={bump}
+              className="cart-bump ml-1 inline-block rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-fill"
+            >
               {count}
             </span>
           </Link>
           {user ? (
             <>
-              <Link to="/favourites" className="hover:underline">
+              <Link to="/favourites" className="nav-link">
                 Yêu thích
               </Link>
-              <Link to="/orders" className="hover:underline">
+              <Link to="/orders" className="nav-link">
                 Đơn hàng
               </Link>
               {user.role !== 'ADMIN' && (
-                <Link to="/messages" className="hover:underline">
+                <Link to="/messages" className="nav-link">
                   Tin nhắn
                   <UnreadMessagesBadge admin={false} />
                 </Link>
               )}
               <NotificationBell />
-              <Link to="/profile" className="hover:underline">
+              <Link to="/profile" className="nav-link">
                 {user.userName}
               </Link>
-              <button type="button" onClick={handleLogout} className="hover:underline">
+              <button type="button" onClick={handleLogout} className="nav-link">
                 Đăng xuất
               </button>
             </>
           ) : (
             <>
-              <Link to="/common/login" className="hover:underline">
+              <Link to="/common/login" className="nav-link">
                 Đăng nhập
               </Link>
-              <Link to="/register" className="hover:underline">
+              <Link to="/register" className="nav-link">
                 Đăng ký
               </Link>
             </>
           )}
-          <ThemeToggle className="hover:bg-white/10" />
+          <ThemeToggle className="text-ink hover:bg-soft hover:text-accent" />
         </nav>
       </div>
     </header>
