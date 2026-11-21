@@ -15,7 +15,6 @@ export default function AdminUsersPage() {
   const [keyword, setKeyword] = useState<string>('')
   const [status, setStatus] = useState<string>('')
   const [page, setPage] = useState<number>(0)
-  // Giá trị lọc đã "áp dụng" (chỉ đổi khi bấm Tìm)
   const [appliedKeyword, setAppliedKeyword] = useState<string>('')
   const [appliedStatus, setAppliedStatus] = useState<string>('')
   const [data, setData] = useState<AdminUserPage | null>(null)
@@ -23,7 +22,6 @@ export default function AdminUsersPage() {
   const [error, setError] = useState<string>('')
   const [reload, setReload] = useState<number>(0)
 
-  // Tải danh sách khi đổi trang / bộ lọc / sau khi khóa
   useEffect(() => {
     async function load() {
       setLoading(true)
@@ -46,7 +44,6 @@ export default function AdminUsersPage() {
     setAppliedStatus(status)
   }
 
-  // Khóa hoặc mở khóa tài khoản
   async function handleToggleBan(user: AdminUser) {
     const isBanned = user.status === 'BANNED'
     const question = isBanned ? 'Mở khóa tài khoản ' : 'Khóa tài khoản '
@@ -69,7 +66,7 @@ export default function AdminUsersPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-heading">Người dùng</h1>
+      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Người dùng</h1>
 
       <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
         <label htmlFor="user-keyword" className="sr-only">
@@ -99,10 +96,10 @@ export default function AdminUsersPage() {
       {!loading && data !== null && data.items.length === 0 && <p className="text-muted">Không có người dùng nào.</p>}
 
       {data !== null && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-card">
+        <div className="notch max-h-[70vh] overflow-auto border border-line bg-card">
           <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-muted">
+            <thead className="sticky top-0 z-10 bg-soft">
+              <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
                 <th className="p-3">Tên</th>
                 <th className="p-3">Email</th>
                 <th className="p-3">Vai trò</th>
@@ -113,7 +110,7 @@ export default function AdminUsersPage() {
             </thead>
             <tbody>
               {data.items.map((user) => (
-                <tr key={user.user_id} className="border-b border-line">
+                <tr key={user.user_id} className="row-glow border-b border-line even:bg-soft/40">
                   <td className="p-3">{user.user_name}</td>
                   <td className="p-3 font-mono">{user.email}</td>
                   <td className="p-3">{user.role}</td>
@@ -123,7 +120,7 @@ export default function AdminUsersPage() {
                   </td>
                   <td className="p-3">
                     {user.role !== 'ADMIN' && (
-                      <button type="button" className="text-info hover:underline" onClick={() => handleToggleBan(user)}>
+                      <button type="button" className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10" onClick={() => handleToggleBan(user)}>
                         {user.status === 'BANNED' ? 'Mở khóa' : 'Khóa'}
                       </button>
                     )}
