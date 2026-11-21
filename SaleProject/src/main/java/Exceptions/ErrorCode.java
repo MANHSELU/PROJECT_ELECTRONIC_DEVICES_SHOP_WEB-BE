@@ -72,7 +72,11 @@ public enum ErrorCode {
     PRODUCT_IMAGE_NOT_FOUND(6010, "Không tìm thấy ảnh của sản phẩm", HttpStatus.NOT_FOUND),
     PRODUCT_LAST_IMAGE(6011, "Không thể xóa ảnh cuối cùng của sản phẩm", HttpStatus.BAD_REQUEST),
     PRODUCT_IMAGE_UPLOAD_FAILED(6012, "Tải ảnh lên thất bại, thao tác đã được hủy", HttpStatus.INTERNAL_SERVER_ERROR),
-    PRODUCT_PAGING_INVALID(6014, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST);
+    PRODUCT_PAGING_INVALID(6014, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    ADDRESS_NOT_FOUND(14000, "Không tìm thấy địa chỉ", HttpStatus.NOT_FOUND),
+    ADDRESS_LIMIT_REACHED(14001, "Mỗi tài khoản chỉ có tối đa 10 địa chỉ", HttpStatus.BAD_REQUEST),
+    ADDRESS_INVALID_PHONE(14002, "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0", HttpStatus.BAD_REQUEST),
+    ADDRESS_INVALID_FIELD(14003, "Tên người nhận và địa chỉ không được để trống", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
