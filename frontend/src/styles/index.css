@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  /* Viền focus rõ khi dùng bàn phím */
+  :focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Ô nhập liệu dùng chung */
+  .input-field {
+    @apply w-full rounded border border-slate-300 bg-white px-3 py-2 text-ink;
+  }
+
+  /* Hiệu ứng mờ dần khi chuyển trang */
+  .page-fade {
+    animation: page-fade-in 200ms ease-out;
+  }
+
+  /* Skeleton nhấp nháy (chỉ đổi opacity) */
+  .skeleton {
+    @apply rounded bg-slate-200;
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  /* Thẻ sản phẩm: nâng 2px + đổ bóng, 180ms */
+  .product-card {
+    @apply rounded-lg border border-slate-200 bg-white;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .product-card:hover {
+    transform: translateY(-2px);
+    @apply shadow-lg;
+  }
+  .product-card img {
+    transition: transform 180ms ease;
+  }
+  .product-card:hover img {
+    transform: scale(1.03);
+  }
+
+  .toast-item {
+    animation: toast-in 180ms ease-out;
+  }
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Người dùng bật giảm chuyển động thì tắt hiệu ứng */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .product-card:hover,
+  .product-card:hover img {
+    transform: none;
+  }
+}
