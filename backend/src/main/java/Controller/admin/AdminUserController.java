@@ -1,5 +1,7 @@
 package Controller.admin;
 
+import DTO.AdminUserDTO;
+import DTO.ChangeRoleDTO;
 import Interface.AdminUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -37,5 +39,14 @@ public class AdminUserController {
     public ResponseEntity<?> unbanUser(@PathVariable int id) {
         adminUserService.unbanUser(id);
         return ResponseEntity.ok(Map.of("message", "Đã mở khóa người dùng"));
+    }
+
+    @PatchMapping("/{id}/role")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> changeRole(Authentication authentication, @PathVariable int id,
+                                        @RequestBody ChangeRoleDTO request) {
+        String adminEmail = (String) authentication.getPrincipal();
+        AdminUserDTO updated = adminUserService.changeRole(id, request, adminEmail);
+        return ResponseEntity.ok(updated);
     }
 }

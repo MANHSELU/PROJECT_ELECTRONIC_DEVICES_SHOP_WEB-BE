@@ -2,16 +2,21 @@ package Services.admin;
 
 import DTO.AdminUserDTO;
 import DTO.AdminUserPageDTO;
+import DTO.ChangeRoleDTO;
+import DTO.CreateStaffDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.AdminUserService;
 import Model.Users;
 import Repository.user.AdminUserRepository;
+import Repository.user.UserRepository;
+import Util.PasswordRules;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,6 +26,10 @@ import java.util.List;
 public class AdminUserServiceImpl implements AdminUserService {
     @Autowired
     private AdminUserRepository adminUserRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public AdminUserPageDTO getUsers(String keyword, String status, int page, int size) {
@@ -77,6 +86,83 @@ public class AdminUserServiceImpl implements AdminUserService {
         Users user = findUser(userId);
         user.setStatus(Users.Status.ACTIVE);
         adminUserRepository.save(user);
+    }
+
+    @Override
+    public AdminUserDTO createStaff(CreateStaffDTO request) {
+        if (request == null || isBlank(request.getName()) || !isValidEmail(request.getEmail())) {
+            throw new AppException(ErrorCode.STAFF_INFO_INVALID);
+        }
+        Users.Role role = parseRole(request.getRole());
+        if (role != Users.Role.SALE && role != Users.Role.TECHNICIAN) {
+            throw new AppException(ErrorCode.ROLE_INVALID);
+        }
+        if (!PasswordRules.isValid(request.getPassword())) {
+            throw new AppException(ErrorCode.INVALID_PASSWORD_SYNTAX);
+        }
+        String email = request.getEmail().trim();
+        if (userRepository.findByEmail(email) != null) {
+            throw new AppException(ErrorCode.STAFF_EMAIL_EXISTED);
+        }
+        Users user = new Users();
+        user.setUser_name(request.getName().trim());
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(role);
+        user.setIs_account_enabled(true);
+        user.setStatus(Users.Status.ACTIVE);
+        Users saved = adminUserRepository.save(user);
+        return new AdminUserDTO(saved);
+    }
+
+    @Override
+    public AdminUserDTO changeRole(int userId, ChangeRoleDTO request, String adminEmail) {
+        Users user = findUser(userId);
+        if (user.getEmail().equals(adminEmail)) {
+            throw new AppException(ErrorCode.CANNOT_CHANGE_OWN_ROLE);
+        }
+        if (user.getRole() == Users.Role.ADMIN) {
+            throw new AppException(ErrorCode.CANNOT_CHANGE_ADMIN_ROLE);
+        }
+        if (request == null) {
+            throw new AppException(ErrorCode.ROLE_INVALID);
+        }
+        Users.Role newRole = parseRole(request.getRole());
+        if (newRole == Users.Role.ADMIN) {
+            throw new AppException(ErrorCode.CANNOT_GRANT_ADMIN);
+        }
+        if (newRole != Users.Role.MEMBER && newRole != Users.Role.SALE && newRole != Users.Role.TECHNICIAN) {
+            throw new AppException(ErrorCode.ROLE_INVALID);
+        }
+        user.setRole(newRole);
+        Users saved = adminUserRepository.save(user);
+        AdminUserDTO dto = new AdminUserDTO(saved);
+        dto.setOrderCount(adminUserRepository.countOrdersByUser(saved.getUser_id()));
+        return dto;
+    }
+
+    private Users.Role parseRole(String role) {
+        if (role == null) {
+            throw new AppException(ErrorCode.ROLE_INVALID);
+        }
+        Users.Role[] roles = Users.Role.values();
+        for (Users.Role item : roles) {
+            if (item.name().equalsIgnoreCase(role.trim())) {
+                return item;
+            }
+        }
+        throw new AppException(ErrorCode.ROLE_INVALID);
+    }
+
+    private boolean isBlank(String text) {
+        return text == null || text.trim().isEmpty();
+    }
+
+    private boolean isValidEmail(String email) {
+        if (isBlank(email)) {
+            return false;
+        }
+        return email.trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     }
 
     private Users findUser(int userId) {

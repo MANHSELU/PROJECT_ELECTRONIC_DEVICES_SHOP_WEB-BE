@@ -97,7 +97,16 @@ public enum ErrorCode {
     VOUCHER_NOT_APPLICABLE(18004, "Mã giảm giá không thể áp dụng cho đơn hàng này", HttpStatus.BAD_REQUEST),
     LATEST_REVIEW_LIMIT_INVALID(19000, "limit phải từ 1 đến 12", HttpStatus.BAD_REQUEST),
     STOCK_CHANGE_INVALID(20000, "Số lượng thay đổi tồn kho không hợp lệ", HttpStatus.BAD_REQUEST),
-    STOCK_PAGING_INVALID(20001, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST);
+    STOCK_PAGING_INVALID(20001, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    STOCK_ADJUST_REASON_REQUIRED(20002, "Phải nhập lý do điều chỉnh kho", HttpStatus.BAD_REQUEST),
+    STOCK_ADJUST_NEGATIVE(20003, "Điều chỉnh làm tồn kho bị âm", HttpStatus.BAD_REQUEST),
+    STAFF_INFO_INVALID(20004, "Tên và email nhân viên không hợp lệ", HttpStatus.BAD_REQUEST),
+    ROLE_INVALID(20005, "Vai trò không hợp lệ", HttpStatus.BAD_REQUEST),
+    STAFF_EMAIL_EXISTED(20006, "Email đã được sử dụng", HttpStatus.CONFLICT),
+    CANNOT_CHANGE_OWN_ROLE(20007, "Không thể tự đổi vai trò của chính mình", HttpStatus.BAD_REQUEST),
+    CANNOT_CHANGE_ADMIN_ROLE(20008, "Không thể đổi vai trò của quản trị viên", HttpStatus.BAD_REQUEST),
+    CANNOT_GRANT_ADMIN(20009, "Không thể cấp quyền quản trị viên", HttpStatus.BAD_REQUEST),
+    PRODUCT_FIELD_FORBIDDEN(20010, "Bạn không có quyền sửa giá, ẩn hiện, danh mục hoặc SKU của sản phẩm", HttpStatus.FORBIDDEN);
 
 
     private final int code;
