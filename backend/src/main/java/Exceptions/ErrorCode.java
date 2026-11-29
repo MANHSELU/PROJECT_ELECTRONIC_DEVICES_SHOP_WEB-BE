@@ -106,7 +106,18 @@ public enum ErrorCode {
     CANNOT_CHANGE_OWN_ROLE(20007, "Không thể tự đổi vai trò của chính mình", HttpStatus.BAD_REQUEST),
     CANNOT_CHANGE_ADMIN_ROLE(20008, "Không thể đổi vai trò của quản trị viên", HttpStatus.BAD_REQUEST),
     CANNOT_GRANT_ADMIN(20009, "Không thể cấp quyền quản trị viên", HttpStatus.BAD_REQUEST),
-    PRODUCT_FIELD_FORBIDDEN(20010, "Bạn không có quyền sửa giá, ẩn hiện, danh mục hoặc SKU của sản phẩm", HttpStatus.FORBIDDEN);
+    PRODUCT_FIELD_FORBIDDEN(20010, "Bạn không có quyền sửa giá, ẩn hiện, danh mục hoặc SKU của sản phẩm", HttpStatus.FORBIDDEN),
+    QUOTE_NOT_FOUND(22000, "Không tìm thấy báo giá", HttpStatus.NOT_FOUND),
+    QUOTE_INFO_INVALID(22001, "Phải nhập tên khách hàng và ít nhất một dòng báo giá", HttpStatus.BAD_REQUEST),
+    QUOTE_LINE_INVALID(22002, "Dòng báo giá không hợp lệ", HttpStatus.BAD_REQUEST),
+    QUOTE_VALID_UNTIL_INVALID(22003, "Hạn báo giá phải sau thời điểm hiện tại", HttpStatus.BAD_REQUEST),
+    QUOTE_NOT_EDITABLE(22004, "Báo giá đã lên đơn hoặc đã hủy, không sửa được", HttpStatus.CONFLICT),
+    QUOTE_STATUS_INVALID(22005, "Trạng thái báo giá không cho phép thao tác này", HttpStatus.CONFLICT),
+    QUOTE_EXPIRED_NEED_EXTEND(22006, "Báo giá đã hết hạn, phải gia hạn hạn báo giá", HttpStatus.BAD_REQUEST),
+    QUOTE_CANNOT_ORDER(22007, "Chỉ báo giá nháp hoặc đã gửi còn hạn mới lên đơn được", HttpStatus.CONFLICT),
+    QUOTE_PAGING_INVALID(22008, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    QUOTE_FILTER_INVALID(22009, "Trạng thái lọc báo giá không hợp lệ", HttpStatus.BAD_REQUEST),
+    QUOTE_CUSTOMER_NOT_FOUND(22010, "Không tìm thấy khách hàng", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
