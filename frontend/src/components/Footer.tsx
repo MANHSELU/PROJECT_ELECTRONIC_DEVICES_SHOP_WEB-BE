@@ -125,7 +125,7 @@ export default function Footer() {
             </ContactRow>
             <ContactRow label="Giờ mở cửa">{SHOP_HOURS}</ContactRow>
           </ul>
-          <div className="mt-5 flex gap-3">
+          <div className="mt-5 flex items-center gap-4">
             {SOCIAL_LINKS.map((link) => (
               <SocialIcon key={link.file} link={link} />
             ))}
