@@ -6,6 +6,7 @@ import CategoryCard from '../components/CategoryCard'
 import FeatureGrid from '../components/FeatureGrid'
 import Hero from '../components/Hero'
 import NewsCard from '../components/NewsCard'
+import OffersBand from '../components/home/OffersBand'
 import ProductCard from '../components/ProductCard'
 import Reveal from '../components/Reveal'
 import SectionTitle from '../components/SectionTitle'
@@ -111,6 +112,8 @@ export default function HomePage() {
             {error}. Vui lòng tải lại trang sau ít phút.
           </p>
         )}
+
+        <OffersBand />
 
         <section>
           <SectionTitle title="Danh mục nổi bật" subtitle="Chọn nhóm linh kiện bạn cần" />
