@@ -108,14 +108,14 @@ export default function FilterPanel(props: FilterPanelProps) {
             aria-label="Giá cao nhất"
             className="input-field h-9 min-w-0 px-2 py-1 font-mono text-xs"
           />
-          <button
-            type="button"
-            onClick={() => props.onApplyPrice(minText, maxText)}
-            className="btn btn-secondary h-9 shrink-0 px-3 py-0 text-xs"
-          >
-            Lọc
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={() => props.onApplyPrice(minText, maxText)}
+          className="btn btn-secondary mt-2 h-9 w-full py-0 text-xs"
+        >
+          Lọc theo giá
+        </button>
       </FilterGroup>
 
       {props.filters && props.filters.manufacturers.length > 0 && (
