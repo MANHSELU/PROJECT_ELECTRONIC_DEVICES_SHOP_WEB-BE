@@ -167,7 +167,7 @@ export default function ProductListPage() {
       </h1>
 
       <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <div className="self-start md:sticky md:top-4">
+        <div className="self-start">
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
@@ -178,23 +178,27 @@ export default function ProductListPage() {
         <aside
           className={
             (showFilters ? 'block' : 'hidden') +
-            ' notch space-y-6 border border-line bg-card/80 p-4 backdrop-blur md:block'
+            ' space-y-4 md:block'
           }
         >
-          <CategoryTree categories={categories} selectedId={categoryId} onSelect={handleSelectCategory} />
-          <FilterPanel
-            filters={filters}
-            manufacturers={manufacturers}
-            attributes={attributes}
-            minPrice={minPrice}
-            maxPrice={maxPrice}
-            inStock={inStock}
-            onToggleManufacturer={(value) => toggleValue('manufacturer', value)}
-            onToggleAttribute={(name, value) => toggleValue('attr.' + name, value)}
-            onApplyPrice={handleApplyPrice}
-            onToggleInStock={handleToggleInStock}
-            onClear={handleClear}
-          />
+          <div className="notch border border-line bg-card/80 p-4 backdrop-blur">
+            <CategoryTree categories={categories} selectedId={categoryId} onSelect={handleSelectCategory} />
+          </div>
+          <div className="notch border border-line bg-card/80 p-4 backdrop-blur">
+            <FilterPanel
+              filters={filters}
+              manufacturers={manufacturers}
+              attributes={attributes}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              inStock={inStock}
+              onToggleManufacturer={(value) => toggleValue('manufacturer', value)}
+              onToggleAttribute={(name, value) => toggleValue('attr.' + name, value)}
+              onApplyPrice={handleApplyPrice}
+              onToggleInStock={handleToggleInStock}
+              onClear={handleClear}
+            />
+          </div>
         </aside>
         </div>
 
