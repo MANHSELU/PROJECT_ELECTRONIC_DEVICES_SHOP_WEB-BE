@@ -17,6 +17,7 @@ import type { ProductDetail } from '../types/product'
 import { getErrorText, useRedirectOn401 } from '../utils/errors'
 import { formatPrice } from '../utils/formatPrice'
 import { getAppliedPrice } from '../utils/priceTiers'
+import { addRecentlyViewed } from '../utils/recentlyViewed'
 
 export default function ProductDetailPage() {
   const params = useParams()
@@ -37,6 +38,7 @@ export default function ProductDetailPage() {
     getProductDetail(productId)
       .then((data) => {
         setProduct(data)
+        addRecentlyViewed(data)
         setQuantity(data.minOrderQty > 0 ? data.minOrderQty : 1)
       })
       .catch((err) => setError(getErrorText(err)))

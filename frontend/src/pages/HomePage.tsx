@@ -6,6 +6,12 @@ import CategoryCard from '../components/CategoryCard'
 import FeatureGrid from '../components/FeatureGrid'
 import Hero from '../components/Hero'
 import NewsCard from '../components/NewsCard'
+import CategoryProductRows from '../components/home/CategoryProductRows'
+import CustomerReviews from '../components/home/CustomerReviews'
+import HomeFaq from '../components/home/HomeFaq'
+import OffersBand from '../components/home/OffersBand'
+import RecentlyViewed from '../components/home/RecentlyViewed'
+import ShopByNeed from '../components/home/ShopByNeed'
 import ProductCard from '../components/ProductCard'
 import Reveal from '../components/Reveal'
 import SectionTitle from '../components/SectionTitle'
@@ -112,6 +118,8 @@ export default function HomePage() {
           </p>
         )}
 
+        <OffersBand />
+
         <section>
           <SectionTitle title="Danh mục nổi bật" subtitle="Chọn nhóm linh kiện bạn cần" />
           <div className={'grid grid-cols-2 gap-4 ' + getCategoryColumns(categories.length)}>
@@ -126,6 +134,8 @@ export default function HomePage() {
             <p className="text-sm text-muted">Chưa có danh mục nào.</p>
           )}
         </section>
+
+        <ShopByNeed />
 
         <section>
           <SectionTitle title="Sản phẩm nổi bật" subtitle="Linh kiện mới về và được mua nhiều nhất" />
@@ -167,6 +177,10 @@ export default function HomePage() {
           </div>
         </section>
 
+        <CategoryProductRows categories={categories} />
+
+        <CustomerReviews />
+
         <section>
           <SectionTitle title="Tin tức mới" subtitle="Hướng dẫn chọn linh kiện, khuyến mãi và tin công nghệ" />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -182,6 +196,10 @@ export default function HomePage() {
             </ButtonLink>
           </div>
         </section>
+
+        <RecentlyViewed />
+
+        <HomeFaq />
 
         <section>
           <SectionTitle title="Cam kết của chúng tôi" />
