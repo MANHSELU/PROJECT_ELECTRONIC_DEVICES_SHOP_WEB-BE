@@ -80,6 +80,9 @@ public class Order {
     private LocalDateTime assemblyStartedAt;
     @Column(name = "assembly_finished_at")
     private LocalDateTime assemblyFinishedAt;
+    @ManyToOne
+    @JoinColumn(name = "quote_id")
+    private Quote quote;
 
     public enum Status {
         PENDING, WAITING_STOCK, WAITING_ASSEMBLY, ASSEMBLING, READY, SHIPPING, DELIVERED, CANCELLED;
@@ -331,5 +334,13 @@ public class Order {
 
     public void setAssemblyFinishedAt(LocalDateTime assemblyFinishedAt) {
         this.assemblyFinishedAt = assemblyFinishedAt;
+    }
+
+    public Quote getQuote() {
+        return quote;
+    }
+
+    public void setQuote(Quote quote) {
+        this.quote = quote;
     }
 }
