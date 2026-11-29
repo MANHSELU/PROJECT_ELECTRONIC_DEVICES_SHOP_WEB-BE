@@ -6,15 +6,19 @@ import Interface.StockLedgerService;
 import Model.Order;
 import Model.OrderDetail;
 import Model.OrderStatusHistory;
+import Model.ProcurementItem;
 import Model.StockMovement;
 import Repository.product.OrderRepository;
 import Repository.product.OrderStatusHistoryRepository;
+import Repository.product.ProcurementItemRepository;
 import Repository.product.VoucherRepository;
+import Repository.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 // Dùng chung cho: member hủy đơn, admin hủy đơn, job tự hủy đơn hết hạn
 @Service
@@ -29,6 +33,10 @@ public class OrderCancelService {
     private OrderEmailService orderEmailService;
     @Autowired
     private VoucherRepository voucherRepository;
+    @Autowired
+    private ProcurementItemRepository procurementItemRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     @Transactional
     public void cancelOrder(int orderId, String changedBy, String note) {
@@ -39,6 +47,7 @@ public class OrderCancelService {
             return;
         }
         restoreStock(order, changedBy);
+        cancelOpenProcurements(order, changedBy);
         // Trả lại lượt dùng mã giảm giá (nếu đơn có dùng mã)
         if (order.getVoucherCode() != null) {
             voucherRepository.decreaseUsedCount(order.getVoucherCode());
@@ -76,6 +85,22 @@ public class OrderCancelService {
             }
             stockLedgerService.increase(detail.getProduct(), detail.getQuantity(), StockMovement.Type.ORDER_CANCEL_RETURN,
                     "ORDER", order.getOrder_id(), changedBy, "Hủy đơn " + order.getOrderCode());
+        }
+    }
+
+    private void cancelOpenProcurements(Order order, String changedBy) {
+        List<ProcurementItem> items = procurementItemRepository.findItemsOfOrder(order.getOrder_id());
+        LocalDateTime now = LocalDateTime.now();
+        for (ProcurementItem item : items) {
+            if (!item.isOpen()) {
+                continue;
+            }
+            item.setStatus(ProcurementItem.Status.CANCELLED);
+            item.setUpdatedAt(now);
+            if (changedBy != null) {
+                item.setUpdatedBy(userRepository.findByEmail(changedBy));
+            }
+            procurementItemRepository.save(item);
         }
     }
 }

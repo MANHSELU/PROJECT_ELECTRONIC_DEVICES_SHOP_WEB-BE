@@ -129,7 +129,23 @@ public enum ErrorCode {
     RECEIPT_ALREADY_CANCELLED(21008, "Phiếu nhập đã bị hủy", HttpStatus.BAD_REQUEST),
     RECEIPT_LINKED_TO_ORDER(21009, "Phiếu nhập sinh từ hàng về của đơn hàng, không hủy được", HttpStatus.BAD_REQUEST),
     RECEIPT_SKU_EXISTED(21010, "SKU của sản phẩm mới đã tồn tại", HttpStatus.CONFLICT),
-    RECEIPT_PAGING_INVALID(21011, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST);
+    RECEIPT_PAGING_INVALID(21011, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_LINES_REQUIRED(23000, "Đơn tại quầy phải có ít nhất một dòng hàng", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_LINE_INVALID(23001, "Dòng hàng không hợp lệ: chọn loại dòng, sản phẩm hoặc tên món, số lượng > 0 và giá >= 0", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_CUSTOMER_REQUIRED(23002, "Phải chọn khách hàng hoặc nhập tên khách", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_CUSTOMER_NOT_FOUND(23003, "Không tìm thấy khách hàng", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_PAYMENT_INVALID(23004, "Phương thức thanh toán phải là CASH, COD hoặc BANK_TRANSFER", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_ADDRESS_REQUIRED(23005, "Phải nhập địa chỉ giao hàng khi khách không nhận tại cửa hàng", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_AMOUNT_INVALID(23006, "Phí ship và tiền cọc phải >= 0, tiền cọc không vượt quá tổng đơn", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_STAFF(23007, "Chỉ sửa được đơn tạo tại quầy", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_EDITABLE(23008, "Đơn đã hủy hoặc đã giao, không sửa được", HttpStatus.CONFLICT),
+    ORDER_ASSEMBLY_LOCKED(23009, "Đơn đã vào bước lắp ráp hoặc giao hàng, không đổi được tùy chọn lắp ráp", HttpStatus.CONFLICT),
+    PROCUREMENT_NOT_FOUND(23010, "Không tìm thấy việc đặt hàng", HttpStatus.NOT_FOUND),
+    PROCUREMENT_CLOSED(23011, "Việc đặt hàng đã về hoặc đã hủy", HttpStatus.CONFLICT),
+    PROCUREMENT_STATUS_INVALID(23012, "Trạng thái đặt hàng phải là NEED_ORDER, ASKED hoặc ORDERED", HttpStatus.BAD_REQUEST),
+    PROCUREMENT_PRICE_INVALID(23013, "Giá nhập phải >= 0", HttpStatus.BAD_REQUEST),
+    PROCUREMENT_PAGING_INVALID(23014, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    PROCUREMENT_FILTER_INVALID(23015, "Trạng thái lọc đặt hàng không hợp lệ", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
