@@ -4,11 +4,18 @@ import { banUser, getAdminUsers, unbanUser } from '../../api/admin'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Pagination from '../../components/admin/Pagination'
+import CreateStaffForm from '../../components/admin/CreateStaffForm'
 import StatusBadge from '../../components/admin/StatusBadge'
+import UserRoleSelect from '../../components/admin/UserRoleSelect'
 import { useToast } from '../../context/ToastContext'
 import type { AdminUser, AdminUserPage } from '../../types/admin'
+import { getRoleLabel } from '../../utils/roles'
 
 const PAGE_SIZE = 10
+
+function isChangeableRole(role: string): boolean {
+  return role === 'MEMBER' || role === 'SALE' || role === 'TECHNICIAN'
+}
 
 export default function AdminUsersPage() {
   const { showToast } = useToast()
@@ -21,6 +28,7 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
   const [reload, setReload] = useState<number>(0)
+  const [formOpen, setFormOpen] = useState<boolean>(false)
 
   useEffect(() => {
     async function load() {
@@ -64,9 +72,24 @@ export default function AdminUsersPage() {
     }
   }
 
+  function handleStaffCreated() {
+    setFormOpen(false)
+    showToast('success', 'Đã tạo tài khoản nhân viên')
+    setReload(reload + 1)
+  }
+
   return (
     <div>
-      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Người dùng</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Người dùng</h1>
+        {!formOpen && (
+          <Button type="button" variant="primary" onClick={() => setFormOpen(true)}>
+            Tạo nhân viên
+          </Button>
+        )}
+      </div>
+
+      {formOpen && <CreateStaffForm onCreated={handleStaffCreated} onCancel={() => setFormOpen(false)} />}
 
       <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
         <label htmlFor="user-keyword" className="sr-only">
@@ -113,7 +136,13 @@ export default function AdminUsersPage() {
                 <tr key={user.user_id} className="row-glow border-b border-line even:bg-soft/40">
                   <td className="p-3">{user.user_name}</td>
                   <td className="p-3 font-mono">{user.email}</td>
-                  <td className="p-3">{user.role}</td>
+                  <td className="p-3">
+                    {isChangeableRole(user.role) ? (
+                      <UserRoleSelect user={user} onChanged={() => setReload(reload + 1)} />
+                    ) : (
+                      <span className="font-display text-xs font-semibold uppercase tracking-wide text-brand">{getRoleLabel(user.role)}</span>
+                    )}
+                  </td>
                   <td className="p-3 font-mono">{user.orderCount}</td>
                   <td className="p-3">
                     <StatusBadge value={user.status} />
