@@ -145,6 +145,8 @@ export default function Footer() {
         <nav className="lg:col-span-2" aria-label="Hỗ trợ khách hàng">
           <FooterHeading text="Hỗ trợ" />
           <ul className="space-y-2">
+            <FooterLink to="/gioi-thieu" text="Giới thiệu NeonRig" />
+            <FooterLink to="/tin-tuc" text="Tin tức" />
             {POLICIES.map((policy) => (
               <FooterLink key={policy.slug} to={'/chinh-sach/' + policy.slug} text={policy.title} />
             ))}
