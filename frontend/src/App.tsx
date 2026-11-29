@@ -1,9 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
 import AdminLayout from './components/admin/AdminLayout'
 import RequireAdmin from './components/admin/RequireAdmin'
+import RequireRole from './components/admin/RequireRole'
 import Layout from './components/Layout'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
-import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminHomePage from './pages/admin/AdminHomePage'
 import AdminMessagesPage from './pages/admin/AdminMessagesPage'
 import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
@@ -66,7 +67,6 @@ export default function App() {
         <Route path="*" element={<ComingSoonPage title="Không tìm thấy trang" />} />
       </Route>
 
-      {/* Khu vực quản trị: có khung riêng, chỉ ADMIN được vào */}
       <Route
         path="/admin"
         element={
@@ -75,18 +75,18 @@ export default function App() {
           </RequireAdmin>
         }
       >
-        <Route index element={<AdminDashboardPage />} />
-        <Route path="products" element={<AdminProductsPage />} />
-        <Route path="products/new" element={<AdminProductFormPage />} />
-        <Route path="products/:id/edit" element={<AdminProductFormPage />} />
-        <Route path="categories" element={<AdminCategoriesPage />} />
-        <Route path="orders" element={<AdminOrdersPage />} />
-        <Route path="orders/:id" element={<AdminOrderDetailPage />} />
-        <Route path="users" element={<AdminUsersPage />} />
-        <Route path="messages" element={<AdminMessagesPage />} />
-        <Route path="reviews" element={<AdminReviewsPage />} />
-        <Route path="vouchers" element={<AdminVouchersPage />} />
-        <Route path="settings" element={<AdminSettingsPage />} />
+        <Route index element={<AdminHomePage />} />
+        <Route path="products" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminProductsPage /></RequireRole>} />
+        <Route path="products/new" element={<RequireRole roles={['ADMIN']}><AdminProductFormPage /></RequireRole>} />
+        <Route path="products/:id/edit" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminProductFormPage /></RequireRole>} />
+        <Route path="categories" element={<RequireRole roles={['ADMIN']}><AdminCategoriesPage /></RequireRole>} />
+        <Route path="orders" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminOrdersPage /></RequireRole>} />
+        <Route path="orders/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminOrderDetailPage /></RequireRole>} />
+        <Route path="users" element={<RequireRole roles={['ADMIN']}><AdminUsersPage /></RequireRole>} />
+        <Route path="messages" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminMessagesPage /></RequireRole>} />
+        <Route path="reviews" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminReviewsPage /></RequireRole>} />
+        <Route path="vouchers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminVouchersPage /></RequireRole>} />
+        <Route path="settings" element={<RequireRole roles={['ADMIN']}><AdminSettingsPage /></RequireRole>} />
       </Route>
     </Routes>
   )

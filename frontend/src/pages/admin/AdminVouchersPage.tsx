@@ -5,6 +5,7 @@ import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import FormField from '../../components/FormField'
 import Pagination from '../../components/admin/Pagination'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { Voucher, VoucherType } from '../../types/extras'
 import { formatPrice } from '../../utils/formatPrice'
@@ -32,6 +33,11 @@ function describeValue(voucher: Voucher): string {
 
 export default function AdminVouchersPage() {
   const { showToast } = useToast()
+  const { user } = useAuth()
+  let canManage = false
+  if (user !== null && user.role === 'ADMIN') {
+    canManage = true
+  }
   const [vouchers, setVouchers] = useState<Voucher[]>([])
   const [page, setPage] = useState<number>(0)
   const [totalPages, setTotalPages] = useState<number>(0)
@@ -147,7 +153,7 @@ export default function AdminVouchersPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Mã giảm giá</h1>
-        {!formOpen && (
+        {canManage && !formOpen && (
           <Button type="button" variant="primary" onClick={openAddForm}>
             Tạo mã mới
           </Button>
@@ -208,7 +214,7 @@ export default function AdminVouchersPage() {
                 <th className="p-3">Hiệu lực</th>
                 <th className="p-3">Đã dùng</th>
                 <th className="p-3">Trạng thái</th>
-                <th className="p-3">Thao tác</th>
+                {canManage && <th className="p-3">Thao tác</th>}
               </tr>
             </thead>
             <tbody>
@@ -229,16 +235,18 @@ export default function AdminVouchersPage() {
                       {voucher.isActive ? 'Hoạt động' : 'Đã tắt'}
                     </span>
                   </td>
-                  <td className="p-3">
-                    <button type="button" onClick={() => openEditForm(voucher)} className="notch-sm mr-1 px-2 py-1 font-semibold text-brand hover:bg-glow/10">
-                      Sửa
-                    </button>
-                    {voucher.isActive && (
-                      <button type="button" onClick={() => handleDeactivate(voucher)} className="notch-sm px-2 py-1 font-semibold text-danger hover:bg-danger/10">
-                        Vô hiệu hóa
+                  {canManage && (
+                    <td className="p-3">
+                      <button type="button" onClick={() => openEditForm(voucher)} className="notch-sm mr-1 px-2 py-1 font-semibold text-brand hover:bg-glow/10">
+                        Sửa
                       </button>
-                    )}
-                  </td>
+                      {voucher.isActive && (
+                        <button type="button" onClick={() => handleDeactivate(voucher)} className="notch-sm px-2 py-1 font-semibold text-danger hover:bg-danger/10">
+                          Vô hiệu hóa
+                        </button>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

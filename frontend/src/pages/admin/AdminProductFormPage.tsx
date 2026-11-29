@@ -11,8 +11,12 @@ import {
 import Button from '../../components/Button'
 import PriceTierEditor, { validateTiers } from '../../components/admin/PriceTierEditor'
 import type { TierRow } from '../../components/admin/PriceTierEditor'
+import StockAdjustDialog from '../../components/admin/StockAdjustDialog'
+import StockMovementTable from '../../components/admin/StockMovementTable'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { AttributeInput, CategoryNode, ProductData, ProductImage } from '../../types/admin'
+import type { StockMovement } from '../../types/stock'
 import { buildCategoryOptions } from './AdminProductsPage'
 
 const MAX_IMAGES = 8
@@ -28,7 +32,15 @@ export default function AdminProductFormPage() {
   const params = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const { user } = useAuth()
   const editingId: number | null = params.id ? Number(params.id) : null
+  let canManage = false
+  if (user !== null && user.role === 'ADMIN') {
+    canManage = true
+  }
+  const [tab, setTab] = useState<'info' | 'stock'>('info')
+  const [adjustOpen, setAdjustOpen] = useState<boolean>(false)
+  const [stockReloadKey, setStockReloadKey] = useState<number>(0)
 
   const [name, setName] = useState<string>('')
   const [sku, setSku] = useState<string>('')
@@ -182,22 +194,24 @@ export default function AdminProductFormPage() {
     } else if (name.trim().length > 255) {
       list.push('Tên sản phẩm tối đa 255 ký tự')
     }
-    if (sku.trim() === '') {
+    if (canManage && sku.trim() === '') {
       list.push('SKU là bắt buộc')
     }
     const priceNumber = Number(price)
-    if (price.trim() === '' || isNaN(priceNumber) || priceNumber <= 0) {
+    if (canManage && (price.trim() === '' || isNaN(priceNumber) || priceNumber <= 0)) {
       list.push('Giá phải lớn hơn 0')
     }
     const quantityNumber = Number(quantity)
-    if (quantity.trim() === '' || isNaN(quantityNumber) || quantityNumber < 0 || !Number.isInteger(quantityNumber)) {
-      list.push('Tồn kho phải là số nguyên không âm')
+    if (editingId === null) {
+      if (quantity.trim() === '' || isNaN(quantityNumber) || quantityNumber < 0 || !Number.isInteger(quantityNumber)) {
+        list.push('Tồn kho phải là số nguyên không âm')
+      }
     }
     const minNumber = Number(minOrderQty)
     if (minOrderQty.trim() === '' || isNaN(minNumber) || minNumber < 1 || !Number.isInteger(minNumber)) {
       list.push('Số lượng đặt tối thiểu phải từ 1')
     }
-    if (categoryId === '') {
+    if (canManage && categoryId === '') {
       list.push('Hãy chọn danh mục')
     }
     if (datasheetUrl.trim() !== '' && !/^https?:\/\/\S+$/i.test(datasheetUrl.trim())) {
@@ -214,9 +228,11 @@ export default function AdminProductFormPage() {
         usedNames.push(attrName.toLowerCase())
       }
     }
-    const tierProblems = validateTiers(tierRows, priceNumber)
-    for (let i = 0; i < tierProblems.length; i++) {
-      list.push(tierProblems[i])
+    if (canManage) {
+      const tierProblems = validateTiers(tierRows, priceNumber)
+      for (let i = 0; i < tierProblems.length; i++) {
+        list.push(tierProblems[i])
+      }
     }
     if (editingId === null && newImages.length < 1) {
       list.push('Cần ít nhất 1 ảnh')
@@ -236,23 +252,27 @@ export default function AdminProductFormPage() {
     }
     const data: ProductData = {
       name: name.trim(),
-      sku: sku.trim(),
       partNumber: partNumber.trim(),
       manufacturer: manufacturer.trim(),
       packageType: packageType.trim(),
       datasheetUrl: datasheetUrl.trim(),
       description: description.trim(),
-      price: Number(price),
-      quantity: Number(quantity),
-      categoryId: Number(categoryId),
       minOrderQty: Number(minOrderQty),
-      isActive: isActive,
-      priceTiers: tierRows.map((row) => ({ minQty: Number(row.minQty), unitPrice: Number(row.unitPrice) })),
       attributes: attributes.map((item) => ({
         name: item.name.trim(),
         value: item.value.trim(),
         unit: item.unit.trim(),
       })),
+    }
+    if (canManage) {
+      data.sku = sku.trim()
+      data.price = Number(price)
+      data.categoryId = Number(categoryId)
+      data.isActive = isActive
+      data.priceTiers = tierRows.map((row) => ({ minQty: Number(row.minQty), unitPrice: Number(row.unitPrice) }))
+    }
+    if (editingId === null) {
+      data.quantity = Number(quantity)
     }
     const files: File[] = []
     for (let i = 0; i < newImages.length; i++) {
@@ -274,6 +294,26 @@ export default function AdminProductFormPage() {
     setSaving(false)
   }
 
+  function handleAdjustDone(movement: StockMovement) {
+    setAdjustOpen(false)
+    setQuantity(String(movement.quantityAfter))
+    setStockReloadKey(stockReloadKey + 1)
+    showToast('success', 'Đã điều chỉnh tồn kho')
+  }
+
+  function getTabClass(active: boolean): string {
+    const base = 'notch-sm border-b-2 px-4 py-2 font-display text-sm font-semibold uppercase tracking-wide transition-colors '
+    if (active) {
+      return base + 'border-brand text-brand'
+    }
+    return base + 'border-transparent text-muted hover:text-heading'
+  }
+
+  let lockedClass = ''
+  if (!canManage) {
+    lockedClass = ' cursor-not-allowed opacity-70'
+  }
+
   const categoryOptions: { id: number; label: string }[] = []
   buildCategoryOptions(categories, 0, categoryOptions)
 
@@ -288,173 +328,255 @@ export default function AdminProductFormPage() {
       </Link>
       <h1 className="mb-4 mt-2 font-display text-2xl font-bold uppercase tracking-wide text-heading">{editingId === null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}</h1>
 
-      {errors.length > 0 && (
-        <div role="alert" className="notch-sm mb-4 border border-danger bg-card p-3 text-sm text-danger">
-          <strong>Lỗi:</strong>
-          <ul className="list-disc pl-5">
-            {errors.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
+      {editingId !== null && (
+        <div role="tablist" aria-label="Phần của sản phẩm" className="mb-4 flex gap-1 border-b border-line">
+          <button type="button" role="tab" aria-selected={tab === 'info'} className={getTabClass(tab === 'info')} onClick={() => setTab('info')}>
+            Thông tin
+          </button>
+          <button type="button" role="tab" aria-selected={tab === 'stock'} className={getTabClass(tab === 'stock')} onClick={() => setTab('stock')}>
+            Lịch sử kho
+          </button>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4 notch border border-line bg-card p-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="p-name" className="mb-1 block text-sm font-semibold">
-              Tên sản phẩm *
-            </label>
-            <input id="p-name" className="input-field" value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-sku" className="mb-1 block text-sm font-semibold">
-              SKU * (không trùng)
-            </label>
-            <input id="p-sku" className="input-field font-mono" value={sku} onChange={(e) => setSku(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-part" className="mb-1 block text-sm font-semibold">
-              Mã linh kiện (part number)
-            </label>
-            <input id="p-part" className="input-field font-mono" value={partNumber} onChange={(e) => setPartNumber(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-man" className="mb-1 block text-sm font-semibold">
-              Hãng sản xuất
-            </label>
-            <input id="p-man" className="input-field" value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-pack" className="mb-1 block text-sm font-semibold">
-              Kiểu đóng gói
-            </label>
-            <input id="p-pack" className="input-field" value={packageType} onChange={(e) => setPackageType(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-ds" className="mb-1 block text-sm font-semibold">
-              Link datasheet
-            </label>
-            <input id="p-ds" className="input-field" value={datasheetUrl} onChange={(e) => setDatasheetUrl(e.target.value)} placeholder="https://..." />
-          </div>
-          <div>
-            <label htmlFor="p-price" className="mb-1 block text-sm font-semibold">
-              Giá (VND) *
-            </label>
-            <input id="p-price" type="number" min={0} className="input-field font-mono" value={price} onChange={(e) => setPrice(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-qty" className="mb-1 block text-sm font-semibold">
-              Tồn kho *
-            </label>
-            <input id="p-qty" type="number" min={0} className="input-field font-mono" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-min" className="mb-1 block text-sm font-semibold">
-              Số lượng đặt tối thiểu
-            </label>
-            <input id="p-min" type="number" min={1} className="input-field font-mono" value={minOrderQty} onChange={(e) => setMinOrderQty(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="p-cat" className="mb-1 block text-sm font-semibold">
-              Danh mục *
-            </label>
-            <select id="p-cat" className="input-field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-              <option value="">-- Chọn danh mục --</option>
-              {categoryOptions.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
+      {editingId !== null && tab === 'stock' && (
         <div>
-          <label htmlFor="p-desc" className="mb-1 block text-sm font-semibold">
-            Mô tả
-          </label>
-          <textarea id="p-desc" rows={4} className="input-field" value={description} onChange={(e) => setDescription(e.target.value)} />
-        </div>
-
-        <PriceTierEditor rows={tierRows} onChange={setTierRows} />
-
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" className="h-4 w-4 accent-cyan-500" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-          {isActive ? 'Đang bán' : 'Đã ẩn'} (bỏ chọn để ẩn sản phẩm khỏi cửa hàng)
-        </label>
-
-        <fieldset>
-          <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Thông số kỹ thuật</legend>
-          {attributes.length === 0 && <p className="mb-2 text-sm text-muted">Chưa có thông số nào.</p>}
-          {attributes.map((attr, index) => (
-            <div key={index} className="mb-2 flex flex-wrap gap-2">
-              <input
-                aria-label={'Tên thông số ' + (index + 1)}
-                className="input-field flex-1"
-                placeholder="Tên (Điện áp)"
-                value={attr.name}
-                onChange={(e) => changeAttribute(index, 'name', e.target.value)}
-              />
-              <input
-                aria-label={'Giá trị thông số ' + (index + 1)}
-                className="input-field flex-1 font-mono"
-                placeholder="Giá trị (3.3V)"
-                value={attr.value}
-                onChange={(e) => changeAttribute(index, 'value', e.target.value)}
-              />
-              <input
-                aria-label={'Đơn vị thông số ' + (index + 1)}
-                className="input-field w-24 font-mono"
-                placeholder="Đơn vị"
-                value={attr.unit}
-                onChange={(e) => changeAttribute(index, 'unit', e.target.value)}
-              />
-              <button type="button" className="notch-sm px-2 py-2 text-danger hover:bg-danger/10" onClick={() => removeAttribute(index)}>
-                Xóa dòng
-              </button>
-            </div>
-          ))}
-          <Button type="button" onClick={addAttribute}>
-            Thêm thông số
-          </Button>
-        </fieldset>
-
-        <fieldset>
-          <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Ảnh (tối đa 8 ảnh, jpg/png/webp, mỗi ảnh tối đa 5MB)</legend>
-          <div className="mb-2 flex flex-wrap gap-3">
-            {oldImages.map((image) => (
-              <div key={image.id} className="w-24 text-center">
-                <img src={image.url} alt="Ảnh hiện có" className="h-24 w-24 border border-line object-cover" />
-                <button type="button" className="notch-sm mt-1 w-full px-1 py-1 text-xs text-danger hover:bg-danger/10" onClick={() => removeOldImage(image)}>
-                  Xóa ảnh
-                </button>
-              </div>
-            ))}
-            {newImages.map((image, index) => (
-              <div key={image.previewUrl} className="w-24 text-center">
-                <img src={image.previewUrl} alt={'Ảnh mới ' + (index + 1)} className="h-24 w-24 border border-line object-cover" />
-                <button type="button" className="notch-sm mt-1 w-full px-1 py-1 text-xs text-danger hover:bg-danger/10" onClick={() => removeNewImage(index)}>
-                  Bỏ ảnh
-                </button>
-              </div>
-            ))}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted">
+              Tồn kho hiện tại: <strong className="font-mono text-heading">{quantity}</strong>
+            </p>
+            <Button type="button" onClick={() => setAdjustOpen(true)}>
+              Điều chỉnh kho
+            </Button>
           </div>
-          <label htmlFor="p-images" className="mb-1 block text-sm text-muted">
-            Chọn thêm ảnh
-          </label>
-          <input id="p-images" type="file" className="input-field" accept="image/jpeg,image/png,image/webp" multiple onChange={handleFiles} />
-        </fieldset>
-
-        <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? 'Đang lưu...' : 'Lưu sản phẩm'}
-          </Button>
-          <Link to="/admin/products" className="btn btn-secondary">
-            Hủy
-          </Link>
+          <StockMovementTable productId={editingId} reloadKey={stockReloadKey} />
         </div>
-      </form>
+      )}
+
+      {adjustOpen && editingId !== null && (
+        <StockAdjustDialog
+          productId={editingId}
+          productName={name}
+          currentQuantity={Number(quantity)}
+          onClose={() => setAdjustOpen(false)}
+          onDone={handleAdjustDone}
+        />
+      )}
+
+      {tab === 'info' && !canManage && (
+        <p className="notch-sm mb-4 border border-line bg-soft p-3 text-sm text-muted">
+          Bạn được sửa tên, mô tả, thông số và ảnh. Giá, bậc giá, danh mục, SKU và ẩn/hiện chỉ quản trị viên được sửa.
+        </p>
+      )}
+
+      {tab === 'info' && (
+        <div>
+          {errors.length > 0 && (
+            <div role="alert" className="notch-sm mb-4 border border-danger bg-card p-3 text-sm text-danger">
+              <strong>Lỗi:</strong>
+              <ul className="list-disc pl-5">
+                {errors.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4 notch border border-line bg-card p-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="p-name" className="mb-1 block text-sm font-semibold">
+                  Tên sản phẩm *
+                </label>
+                <input id="p-name" className="input-field" value={name} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-sku" className="mb-1 block text-sm font-semibold">
+                  SKU * (không trùng)
+                </label>
+                <input
+                  id="p-sku"
+                  className={'input-field font-mono' + lockedClass}
+                  value={sku}
+                  readOnly={!canManage}
+                  onChange={(e) => setSku(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="p-part" className="mb-1 block text-sm font-semibold">
+                  Mã linh kiện (part number)
+                </label>
+                <input id="p-part" className="input-field font-mono" value={partNumber} onChange={(e) => setPartNumber(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-man" className="mb-1 block text-sm font-semibold">
+                  Hãng sản xuất
+                </label>
+                <input id="p-man" className="input-field" value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-pack" className="mb-1 block text-sm font-semibold">
+                  Kiểu đóng gói
+                </label>
+                <input id="p-pack" className="input-field" value={packageType} onChange={(e) => setPackageType(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-ds" className="mb-1 block text-sm font-semibold">
+                  Link datasheet
+                </label>
+                <input id="p-ds" className="input-field" value={datasheetUrl} onChange={(e) => setDatasheetUrl(e.target.value)} placeholder="https://..." />
+              </div>
+              <div>
+                <label htmlFor="p-price" className="mb-1 block text-sm font-semibold">
+                  Giá (VND) *
+                </label>
+                <input
+                  id="p-price"
+                  type="number"
+                  min={0}
+                  className={'input-field font-mono' + lockedClass}
+                  value={price}
+                  readOnly={!canManage}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+              </div>
+              <div>
+                <label htmlFor="p-qty" className="mb-1 block text-sm font-semibold">
+                  Tồn kho *
+                </label>
+                {editingId === null && (
+                  <input id="p-qty" type="number" min={0} className="input-field font-mono" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                )}
+                {editingId !== null && (
+                  <div className="flex gap-2">
+                    <input id="p-qty" type="number" className="input-field cursor-not-allowed font-mono opacity-70" value={quantity} readOnly />
+                    <Button type="button" className="shrink-0" onClick={() => setAdjustOpen(true)}>
+                      Điều chỉnh kho
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <div>
+                <label htmlFor="p-min" className="mb-1 block text-sm font-semibold">
+                  Số lượng đặt tối thiểu
+                </label>
+                <input id="p-min" type="number" min={1} className="input-field font-mono" value={minOrderQty} onChange={(e) => setMinOrderQty(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-cat" className="mb-1 block text-sm font-semibold">
+                  Danh mục *
+                </label>
+                <select
+                  id="p-cat"
+                  className={'input-field' + lockedClass}
+                  value={categoryId}
+                  disabled={!canManage}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                >
+                  <option value="">-- Chọn danh mục --</option>
+                  {categoryOptions.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="p-desc" className="mb-1 block text-sm font-semibold">
+                Mô tả
+              </label>
+              <textarea id="p-desc" rows={4} className="input-field" value={description} onChange={(e) => setDescription(e.target.value)} />
+            </div>
+
+            <PriceTierEditor rows={tierRows} onChange={setTierRows} readOnly={!canManage} />
+
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-cyan-500"
+                checked={isActive}
+                disabled={!canManage}
+                onChange={(e) => setIsActive(e.target.checked)}
+              />
+              {isActive ? 'Đang bán' : 'Đã ẩn'}
+              {canManage ? ' (bỏ chọn để ẩn sản phẩm khỏi cửa hàng)' : ' (chỉ quản trị viên được ẩn/hiện)'}
+            </label>
+
+            <fieldset>
+              <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Thông số kỹ thuật</legend>
+              {attributes.length === 0 && <p className="mb-2 text-sm text-muted">Chưa có thông số nào.</p>}
+              {attributes.map((attr, index) => (
+                <div key={index} className="mb-2 flex flex-wrap gap-2">
+                  <input
+                    aria-label={'Tên thông số ' + (index + 1)}
+                    className="input-field flex-1"
+                    placeholder="Tên (Điện áp)"
+                    value={attr.name}
+                    onChange={(e) => changeAttribute(index, 'name', e.target.value)}
+                  />
+                  <input
+                    aria-label={'Giá trị thông số ' + (index + 1)}
+                    className="input-field flex-1 font-mono"
+                    placeholder="Giá trị (3.3V)"
+                    value={attr.value}
+                    onChange={(e) => changeAttribute(index, 'value', e.target.value)}
+                  />
+                  <input
+                    aria-label={'Đơn vị thông số ' + (index + 1)}
+                    className="input-field w-24 font-mono"
+                    placeholder="Đơn vị"
+                    value={attr.unit}
+                    onChange={(e) => changeAttribute(index, 'unit', e.target.value)}
+                  />
+                  <button type="button" className="notch-sm px-2 py-2 text-danger hover:bg-danger/10" onClick={() => removeAttribute(index)}>
+                    Xóa dòng
+                  </button>
+                </div>
+              ))}
+              <Button type="button" onClick={addAttribute}>
+                Thêm thông số
+              </Button>
+            </fieldset>
+
+            <fieldset>
+              <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Ảnh (tối đa 8 ảnh, jpg/png/webp, mỗi ảnh tối đa 5MB)</legend>
+              <div className="mb-2 flex flex-wrap gap-3">
+                {oldImages.map((image) => (
+                  <div key={image.id} className="w-24 text-center">
+                    <img src={image.url} alt="Ảnh hiện có" className="h-24 w-24 border border-line object-cover" />
+                    <button type="button" className="notch-sm mt-1 w-full px-1 py-1 text-xs text-danger hover:bg-danger/10" onClick={() => removeOldImage(image)}>
+                      Xóa ảnh
+                    </button>
+                  </div>
+                ))}
+                {newImages.map((image, index) => (
+                  <div key={image.previewUrl} className="w-24 text-center">
+                    <img src={image.previewUrl} alt={'Ảnh mới ' + (index + 1)} className="h-24 w-24 border border-line object-cover" />
+                    <button type="button" className="notch-sm mt-1 w-full px-1 py-1 text-xs text-danger hover:bg-danger/10" onClick={() => removeNewImage(index)}>
+                      Bỏ ảnh
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <label htmlFor="p-images" className="mb-1 block text-sm text-muted">
+                Chọn thêm ảnh
+              </label>
+              <input id="p-images" type="file" className="input-field" accept="image/jpeg,image/png,image/webp" multiple onChange={handleFiles} />
+            </fieldset>
+
+            <div className="flex gap-2">
+              <Button type="submit" variant="primary" disabled={saving}>
+                {saving ? 'Đang lưu...' : 'Lưu sản phẩm'}
+              </Button>
+              <Link to="/admin/products" className="btn btn-secondary">
+                Hủy
+              </Link>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   )
 }

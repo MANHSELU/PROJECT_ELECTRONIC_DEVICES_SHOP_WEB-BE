@@ -8,6 +8,7 @@ export interface TierRow {
 interface PriceTierEditorProps {
   rows: TierRow[]
   onChange: (rows: TierRow[]) => void
+  readOnly?: boolean
 }
 
 export function validateTiers(rows: TierRow[], basePrice: number): string[] {
@@ -46,7 +47,7 @@ export function validateTiers(rows: TierRow[], basePrice: number): string[] {
   return list
 }
 
-export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps) {
+export default function PriceTierEditor({ rows, onChange, readOnly = false }: PriceTierEditorProps) {
   function addRow() {
     onChange([...rows, { minQty: '', unitPrice: '' }])
   }
@@ -68,7 +69,7 @@ export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps
   }
 
   return (
-    <fieldset>
+    <fieldset disabled={readOnly}>
       <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Giá theo số lượng (tùy chọn)</legend>
       {rows.length === 0 && <p className="mb-2 text-sm text-muted">Chưa có bậc giá nào.</p>}
       {rows.map((row, index) => (
@@ -91,14 +92,19 @@ export default function PriceTierEditor({ rows, onChange }: PriceTierEditorProps
             value={row.unitPrice}
             onChange={(e) => changeRow(index, 'unitPrice', e.target.value)}
           />
-          <button type="button" className="notch-sm px-2 py-2 text-danger hover:bg-danger/10" onClick={() => removeRow(index)}>
-            Xóa dòng
-          </button>
+          {!readOnly && (
+            <button type="button" className="notch-sm px-2 py-2 text-danger hover:bg-danger/10" onClick={() => removeRow(index)}>
+              Xóa dòng
+            </button>
+          )}
         </div>
       ))}
-      <Button type="button" onClick={addRow}>
-        Thêm bậc giá
-      </Button>
+      {!readOnly && (
+        <Button type="button" onClick={addRow}>
+          Thêm bậc giá
+        </Button>
+      )}
+      {readOnly && <p className="text-xs text-muted">Chỉ quản trị viên được sửa bậc giá.</p>}
     </fieldset>
   )
 }

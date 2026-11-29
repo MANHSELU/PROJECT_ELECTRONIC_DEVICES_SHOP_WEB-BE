@@ -64,18 +64,18 @@ export interface AttributeInput {
 // Phần "data" (JSON) khi tạo / sửa sản phẩm
 export interface ProductData {
   name: string
-  sku: string
+  sku?: string
   partNumber: string
   manufacturer: string
   packageType: string
   datasheetUrl: string
   description: string
-  price: number
-  quantity: number
-  categoryId: number
+  price?: number
+  quantity?: number
+  categoryId?: number
   minOrderQty: number
-  isActive: boolean
-  priceTiers: PriceTierInput[]
+  isActive?: boolean
+  priceTiers?: PriceTierInput[]
   attributes: AttributeInput[]
 }
 

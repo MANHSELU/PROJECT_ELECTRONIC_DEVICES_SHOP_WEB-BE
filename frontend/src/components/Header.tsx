@@ -8,6 +8,7 @@ import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
 import UnreadMessagesBadge from './UnreadMessagesBadge'
 import UserMenu from './UserMenu'
+import { isStaffRole } from '../utils/roles'
 
 const ICON_HOME = 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'
 const ICON_PRODUCTS = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
@@ -106,14 +107,14 @@ export default function Header() {
         <NavItem to="/tin-tuc" text="Tin tức" icon={ICON_NEWS} end={false} />
         {user && <NavItem to="/favourites" text="Yêu thích" icon={ICON_HEART} end={false} />}
         {user && <NavItem to="/orders" text="Đơn hàng" icon={ICON_ORDERS} end={false} />}
-        {user && user.role !== 'ADMIN' && (
+        {user && !isStaffRole(user.role) && (
           <NavLink to="/messages" className="nav-link flex items-center gap-1.5">
             <NavIcon path={ICON_MESSAGE} />
             Tin nhắn
             <UnreadMessagesBadge admin={false} />
           </NavLink>
         )}
-        {user && user.role === 'ADMIN' && <NavItem to="/admin" text="Quản trị" icon={ICON_ADMIN} end={false} />}
+        {user && isStaffRole(user.role) && <NavItem to="/admin" text="Quản trị" icon={ICON_ADMIN} end={false} />}
         <NavLink to="/cart" className="nav-link flex items-center gap-1.5" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
           <NavIcon path={ICON_CART} />
           <span>Giỏ hàng</span>

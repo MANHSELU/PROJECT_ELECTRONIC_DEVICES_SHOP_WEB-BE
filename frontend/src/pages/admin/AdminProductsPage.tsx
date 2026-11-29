@@ -6,6 +6,7 @@ import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Price from '../../components/Price'
 import Pagination from '../../components/admin/Pagination'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { AdminProductPage, CategoryNode } from '../../types/admin'
 
@@ -20,6 +21,11 @@ export function buildCategoryOptions(nodes: CategoryNode[], level: number, resul
 
 export default function AdminProductsPage() {
   const { showToast } = useToast()
+  const { user } = useAuth()
+  let canManage = false
+  if (user !== null && user.role === 'ADMIN') {
+    canManage = true
+  }
   const [keyword, setKeyword] = useState<string>('')
   const [categoryId, setCategoryId] = useState<string>('')
   const [applied, setApplied] = useState({ keyword: '', categoryId: '' })
@@ -93,9 +99,11 @@ export default function AdminProductsPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Sản phẩm</h1>
-        <Link to="/admin/products/new" className="btn btn-primary">
-          Thêm sản phẩm
-        </Link>
+        {canManage && (
+          <Link to="/admin/products/new" className="btn btn-primary">
+            Thêm sản phẩm
+          </Link>
+        )}
       </div>
 
       <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
@@ -175,12 +183,12 @@ export default function AdminProductsPage() {
                       <Link to={'/admin/products/' + item.id + '/edit'} className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10">
                         Sửa
                       </Link>
-                      {item.isActive && (
+                      {canManage && item.isActive && (
                         <button type="button" className="notch-sm px-2 py-1 font-semibold text-danger hover:bg-danger/10" onClick={() => handleHide(item.id, item.name)}>
                           Ẩn
                         </button>
                       )}
-                      {!item.isActive && (
+                      {canManage && !item.isActive && (
                         <button type="button" className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10" onClick={() => handleShow(item.id)}>
                           Hiện lại
                         </button>
