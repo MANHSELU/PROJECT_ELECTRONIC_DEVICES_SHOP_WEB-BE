@@ -5,6 +5,7 @@ import ButtonLink from '../components/ButtonLink'
 import CategoryCard from '../components/CategoryCard'
 import FeatureGrid from '../components/FeatureGrid'
 import Hero from '../components/Hero'
+import NewsCard from '../components/NewsCard'
 import ProductCard from '../components/ProductCard'
 import Reveal from '../components/Reveal'
 import SectionTitle from '../components/SectionTitle'
@@ -13,6 +14,7 @@ import StatsStrip from '../components/StatsStrip'
 import type { StatItem } from '../components/StatsStrip'
 import type { CategoryNode, ProductSummary } from '../types/product'
 import { getErrorText } from '../utils/errors'
+import { getLatestArticles } from '../config/news'
 
 type TabName = 'newest' | 'best_selling'
 
@@ -161,6 +163,22 @@ export default function HomePage() {
           <div className="mt-8 text-center">
             <ButtonLink to="/products" variant="secondary">
               Xem tất cả sản phẩm
+            </ButtonLink>
+          </div>
+        </section>
+
+        <section>
+          <SectionTitle title="Tin tức mới" subtitle="Hướng dẫn chọn linh kiện, khuyến mãi và tin công nghệ" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {getLatestArticles(3).map((article, index) => (
+              <Reveal key={article.slug} delay={index * 80}>
+                <NewsCard article={article} />
+              </Reveal>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
+            <ButtonLink to="/tin-tuc" variant="secondary">
+              Xem tất cả tin tức
             </ButtonLink>
           </div>
         </section>

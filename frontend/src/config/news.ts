@@ -84,6 +84,22 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   },
 ]
 
+function compareNewestFirst(a: NewsArticle, b: NewsArticle): number {
+  if (a.date > b.date) {
+    return -1
+  }
+  if (a.date < b.date) {
+    return 1
+  }
+  return 0
+}
+
+export function getLatestArticles(limit: number): NewsArticle[] {
+  const copy = [...NEWS_ARTICLES]
+  copy.sort(compareNewestFirst)
+  return copy.slice(0, limit)
+}
+
 export function findArticle(slug: string): NewsArticle | null {
   for (const article of NEWS_ARTICLES) {
     if (article.slug === slug) {
