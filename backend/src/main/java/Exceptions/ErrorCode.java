@@ -107,6 +107,7 @@ public enum ErrorCode {
     CANNOT_CHANGE_ADMIN_ROLE(20008, "Không thể đổi vai trò của quản trị viên", HttpStatus.BAD_REQUEST),
     CANNOT_GRANT_ADMIN(20009, "Không thể cấp quyền quản trị viên", HttpStatus.BAD_REQUEST),
     PRODUCT_FIELD_FORBIDDEN(20010, "Bạn không có quyền sửa giá, ẩn hiện, danh mục hoặc SKU của sản phẩm", HttpStatus.FORBIDDEN),
+<<<<<<< HEAD
     QUOTE_NOT_FOUND(22000, "Không tìm thấy báo giá", HttpStatus.NOT_FOUND),
     QUOTE_INFO_INVALID(22001, "Phải nhập tên khách hàng và ít nhất một dòng báo giá", HttpStatus.BAD_REQUEST),
     QUOTE_LINE_INVALID(22002, "Dòng báo giá không hợp lệ", HttpStatus.BAD_REQUEST),
@@ -118,6 +119,20 @@ public enum ErrorCode {
     QUOTE_PAGING_INVALID(22008, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
     QUOTE_FILTER_INVALID(22009, "Trạng thái lọc báo giá không hợp lệ", HttpStatus.BAD_REQUEST),
     QUOTE_CUSTOMER_NOT_FOUND(22010, "Không tìm thấy khách hàng", HttpStatus.BAD_REQUEST);
+=======
+    SUPPLIER_NOT_FOUND(21000, "Không tìm thấy nhà cung cấp", HttpStatus.NOT_FOUND),
+    SUPPLIER_NAME_REQUIRED(21001, "Phải nhập tên nhà cung cấp", HttpStatus.BAD_REQUEST),
+    RECEIPT_NOT_FOUND(21002, "Không tìm thấy phiếu nhập", HttpStatus.NOT_FOUND),
+    RECEIPT_LINES_REQUIRED(21003, "Phiếu nhập phải có ít nhất một dòng", HttpStatus.BAD_REQUEST),
+    RECEIPT_LINE_INVALID(21004, "Dòng phiếu nhập không hợp lệ: số lượng phải > 0, giá nhập >= 0, phải chọn sản phẩm hoặc nhập tên sản phẩm mới", HttpStatus.BAD_REQUEST),
+    RECEIPT_NOT_DRAFT(21005, "Chỉ sửa hoặc hoàn tất được phiếu nhập đang ở trạng thái nháp", HttpStatus.BAD_REQUEST),
+    RECEIPT_CANCEL_FORBIDDEN(21006, "Chỉ quản trị viên được hủy phiếu nhập đã hoàn tất", HttpStatus.FORBIDDEN),
+    RECEIPT_CANCEL_STOCK_INSUFFICIENT(21007, "Tồn kho hiện tại không đủ để hủy phiếu nhập", HttpStatus.BAD_REQUEST),
+    RECEIPT_ALREADY_CANCELLED(21008, "Phiếu nhập đã bị hủy", HttpStatus.BAD_REQUEST),
+    RECEIPT_LINKED_TO_ORDER(21009, "Phiếu nhập sinh từ hàng về của đơn hàng, không hủy được", HttpStatus.BAD_REQUEST),
+    RECEIPT_SKU_EXISTED(21010, "SKU của sản phẩm mới đã tồn tại", HttpStatus.CONFLICT),
+    RECEIPT_PAGING_INVALID(21011, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST);
+>>>>>>> feature/suppliers-receipts
 
 
     private final int code;
