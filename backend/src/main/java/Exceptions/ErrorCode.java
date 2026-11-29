@@ -145,7 +145,12 @@ public enum ErrorCode {
     PROCUREMENT_STATUS_INVALID(23012, "Trạng thái đặt hàng phải là NEED_ORDER, ASKED hoặc ORDERED", HttpStatus.BAD_REQUEST),
     PROCUREMENT_PRICE_INVALID(23013, "Giá nhập phải >= 0", HttpStatus.BAD_REQUEST),
     PROCUREMENT_PAGING_INVALID(23014, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
-    PROCUREMENT_FILTER_INVALID(23015, "Trạng thái lọc đặt hàng không hợp lệ", HttpStatus.BAD_REQUEST);
+    PROCUREMENT_FILTER_INVALID(23015, "Trạng thái lọc đặt hàng không hợp lệ", HttpStatus.BAD_REQUEST),
+    ASSEMBLY_STATE_INVALID(24000, "Đơn không ở trạng thái phù hợp cho thao tác lắp ráp này", HttpStatus.CONFLICT),
+    ASSEMBLY_ALREADY_CLAIMED(24001, "Việc lắp ráp đã có thợ nhận", HttpStatus.CONFLICT),
+    ASSEMBLY_NOT_ASSIGNED(24002, "Bạn không phải thợ được giao việc lắp ráp này", HttpStatus.FORBIDDEN),
+    ASSEMBLY_NOTE_REQUIRED(24003, "Phải nhập ghi chú", HttpStatus.BAD_REQUEST),
+    ASSEMBLY_ISSUE_INVALID(24004, "Dòng hàng hoặc số lượng báo lỗi không hợp lệ", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

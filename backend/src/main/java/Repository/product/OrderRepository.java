@@ -32,4 +32,10 @@ public interface OrderRepository extends JpaRepository<Order, Integer>, JpaSpeci
 
     @Query("select count(o) from Order o where o.status = :status and o.source = :source")
     long countByStatusAndSource(@Param("status") Order.Status status, @Param("source") Order.Source source);
+
+    @Query("select o from Order o where o.needsAssembly = true and (o.status in :statuses"
+            + " or (o.status = :waitingStock and o.assignedTechnician is not null))"
+            + " order by o.createdAt asc, o.order_id asc")
+    List<Order> findAssemblyJobs(@Param("statuses") List<Order.Status> statuses,
+                                 @Param("waitingStock") Order.Status waitingStock);
 }

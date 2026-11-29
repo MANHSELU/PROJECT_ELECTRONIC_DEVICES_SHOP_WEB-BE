@@ -19,7 +19,6 @@ import Model.ProcurementItem;
 import Model.Products;
 import Model.StockMovement;
 import Model.Users;
-import Repository.product.OrderDetailRepository;
 import Repository.product.OrderRepository;
 import Repository.product.OrderStatusHistoryRepository;
 import Repository.product.ProcurementItemRepository;
@@ -45,8 +44,6 @@ public class CounterOrderServiceImpl implements CounterOrderService {
     @Autowired
     private OrderRepository orderRepository;
     @Autowired
-    private OrderDetailRepository orderDetailRepository;
-    @Autowired
     private OrderStatusHistoryRepository historyRepository;
     @Autowired
     private ProcurementItemRepository procurementItemRepository;
@@ -62,6 +59,8 @@ public class CounterOrderServiceImpl implements CounterOrderService {
     private OrderCancelService orderCancelService;
     @Autowired
     private OrderEmailService orderEmailService;
+    @Autowired
+    private OrderLineService orderLineService;
     @Autowired
     private OrderMapper orderMapper;
     @Autowired
@@ -376,31 +375,11 @@ public class CounterOrderServiceImpl implements CounterOrderService {
     }
 
     private OrderDetail copyLine(Order order, OrderDetail source, int quantity, OrderDetail.Fulfillment fulfillment) {
-        OrderDetail line = new OrderDetail();
-        line.setOrder(order);
-        line.setProduct(source.getProduct());
-        line.setLineType(source.getLineType());
-        line.setName(source.getName());
-        line.setSpec(source.getSpec());
-        line.setPrice(source.getPrice());
-        line.setQuantity(quantity);
-        line.setFulfillment(fulfillment);
-        orderDetailRepository.save(line);
-        return line;
+        return orderLineService.copyLine(order, source, quantity, source.getPrice(), fulfillment);
     }
 
     private void createProcurement(Order order, OrderDetail line) {
-        LocalDateTime now = LocalDateTime.now();
-        ProcurementItem item = new ProcurementItem();
-        item.setOrder(order);
-        item.setOrderDetail(line);
-        item.setProduct(line.getProduct());
-        item.setName(line.getName());
-        item.setQuantity(line.getQuantity());
-        item.setStatus(ProcurementItem.Status.NEED_ORDER);
-        item.setCreatedAt(now);
-        item.setUpdatedAt(now);
-        procurementItemRepository.save(item);
+        orderLineService.createProcurement(order, line, null);
     }
 
     private Order.Status decideStartStatus(Order order, List<OrderDetail> lines) {
