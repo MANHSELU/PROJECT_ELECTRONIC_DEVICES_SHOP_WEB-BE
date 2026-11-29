@@ -47,7 +47,7 @@ export default function AdminLayout() {
         <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
       )}
 
-      <aside className={sidebarClass + 'border-r border-line'}>
+      <aside className={sidebarClass + 'border-r border-line print:hidden'}>
         <div className="mb-6 flex items-center justify-between">
           <p className="font-display text-lg font-bold uppercase tracking-widest">
             <span className="text-gradient">Quản trị</span>
@@ -83,7 +83,7 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-card/80 px-4 py-3 backdrop-blur">
+        <header className="sticky top-0 z-20 print:hidden flex items-center justify-between gap-2 border-b border-line bg-card/80 px-4 py-3 backdrop-blur">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -109,7 +109,7 @@ export default function AdminLayout() {
             </button>
           </div>
         </header>
-        <main className="page-fade flex-1 p-4 md:p-6">
+        <main className="page-fade flex-1 p-4 md:p-6 print:p-0">
           <Outlet />
         </main>
       </div>

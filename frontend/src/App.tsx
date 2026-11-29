@@ -12,6 +12,8 @@ import AdminProductFormPage from './pages/admin/AdminProductFormPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminReviewsPage from './pages/admin/AdminReviewsPage'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage'
+import AdminStockReceiptFormPage from './pages/admin/AdminStockReceiptFormPage'
+import AdminStockReceiptsPage from './pages/admin/AdminStockReceiptsPage'
 import AdminSuppliersPage from './pages/admin/AdminSuppliersPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminVouchersPage from './pages/admin/AdminVouchersPage'
@@ -89,6 +91,9 @@ export default function App() {
         <Route path="vouchers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminVouchersPage /></RequireRole>} />
         <Route path="settings" element={<RequireRole roles={['ADMIN']}><AdminSettingsPage /></RequireRole>} />
         <Route path="suppliers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminSuppliersPage /></RequireRole>} />
+        <Route path="stock-receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptsPage /></RequireRole>} />
+        <Route path="stock-receipts/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
+        <Route path="stock-receipts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
       </Route>
     </Routes>
   )
