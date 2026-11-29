@@ -12,6 +12,8 @@ import AdminProductFormPage from './pages/admin/AdminProductFormPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminReviewsPage from './pages/admin/AdminReviewsPage'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage'
+import AdminQuoteFormPage from './pages/admin/AdminQuoteFormPage'
+import AdminQuotesPage from './pages/admin/AdminQuotesPage'
 import AdminStockReceiptFormPage from './pages/admin/AdminStockReceiptFormPage'
 import AdminStockReceiptsPage from './pages/admin/AdminStockReceiptsPage'
 import AdminSuppliersPage from './pages/admin/AdminSuppliersPage'
@@ -35,6 +37,8 @@ import NewsDetailPage from './pages/NewsDetailPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductListPage from './pages/ProductListPage'
 import ProfilePage from './pages/ProfilePage'
+import PublicQuotePage from './pages/PublicQuotePage'
+import QuotePrintPage from './pages/QuotePrintPage'
 import RegisterPage from './pages/RegisterPage'
 
 // Danh sách đường dẫn. Các trang "coming soon" sẽ được thay bằng trang thật sau
@@ -70,6 +74,18 @@ export default function App() {
         <Route path="*" element={<ComingSoonPage title="Không tìm thấy trang" />} />
       </Route>
 
+      <Route path="/bao-gia/:token" element={<PublicQuotePage />} />
+      <Route
+        path="/admin/quotes/:id/print"
+        element={
+          <RequireAdmin>
+            <RequireRole roles={['ADMIN', 'SALE']}>
+              <QuotePrintPage />
+            </RequireRole>
+          </RequireAdmin>
+        }
+      />
+
       <Route
         path="/admin"
         element={
@@ -91,6 +107,9 @@ export default function App() {
         <Route path="vouchers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminVouchersPage /></RequireRole>} />
         <Route path="settings" element={<RequireRole roles={['ADMIN']}><AdminSettingsPage /></RequireRole>} />
         <Route path="suppliers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminSuppliersPage /></RequireRole>} />
+        <Route path="quotes" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuotesPage /></RequireRole>} />
+        <Route path="quotes/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuoteFormPage /></RequireRole>} />
+        <Route path="quotes/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuoteFormPage /></RequireRole>} />
         <Route path="stock-receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptsPage /></RequireRole>} />
         <Route path="stock-receipts/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
         <Route path="stock-receipts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
