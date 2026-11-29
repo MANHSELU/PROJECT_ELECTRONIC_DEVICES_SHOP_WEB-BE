@@ -319,13 +319,20 @@
     display: block;
     width: 96px;
     height: 40px;
-    background-color: currentColor;
+    background-color: var(--logo-light);
+    transition: transform 180ms ease;
     mask-repeat: no-repeat;
     mask-position: center;
     mask-size: contain;
     -webkit-mask-repeat: no-repeat;
     -webkit-mask-position: center;
     -webkit-mask-size: contain;
+  }
+  .dark .brand-logo {
+    background-color: var(--logo-dark);
+  }
+  .brand-logo:hover {
+    transform: scale(1.1);
   }
   .marquee {
     overflow: hidden;
