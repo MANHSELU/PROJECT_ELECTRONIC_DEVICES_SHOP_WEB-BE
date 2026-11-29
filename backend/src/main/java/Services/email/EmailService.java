@@ -17,7 +17,7 @@ public class EmailService {
     private String mailUsername;
     @Value("${shop.mail.from:}")
     private String mailFrom;
-    @Value("${shop.name:SaleProject}")
+    @Value("${shop.name:NeonRig}")
     private String shopName;
 
     public EmailService(JavaMailSender javaMailSender) {
