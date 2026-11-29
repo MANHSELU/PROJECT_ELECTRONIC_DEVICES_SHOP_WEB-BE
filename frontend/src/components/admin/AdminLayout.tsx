@@ -4,24 +4,9 @@ import { useAuth } from '../../context/AuthContext'
 import NotificationBell from '../NotificationBell'
 import UnreadMessagesBadge from '../UnreadMessagesBadge'
 import ThemeToggle from '../ThemeToggle'
-
-interface MenuItem {
-  to: string
-  label: string
-  end: boolean
-}
-
-const MENU: MenuItem[] = [
-  { to: '/admin', label: 'Dashboard', end: true },
-  { to: '/admin/products', label: 'Sản phẩm', end: false },
-  { to: '/admin/categories', label: 'Danh mục', end: false },
-  { to: '/admin/orders', label: 'Đơn hàng', end: false },
-  { to: '/admin/users', label: 'Người dùng', end: false },
-  { to: '/admin/messages', label: 'Tin nhắn', end: false },
-  { to: '/admin/reviews', label: 'Đánh giá', end: false },
-  { to: '/admin/vouchers', label: 'Mã giảm giá', end: false },
-  { to: '/admin/settings', label: 'Cài đặt', end: false },
-]
+import { getMenuForRole } from '../../config/adminMenu'
+import type { AdminMenuItem } from '../../config/adminMenu'
+import { getRoleLabel } from '../../utils/roles'
 
 function getLinkClass(isActive: boolean): string {
   const base = 'notch-sm flex items-center gap-2 border-l-2 px-3 py-2 font-display tracking-wide transition-colors '
@@ -35,6 +20,16 @@ export default function AdminLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState<boolean>(false)
+
+  let menu: AdminMenuItem[] = []
+  let roleLabel = ''
+  if (user !== null) {
+    menu = getMenuForRole(user.role)
+    roleLabel = getRoleLabel(user.role)
+  }
+  if (menu.length === 0) {
+    menu = [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }]
+  }
 
   async function handleLogout() {
     await logout()
@@ -68,8 +63,11 @@ export default function AdminLayout() {
             </svg>
           </button>
         </div>
+        {roleLabel !== '' && (
+          <p className="notch-sm mb-4 border border-cyan-400/30 px-3 py-1 font-display text-xs uppercase tracking-wide text-cyan-200">{roleLabel}</p>
+        )}
         <nav aria-label="Menu quản trị" className="flex flex-col gap-1">
-          {MENU.map((item) => (
+          {menu.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

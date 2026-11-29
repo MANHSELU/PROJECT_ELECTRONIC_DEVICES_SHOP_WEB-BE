@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { getCart } from '../api/cart'
 import { useAuth } from './AuthContext'
 import type { Cart } from '../types/cart'
+import { isStaffRole } from '../utils/roles'
 
 interface CartContextValue {
   cart: Cart | null
@@ -21,7 +22,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Tải lại giỏ hàng từ backend
   async function refreshCart() {
-    if (user === null || user.role === 'ADMIN') {
+    if (user === null || isStaffRole(user.role)) {
       setCart(null)
       return
     }

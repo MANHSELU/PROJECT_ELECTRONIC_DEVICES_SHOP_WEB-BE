@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useClickOutside } from '../hooks/useClickOutside'
+import { isStaffRole } from '../utils/roles'
 
 interface MenuLinkProps {
   to: string
@@ -69,7 +70,7 @@ export default function UserMenu() {
             <MenuLink to="/profile" text="Thông tin tài khoản" onPick={close} />
             <MenuLink to="/orders" text="Đơn hàng của tôi" onPick={close} />
             <MenuLink to="/favourites" text="Sản phẩm yêu thích" onPick={close} />
-            {user.role === 'ADMIN' && <MenuLink to="/admin" text="Trang quản trị" onPick={close} />}
+            {isStaffRole(user.role) && <MenuLink to="/admin" text="Trang quản trị" onPick={close} />}
           </ul>
           <div className="border-t border-line py-1">
             <button
