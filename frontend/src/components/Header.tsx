@@ -9,6 +9,40 @@ import ThemeToggle from './ThemeToggle'
 import UnreadMessagesBadge from './UnreadMessagesBadge'
 import UserMenu from './UserMenu'
 
+const ICON_HOME = 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'
+const ICON_PRODUCTS = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
+const ICON_ABOUT = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01'
+const ICON_NEWS = 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5'
+const ICON_HEART = 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'
+const ICON_ORDERS = 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'
+const ICON_MESSAGE = 'M4 5h16v11H8l-4 4z'
+const ICON_ADMIN = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'
+const ICON_CART = 'M3 4h2l2.4 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z'
+
+function NavIcon({ path }: { path: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  )
+}
+
+interface NavItemProps {
+  to: string
+  text: string
+  icon: string
+  end: boolean
+}
+
+function NavItem({ to, text, icon, end }: NavItemProps) {
+  return (
+    <NavLink to={to} end={end} className="nav-link flex items-center gap-1.5">
+      <NavIcon path={icon} />
+      {text}
+    </NavLink>
+  )
+}
+
 export default function Header() {
   const { user } = useAuth()
   const { count, bump } = useCart()
@@ -65,40 +99,28 @@ export default function Header() {
         </div>
       </div>
 
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-6 px-4 py-2 text-sm" aria-label="Điều hướng chính">
-        <NavLink to="/" end className="nav-link">
-          Trang chủ
-        </NavLink>
-        <NavLink to="/products" className="nav-link">
-          Sản phẩm
-        </NavLink>
-        <NavLink to="/cart" className="nav-link" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 text-sm" aria-label="Điều hướng chính">
+        <NavItem to="/" text="Trang chủ" icon={ICON_HOME} end={true} />
+        <NavItem to="/products" text="Sản phẩm" icon={ICON_PRODUCTS} end={false} />
+        <NavItem to="/gioi-thieu" text="Giới thiệu" icon={ICON_ABOUT} end={false} />
+        <NavItem to="/tin-tuc" text="Tin tức" icon={ICON_NEWS} end={false} />
+        {user && <NavItem to="/favourites" text="Yêu thích" icon={ICON_HEART} end={false} />}
+        {user && <NavItem to="/orders" text="Đơn hàng" icon={ICON_ORDERS} end={false} />}
+        {user && user.role !== 'ADMIN' && (
+          <NavLink to="/messages" className="nav-link flex items-center gap-1.5">
+            <NavIcon path={ICON_MESSAGE} />
+            Tin nhắn
+            <UnreadMessagesBadge admin={false} />
+          </NavLink>
+        )}
+        {user && user.role === 'ADMIN' && <NavItem to="/admin" text="Quản trị" icon={ICON_ADMIN} end={false} />}
+        <NavLink to="/cart" className="nav-link flex items-center gap-1.5" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
+          <NavIcon path={ICON_CART} />
           <span>Giỏ hàng</span>
-          <span key={bump} className="cart-bump ml-1 inline-block rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-fill">
+          <span key={bump} className="cart-bump inline-block rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-fill">
             {count}
           </span>
         </NavLink>
-        {user && (
-          <>
-            <NavLink to="/favourites" className="nav-link">
-              Yêu thích
-            </NavLink>
-            <NavLink to="/orders" className="nav-link">
-              Đơn hàng
-            </NavLink>
-            {user.role !== 'ADMIN' && (
-              <NavLink to="/messages" className="nav-link">
-                Tin nhắn
-                <UnreadMessagesBadge admin={false} />
-              </NavLink>
-            )}
-            {user.role === 'ADMIN' && (
-              <NavLink to="/admin" className="nav-link">
-                Quản trị
-              </NavLink>
-            )}
-          </>
-        )}
       </nav>
     </header>
   )

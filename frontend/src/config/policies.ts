@@ -11,26 +11,6 @@ export interface Policy {
 
 export const POLICIES: Policy[] = [
   {
-    slug: 'gioi-thieu',
-    title: 'Giới thiệu NeonRig',
-    sections: [
-      {
-        heading: 'Chúng tôi là ai',
-        paragraphs: [
-          'NeonRig là cửa hàng chuyên linh kiện PC chính hãng: CPU, card đồ họa, RAM, mainboard, ổ cứng SSD, nguồn, vỏ case và tản nhiệt.',
-          'Chúng tôi giúp bạn chọn đúng linh kiện theo nhu cầu chơi game, làm đồ họa hay làm việc văn phòng, với thông số rõ ràng và giá minh bạch.',
-        ],
-      },
-      {
-        heading: 'Cam kết',
-        paragraphs: [
-          'Sản phẩm chính hãng, có hóa đơn và bảo hành theo nhà sản xuất.',
-          'Tư vấn kỹ thuật miễn phí trước và sau khi mua, hỗ trợ lắp ráp và kiểm tra tương thích.',
-        ],
-      },
-    ],
-  },
-  {
     slug: 'van-chuyen',
     title: 'Chính sách vận chuyển',
     sections: [

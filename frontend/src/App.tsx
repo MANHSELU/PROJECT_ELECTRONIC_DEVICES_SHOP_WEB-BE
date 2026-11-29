@@ -25,6 +25,9 @@ import MessagesPage from './pages/MessagesPage'
 import OrderDetailPage from './pages/OrderDetailPage'
 import OrdersPage from './pages/OrdersPage'
 import PolicyPage from './pages/PolicyPage'
+import AboutPage from './pages/AboutPage'
+import NewsListPage from './pages/NewsListPage'
+import NewsDetailPage from './pages/NewsDetailPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductListPage from './pages/ProductListPage'
 import ProfilePage from './pages/ProfilePage'
@@ -57,6 +60,9 @@ export default function App() {
         <Route path="/messages" element={<RequireLogin><MessagesPage /></RequireLogin>} />
         <Route path="/favourites" element={<RequireLogin><FavouritesPage /></RequireLogin>} />
         <Route path="/chinh-sach/:slug" element={<PolicyPage />} />
+        <Route path="/gioi-thieu" element={<AboutPage />} />
+        <Route path="/tin-tuc" element={<NewsListPage />} />
+        <Route path="/tin-tuc/:slug" element={<NewsDetailPage />} />
         <Route path="*" element={<ComingSoonPage title="Không tìm thấy trang" />} />
       </Route>
 
