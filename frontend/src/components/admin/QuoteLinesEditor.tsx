@@ -1,0 +1,182 @@
+import { getAvailabilityClass, getAvailabilityLabel } from '../../api/quotes'
+import type { QuoteFormLine } from '../../types/quote'
+import { formatPrice } from '../../utils/formatPrice'
+import { getFormLineAvailability, getFormLineTotal, getFormLineUnitPrice } from '../../utils/quoteLines'
+
+interface QuoteLinesEditorProps {
+  lines: QuoteFormLine[]
+  readOnly: boolean
+  onChange: (lines: QuoteFormLine[]) => void
+}
+
+export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLinesEditorProps) {
+  function changeLine(key: number, field: keyof QuoteFormLine, value: string) {
+    const updated: QuoteFormLine[] = []
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].key === key) {
+        updated.push({ ...lines[i], [field]: value })
+      } else {
+        updated.push(lines[i])
+      }
+    }
+    onChange(updated)
+  }
+
+  function removeLine(key: number) {
+    const updated: QuoteFormLine[] = []
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].key !== key) {
+        updated.push(lines[i])
+      }
+    }
+    onChange(updated)
+  }
+
+  function moveLine(index: number, step: number) {
+    const target = index + step
+    if (target < 0 || target >= lines.length) {
+      return
+    }
+    const updated: QuoteFormLine[] = []
+    for (let i = 0; i < lines.length; i++) {
+      updated.push(lines[i])
+    }
+    const temp = updated[index]
+    updated[index] = updated[target]
+    updated[target] = temp
+    onChange(updated)
+  }
+
+  if (lines.length === 0) {
+    return <p className="p-4 text-center text-muted">Chưa có dòng nào. Tìm sản phẩm có sẵn hoặc thêm dòng gõ tay.</p>
+  }
+
+  return (
+    <table className="w-full text-left text-sm">
+      <thead className="bg-soft">
+        <tr className="font-display text-xs uppercase tracking-wide text-muted">
+          <th className="p-3">#</th>
+          <th className="p-3">Sản phẩm / thông số</th>
+          <th className="p-3">SL</th>
+          <th className="p-3">Đơn giá</th>
+          <th className="p-3">BH (tháng)</th>
+          <th className="p-3">Tình trạng</th>
+          <th className="p-3 text-right">Thành tiền</th>
+          {!readOnly && <th className="p-3"></th>}
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((line, index) => {
+          const availability = getFormLineAvailability(line)
+          let pricePlaceholder = 'Đơn giá *'
+          if (line.lineType === 'STOCK' && line.basePrice !== null) {
+            pricePlaceholder = 'Tự tính (' + formatPrice(line.basePrice) + ')'
+          }
+          return (
+            <tr key={line.key} className="border-t border-line align-top">
+              <td className="p-3 font-mono">{index + 1}</td>
+              <td className="min-w-[16rem] p-3">
+                {line.lineType === 'STOCK' && (
+                  <p className="mb-1 font-mono text-xs text-muted">{line.sku}</p>
+                )}
+                {readOnly && (
+                  <div>
+                    <p className="font-semibold text-heading">{line.name}</p>
+                    {line.spec !== '' && <p className="whitespace-pre-line text-xs text-muted">{line.spec}</p>}
+                    {line.note !== '' && <p className="text-xs italic text-muted">{line.note}</p>}
+                  </div>
+                )}
+                {!readOnly && (
+                  <div className="grid gap-2">
+                    <input
+                      className="input-field"
+                      placeholder="Tên sản phẩm *"
+                      aria-label="Tên sản phẩm"
+                      value={line.name}
+                      onChange={(event) => changeLine(line.key, 'name', event.target.value)}
+                    />
+                    <textarea
+                      rows={2}
+                      className="input-field text-xs"
+                      placeholder="Thông số (tùy chọn)"
+                      aria-label="Thông số"
+                      value={line.spec}
+                      onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
+                    />
+                    <input
+                      className="input-field text-xs"
+                      placeholder="Ghi chú dòng (tùy chọn)"
+                      aria-label="Ghi chú dòng"
+                      value={line.note}
+                      onChange={(event) => changeLine(line.key, 'note', event.target.value)}
+                    />
+                  </div>
+                )}
+              </td>
+              <td className="p-3">
+                {readOnly && <span className="font-mono">{line.quantity}</span>}
+                {!readOnly && (
+                  <input
+                    type="number"
+                    min="1"
+                    className="input-field w-20 font-mono"
+                    aria-label="Số lượng"
+                    value={line.quantity}
+                    onChange={(event) => changeLine(line.key, 'quantity', event.target.value)}
+                  />
+                )}
+              </td>
+              <td className="p-3">
+                {readOnly && <span className="font-mono">{formatPrice(getFormLineUnitPrice(line))}</span>}
+                {!readOnly && (
+                  <input
+                    type="number"
+                    min="0"
+                    className="input-field w-40 font-mono"
+                    placeholder={pricePlaceholder}
+                    aria-label="Đơn giá"
+                    value={line.unitPrice}
+                    onChange={(event) => changeLine(line.key, 'unitPrice', event.target.value)}
+                  />
+                )}
+              </td>
+              <td className="p-3">
+                {readOnly && <span className="font-mono">{line.warrantyMonths}</span>}
+                {!readOnly && (
+                  <input
+                    type="number"
+                    min="0"
+                    className="input-field w-20 font-mono"
+                    aria-label="Bảo hành (tháng)"
+                    value={line.warrantyMonths}
+                    onChange={(event) => changeLine(line.key, 'warrantyMonths', event.target.value)}
+                  />
+                )}
+              </td>
+              <td className="p-3">
+                <span className={'notch-sm inline-block whitespace-nowrap border bg-soft px-2 py-0.5 font-display text-xs font-semibold tracking-wide ' + getAvailabilityClass(availability)}>
+                  {getAvailabilityLabel(availability)}
+                </span>
+                {line.stockQuantity !== null && <p className="mt-1 font-mono text-xs text-muted">Tồn: {line.stockQuantity}</p>}
+              </td>
+              <td className="p-3 text-right font-mono">{formatPrice(getFormLineTotal(line))}</td>
+              {!readOnly && (
+                <td className="whitespace-nowrap p-3">
+                  <button type="button" onClick={() => moveLine(index, -1)} className="px-1 text-muted hover:text-brand" aria-label="Chuyển lên">
+                    ↑
+                  </button>
+                  <button type="button" onClick={() => moveLine(index, 1)} className="px-1 text-muted hover:text-brand" aria-label="Chuyển xuống">
+                    ↓
+                  </button>
+                  <button type="button" onClick={() => removeLine(line.key)} className="notch-sm ml-1 px-2 py-1 font-semibold text-danger hover:bg-danger/10">
+                    Xóa
+                  </button>
+                </td>
+              )}
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}

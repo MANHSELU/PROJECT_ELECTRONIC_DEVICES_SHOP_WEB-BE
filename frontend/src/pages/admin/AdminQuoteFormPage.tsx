@@ -1,0 +1,557 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  cancelQuote,
+  createQuote,
+  getQuote,
+  getQuoteStatusClass,
+  getQuoteStatusLabel,
+  getShareLink,
+  sendQuote,
+  updateQuote,
+} from '../../api/quotes'
+import Alert from '../../components/Alert'
+import Button from '../../components/Button'
+import ButtonLink from '../../components/ButtonLink'
+import FormField from '../../components/FormField'
+import ProductPicker from '../../components/admin/ProductPicker'
+import QuoteLinesEditor from '../../components/admin/QuoteLinesEditor'
+import { useToast } from '../../context/ToastContext'
+import type { AdminProductItem } from '../../types/admin'
+import type { Quote, QuoteFormLine, QuoteLineRequest, QuoteRequest } from '../../types/quote'
+import { formatDateTime } from '../../utils/formatDate'
+import { formatPrice } from '../../utils/formatPrice'
+import { getErrorText } from '../../utils/errors'
+import { getFormLineTotal } from '../../utils/quoteLines'
+
+function textOrEmpty(value: string | null): string {
+  if (value === null) {
+    return ''
+  }
+  return value
+}
+
+function toInputDateTime(value: string | null): string {
+  if (value === null) {
+    return ''
+  }
+  return value.slice(0, 16)
+}
+
+function toApiDateTime(value: string): string {
+  return value + ':00'
+}
+
+export default function AdminQuoteFormPage() {
+  const params = useParams()
+  const navigate = useNavigate()
+  const { showToast } = useToast()
+  const quoteId = params.id ? Number(params.id) : null
+
+  const [quote, setQuote] = useState<Quote | null>(null)
+  const [customerName, setCustomerName] = useState<string>('')
+  const [customerPhone, setCustomerPhone] = useState<string>('')
+  const [customerNote, setCustomerNote] = useState<string>('')
+  const [note, setNote] = useState<string>('')
+  const [validUntil, setValidUntil] = useState<string>('')
+  const [validUntilChanged, setValidUntilChanged] = useState<boolean>(false)
+  const [lines, setLines] = useState<QuoteFormLine[]>([])
+  const [nextKey, setNextKey] = useState<number>(1)
+  const [dirty, setDirty] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(true)
+  const [error, setError] = useState<string>('')
+  const [busy, setBusy] = useState<boolean>(false)
+
+  function fillForm(data: Quote) {
+    setQuote(data)
+    setCustomerName(data.customerName)
+    setCustomerPhone(textOrEmpty(data.customerPhone))
+    setCustomerNote(textOrEmpty(data.customerNote))
+    setNote(textOrEmpty(data.note))
+    setValidUntil(toInputDateTime(data.validUntil))
+    setValidUntilChanged(false)
+    const formLines: QuoteFormLine[] = []
+    for (let i = 0; i < data.lines.length; i++) {
+      const line = data.lines[i]
+      formLines.push({
+        key: i + 1,
+        lineType: line.lineType,
+        productId: line.productId,
+        sku: textOrEmpty(line.sku),
+        name: line.name,
+        spec: textOrEmpty(line.spec),
+        quantity: String(line.quantity),
+        unitPrice: String(line.unitPrice),
+        basePrice: null,
+        warrantyMonths: line.warrantyMonths === null ? '' : String(line.warrantyMonths),
+        note: textOrEmpty(line.note),
+        stockQuantity: line.stockQuantity,
+      })
+    }
+    setLines(formLines)
+    setNextKey(data.lines.length + 1)
+    setDirty(false)
+  }
+
+  useEffect(() => {
+    async function loadQuote() {
+      if (quoteId === null) {
+        setLoading(false)
+        return
+      }
+      setLoading(true)
+      try {
+        const data = await getQuote(quoteId)
+        fillForm(data)
+        setError('')
+      } catch (err) {
+        setError(getErrorText(err))
+      }
+      setLoading(false)
+    }
+    loadQuote()
+  }, [quoteId])
+
+  let status = 'DRAFT'
+  if (quote !== null) {
+    status = quote.status
+  }
+  let readOnly = false
+  if (status === 'ORDERED' || status === 'CANCELLED') {
+    readOnly = true
+  }
+  let isExpired = false
+  if (status === 'EXPIRED' || (quote !== null && quote.expired)) {
+    isExpired = true
+  }
+  let canOrder = false
+  if (quote !== null && (status === 'DRAFT' || status === 'SENT') && !isExpired) {
+    canOrder = true
+  }
+  let canCancel = false
+  if (quote !== null && !readOnly) {
+    canCancel = true
+  }
+  let canShare = false
+  if (quote !== null && status !== 'DRAFT') {
+    canShare = true
+  }
+
+  function handleLinesChange(updated: QuoteFormLine[]) {
+    setLines(updated)
+    setDirty(true)
+  }
+
+  function addProductLine(product: AdminProductItem) {
+    const newLine: QuoteFormLine = {
+      key: nextKey,
+      lineType: 'STOCK',
+      productId: product.id,
+      sku: product.sku,
+      name: product.name,
+      spec: '',
+      quantity: '1',
+      unitPrice: '',
+      basePrice: product.price,
+      warrantyMonths: '',
+      note: '',
+      stockQuantity: product.quantity,
+    }
+    setLines([...lines, newLine])
+    setNextKey(nextKey + 1)
+    setDirty(true)
+  }
+
+  function addCustomLine() {
+    const newLine: QuoteFormLine = {
+      key: nextKey,
+      lineType: 'CUSTOM',
+      productId: null,
+      sku: '',
+      name: '',
+      spec: '',
+      quantity: '1',
+      unitPrice: '',
+      basePrice: null,
+      warrantyMonths: '',
+      note: '',
+      stockQuantity: null,
+    }
+    setLines([...lines, newLine])
+    setNextKey(nextKey + 1)
+    setDirty(true)
+  }
+
+  function buildRequest(): QuoteRequest | null {
+    if (customerName.trim() === '') {
+      setError('Hãy nhập tên khách hàng')
+      return null
+    }
+    if (lines.length === 0) {
+      setError('Báo giá phải có ít nhất một dòng')
+      return null
+    }
+    const requestLines: QuoteLineRequest[] = []
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]
+      const quantity = Number(line.quantity)
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        setError('Dòng ' + (i + 1) + ': số lượng phải là số nguyên lớn hơn 0')
+        return null
+      }
+      if (line.name.trim() === '') {
+        setError('Dòng ' + (i + 1) + ': hãy nhập tên sản phẩm')
+        return null
+      }
+      let unitPrice: number | null = null
+      if (line.unitPrice.trim() !== '') {
+        unitPrice = Number(line.unitPrice)
+        if (isNaN(unitPrice) || unitPrice < 0) {
+          setError('Dòng ' + (i + 1) + ': đơn giá không hợp lệ')
+          return null
+        }
+      }
+      if (line.lineType === 'CUSTOM' && unitPrice === null) {
+        setError('Dòng ' + (i + 1) + ': dòng gõ tay phải có đơn giá')
+        return null
+      }
+      let warrantyMonths: number | null = null
+      if (line.warrantyMonths.trim() !== '') {
+        warrantyMonths = Number(line.warrantyMonths)
+        if (!Number.isInteger(warrantyMonths) || warrantyMonths < 0) {
+          setError('Dòng ' + (i + 1) + ': số tháng bảo hành không hợp lệ')
+          return null
+        }
+      }
+      requestLines.push({
+        lineType: line.lineType,
+        productId: line.productId,
+        name: line.name.trim(),
+        spec: line.spec,
+        quantity: quantity,
+        unitPrice: unitPrice,
+        warrantyMonths: warrantyMonths,
+        note: line.note,
+      })
+    }
+    let validUntilValue: string | null = null
+    if (validUntil !== '' && (quote === null || validUntilChanged)) {
+      if (new Date(validUntil).getTime() <= Date.now()) {
+        setError('Hạn báo giá phải sau thời điểm hiện tại')
+        return null
+      }
+      validUntilValue = toApiDateTime(validUntil)
+    }
+    if (status === 'EXPIRED' && validUntilValue === null) {
+      setError('Báo giá đã hết hạn: hãy chọn hạn báo giá mới trước khi lưu')
+      return null
+    }
+    return {
+      customerName: customerName.trim(),
+      customerPhone: customerPhone.trim(),
+      customerNote: customerNote,
+      validUntil: validUntilValue,
+      note: note,
+      lines: requestLines,
+    }
+  }
+
+  async function saveQuote(): Promise<Quote | null> {
+    const body = buildRequest()
+    if (body === null) {
+      return null
+    }
+    if (quote === null) {
+      return await createQuote(body)
+    }
+    return await updateQuote(quote.id, body)
+  }
+
+  async function handleSave() {
+    setError('')
+    setBusy(true)
+    try {
+      const saved = await saveQuote()
+      if (saved !== null) {
+        showToast('success', 'Đã lưu báo giá ' + saved.quoteCode)
+        if (quote === null) {
+          navigate('/admin/quotes/' + saved.id, { replace: true })
+        } else {
+          fillForm(saved)
+        }
+      }
+    } catch (err) {
+      setError(getErrorText(err))
+    }
+    setBusy(false)
+  }
+
+  async function handleSend() {
+    setError('')
+    setBusy(true)
+    try {
+      const saved = await saveQuote()
+      if (saved !== null) {
+        const sent = await sendQuote(saved.id)
+        showToast('success', 'Đã chuyển báo giá sang "Đã gửi". Hãy sao chép link gửi khách.')
+        if (quote === null) {
+          navigate('/admin/quotes/' + sent.id, { replace: true })
+        } else {
+          fillForm(sent)
+        }
+      }
+    } catch (err) {
+      setError(getErrorText(err))
+    }
+    setBusy(false)
+  }
+
+  async function handleCancel() {
+    if (quote === null) {
+      return
+    }
+    if (!window.confirm('Hủy báo giá ' + quote.quoteCode + '? Báo giá đã hủy không sửa và không lên đơn được nữa.')) {
+      return
+    }
+    setError('')
+    setBusy(true)
+    try {
+      const data = await cancelQuote(quote.id)
+      showToast('success', 'Đã hủy báo giá')
+      fillForm(data)
+    } catch (err) {
+      setError(getErrorText(err))
+    }
+    setBusy(false)
+  }
+
+  async function handleCopyLink() {
+    if (quote === null) {
+      return
+    }
+    const link = getShareLink(quote.shareToken)
+    try {
+      await navigator.clipboard.writeText(link)
+      showToast('success', 'Đã sao chép link báo giá')
+    } catch (err) {
+      window.prompt('Sao chép link báo giá:', link)
+    }
+  }
+
+  function handleOrder() {
+    if (quote === null) {
+      return
+    }
+    if (dirty && !window.confirm('Có thay đổi chưa lưu. Vẫn lên đơn theo báo giá đã lưu?')) {
+      return
+    }
+    navigate('/admin/orders/new?quoteId=' + quote.id)
+  }
+
+  let total = 0
+  for (let i = 0; i < lines.length; i++) {
+    total = total + getFormLineTotal(lines[i])
+  }
+
+  let hasAutoPrice = false
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].lineType === 'STOCK' && lines[i].unitPrice.trim() === '') {
+      hasAutoPrice = true
+    }
+  }
+
+  let title = 'Lập báo giá'
+  if (quote !== null) {
+    title = 'Báo giá ' + quote.quoteCode
+  }
+
+  if (loading) {
+    return <p className="text-muted">Đang tải...</p>
+  }
+
+  if (quoteId !== null && quote === null) {
+    return (
+      <div>
+        <Alert type="error" text={error !== '' ? error : 'Không tìm thấy báo giá'} />
+        <Link to="/admin/quotes" className="text-brand hover:underline">
+          Về danh sách báo giá
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <Link to="/admin/quotes" className="text-sm text-brand hover:underline">
+            ← Danh sách báo giá
+          </Link>
+          <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">{title}</h1>
+        </div>
+        {quote !== null && (
+          <span className={'notch-sm inline-block border bg-soft px-3 py-1 font-display text-sm font-semibold tracking-wide ' + getQuoteStatusClass(status)}>
+            {getQuoteStatusLabel(status)}
+          </span>
+        )}
+      </div>
+
+      {error !== '' && <Alert type="error" text={error} />}
+
+      {isExpired && !readOnly && (
+        <p role="status" className="notch-sm mb-4 border border-warning bg-soft p-3 text-sm text-warning">
+          Báo giá đã hết hạn. Chọn hạn báo giá mới rồi bấm Lưu để dùng lại (báo giá sẽ về trạng thái Đã gửi).
+        </p>
+      )}
+      {readOnly && (
+        <p role="status" className="notch-sm mb-4 border border-line-strong bg-soft p-3 text-sm text-muted">
+          Báo giá {getQuoteStatusLabel(status).toLowerCase()}, chỉ xem, không sửa được.
+        </p>
+      )}
+
+      {quote !== null && (
+        <div className="notch mb-4 grid gap-2 border border-line bg-card p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <p>
+            <span className="text-muted">Người lập: </span>
+            {quote.createdBy === null ? '' : quote.createdBy}
+          </p>
+          <p>
+            <span className="text-muted">Tạo lúc: </span>
+            {formatDateTime(quote.createdAt)}
+          </p>
+          {quote.updatedAt !== null && (
+            <p>
+              <span className="text-muted">Cập nhật lúc: </span>
+              {formatDateTime(quote.updatedAt)}
+            </p>
+          )}
+          {canShare && (
+            <p className="truncate">
+              <span className="text-muted">Link: </span>
+              <a href={getShareLink(quote.shareToken)} target="_blank" rel="noreferrer" className="font-mono text-xs text-brand hover:underline">
+                {'/bao-gia/' + quote.shareToken}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="notch mb-4 grid gap-4 border border-line bg-card p-4 md:grid-cols-2">
+        <FormField
+          id="quote-customer-name"
+          label="Tên khách hàng *"
+          value={customerName}
+          disabled={readOnly}
+          onChange={(event) => {
+            setCustomerName(event.target.value)
+            setDirty(true)
+          }}
+        />
+        <FormField
+          id="quote-customer-phone"
+          label="Số điện thoại"
+          value={customerPhone}
+          disabled={readOnly}
+          onChange={(event) => {
+            setCustomerPhone(event.target.value)
+            setDirty(true)
+          }}
+        />
+        <FormField
+          id="quote-customer-note"
+          label="Nhu cầu / ghi chú của khách"
+          value={customerNote}
+          disabled={readOnly}
+          onChange={(event) => {
+            setCustomerNote(event.target.value)
+            setDirty(true)
+          }}
+        />
+        <div>
+          <FormField
+            id="quote-valid-until"
+            label="Hạn báo giá"
+            type="datetime-local"
+            value={validUntil}
+            disabled={readOnly}
+            onChange={(event) => {
+              setValidUntil(event.target.value)
+              setValidUntilChanged(true)
+              setDirty(true)
+            }}
+          />
+          {quote === null && <p className="mt-1 text-xs text-muted">Để trống thì hệ thống đặt 3 ngày kể từ lúc lưu.</p>}
+        </div>
+        <div className="md:col-span-2">
+          <label htmlFor="quote-note" className="mb-1 block font-display text-sm font-semibold uppercase tracking-wide text-heading">
+            Ghi chú nội bộ
+          </label>
+          <textarea
+            id="quote-note"
+            rows={2}
+            className="input-field"
+            value={note}
+            disabled={readOnly}
+            onChange={(event) => {
+              setNote(event.target.value)
+              setDirty(true)
+            }}
+          />
+        </div>
+      </div>
+
+      {!readOnly && (
+        <div className="notch mb-4 grid gap-4 border border-line bg-card p-4 md:grid-cols-[1fr_auto] md:items-end">
+          <ProductPicker onPick={addProductLine} />
+          <Button type="button" onClick={addCustomLine}>
+            + Dòng gõ tay
+          </Button>
+        </div>
+      )}
+
+      <div className="notch mb-4 overflow-x-auto border border-line bg-card">
+        <QuoteLinesEditor lines={lines} readOnly={readOnly} onChange={handleLinesChange} />
+        <div className="flex flex-col items-end gap-1 border-t border-line p-4">
+          <p className="font-display text-lg font-bold text-heading">
+            Tổng cộng: <span className="font-mono text-brand">{formatPrice(total)}</span>
+          </p>
+          {hasAutoPrice && !readOnly && (
+            <p className="text-xs text-muted">Dòng để trống đơn giá sẽ được hệ thống tính theo giá bậc khi lưu; tổng hiện tại là tạm tính.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {!readOnly && (
+          <Button type="button" variant="primary" onClick={handleSave} disabled={busy}>
+            {busy ? 'Đang xử lý...' : 'Lưu'}
+          </Button>
+        )}
+        {status === 'DRAFT' && (
+          <Button type="button" onClick={handleSend} disabled={busy}>
+            Gửi khách
+          </Button>
+        )}
+        {canShare && (
+          <Button type="button" onClick={handleCopyLink}>
+            Sao chép link
+          </Button>
+        )}
+        {quote !== null && <ButtonLink to={'/admin/quotes/' + quote.id + '/print'}>In</ButtonLink>}
+        {canOrder && (
+          <Button type="button" onClick={handleOrder} disabled={busy}>
+            Lên đơn
+          </Button>
+        )}
+        {canCancel && (
+          <Button type="button" onClick={handleCancel} disabled={busy} className="text-danger">
+            Hủy báo giá
+          </Button>
+        )}
+      </div>
+      {quote !== null && status === 'DRAFT' && (
+        <p className="mt-3 text-sm text-muted">Báo giá nháp chưa có link cho khách. Bấm "Gửi khách" để lấy link.</p>
+      )}
+    </div>
+  )
+}
