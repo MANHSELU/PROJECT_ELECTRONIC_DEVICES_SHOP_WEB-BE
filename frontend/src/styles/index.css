@@ -292,16 +292,20 @@
     height: 2px;
     background: linear-gradient(90deg, #22d3ee, #8b5cf6);
     box-shadow: 0 0 8px rgb(var(--color-glow) / 0.8);
+    opacity: 0;
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 250ms ease;
+    transition: transform 250ms ease, opacity 250ms ease;
   }
   .nav-link:hover,
-  .nav-link:focus-visible {
+  .nav-link:focus-visible,
+  .nav-link.active {
     color: rgb(var(--color-accent));
   }
   .nav-link:hover::after,
-  .nav-link:focus-visible::after {
+  .nav-link:focus-visible::after,
+  .nav-link.active::after {
+    opacity: 1;
     transform: scaleX(1);
   }
 
