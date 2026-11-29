@@ -14,7 +14,7 @@ public class AdminReviewController {
     private AdminReviewService adminReviewService;
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
     public ResponseEntity<?> getReviews(@RequestParam(required = false) Integer productId,
                                         @RequestParam(required = false) Integer rating,
                                         @RequestParam(defaultValue = "0") int page,
@@ -24,7 +24,7 @@ public class AdminReviewController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
     public ResponseEntity<?> deleteReview(@PathVariable int id) {
         adminReviewService.deleteReview(id);
         return ResponseEntity.noContent().build();

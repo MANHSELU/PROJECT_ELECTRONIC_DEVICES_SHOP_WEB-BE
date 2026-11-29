@@ -20,14 +20,14 @@ public class AdminMessageController {
     private MessageService messageService;
 
     @GetMapping("/conversations")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
     public ResponseEntity<?> getConversations() {
         List<ConversationDTO> conversations = messageService.getConversations();
         return ResponseEntity.ok(conversations);
     }
 
     @GetMapping("/conversations/{userId}/messages")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
     public ResponseEntity<?> getMessages(Authentication authentication, @PathVariable int userId) {
         String email = (String) authentication.getPrincipal();
         List<MessageDTO> messages = messageService.getConversationMessages(email, userId);
@@ -35,7 +35,7 @@ public class AdminMessageController {
     }
 
     @PostMapping("/conversations/{userId}/messages")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
     public ResponseEntity<?> sendMessage(Authentication authentication, @PathVariable int userId,
                                          @RequestBody SendMessageRequestDTO request) {
         String email = (String) authentication.getPrincipal();
@@ -44,7 +44,7 @@ public class AdminMessageController {
     }
 
     @GetMapping("/messages/unread-count")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
     public ResponseEntity<?> getUnreadCount() {
         UnreadCountDTO count = messageService.getAdminUnreadCount();
         return ResponseEntity.ok(count);
