@@ -9,6 +9,7 @@ import NewsCard from '../components/NewsCard'
 import CategoryProductRows from '../components/home/CategoryProductRows'
 import CustomerReviews from '../components/home/CustomerReviews'
 import OffersBand from '../components/home/OffersBand'
+import RecentlyViewed from '../components/home/RecentlyViewed'
 import ShopByNeed from '../components/home/ShopByNeed'
 import ProductCard from '../components/ProductCard'
 import Reveal from '../components/Reveal'
@@ -194,6 +195,8 @@ export default function HomePage() {
             </ButtonLink>
           </div>
         </section>
+
+        <RecentlyViewed />
 
         <section>
           <SectionTitle title="Cam kết của chúng tôi" />
