@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../api/notifications'
+import { useClickOutside } from '../hooks/useClickOutside'
 import type { AppNotification } from '../types/notification'
 import { replaceStatusCodesWithLabels } from '../utils/orderLabels'
 
@@ -32,6 +33,13 @@ export default function NotificationBell() {
   const [items, setItems] = useState<AppNotification[]>([])
   const [unread, setUnread] = useState<number>(0)
   const [open, setOpen] = useState<boolean>(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+
+  function close() {
+    setOpen(false)
+  }
+
+  useClickOutside(boxRef, open, close)
 
   async function load() {
     try {
@@ -73,25 +81,26 @@ export default function NotificationBell() {
   }
 
   return (
-    <div className="relative">
+    <div ref={boxRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={'Thông báo, ' + unread + ' chưa đọc'}
-        className="nav-link relative"
+        title="Thông báo"
+        className="icon-button"
       >
-        <span>Thông báo</span>
-        {unread > 0 && (
-          <span className="ml-1 inline-block rounded-full bg-hot px-2 py-0.5 text-xs font-bold text-on-fill">{unread}</span>
-        )}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </svg>
+        {unread > 0 && <span className="icon-badge">{unread > 99 ? '99+' : unread}</span>}
       </button>
 
       {open && (
         <div className="notch absolute right-0 z-20 mt-2 w-80 max-w-[90vw] border border-line bg-card text-ink shadow-lg">
           <div className="flex items-center justify-between border-b border-line px-3 py-2">
             <span className="font-display font-semibold uppercase tracking-wide text-heading">Thông báo</span>
-            <button type="button" onClick={handleReadAll} className="text-sm text-accent underline hover:text-accent-hover">
+            <button type="button" onClick={handleReadAll} className="text-xs text-accent underline-offset-4 hover:underline">
               Đánh dấu đã đọc tất cả
             </button>
           </div>

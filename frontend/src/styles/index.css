@@ -315,6 +315,35 @@
     animation: toast-in 220ms ease-out;
   }
 
+  .icon-button {
+    position: relative;
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    color: rgb(var(--color-ink));
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .icon-button:hover {
+    color: rgb(var(--color-accent));
+    background-color: rgb(var(--color-soft));
+  }
+  .icon-badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-hot));
+    color: rgb(var(--color-on-fill));
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
   .footer-link {
     color: rgb(var(--color-muted));
     transition: color 150ms ease, transform 150ms ease;
