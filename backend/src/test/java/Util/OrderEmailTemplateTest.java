@@ -68,4 +68,23 @@ class OrderEmailTemplateTest {
         assertTrue(html.contains("123456"));
         assertTrue(html.contains("2 phút"));
     }
+
+    @Test
+    void customLineWithoutProductUsesStoredNameAndSpec() {
+        Order order = buildOrder(Order.PaymentMethod.CASH);
+        OrderDetail custom = new OrderDetail();
+        custom.setLineType(OrderDetail.LineType.CUSTOM);
+        custom.setName("Tản nước AIO 360");
+        custom.setSpec("ARGB <3 quạt>");
+        custom.setQuantity(1);
+        custom.setPrice(new BigDecimal("2500000"));
+        order.getOrderDetails().add(custom);
+        order.setPickupAtStore(true);
+
+        String html = OrderEmailTemplate.buildCreatedBody("Shop", order);
+        assertTrue(html.contains("Tản nước AIO 360"));
+        assertTrue(html.contains("ARGB &lt;3 quạt&gt;"));
+        assertTrue(html.contains("Nhận tại cửa hàng"));
+        assertTrue(html.contains("Tiền mặt tại cửa hàng"));
+    }
 }

@@ -1,22 +1,37 @@
 package DTO;
 
+import Model.OrderDetail;
+
 import java.math.BigDecimal;
 
 public class OrderDetailDTO {
-    private int productId;
+    private int orderDetailId;
+    private Integer productId;
     private String productName;
     private int quantity;
     private BigDecimal price;
     private BigDecimal lineTotal;
+    private OrderDetail.LineType lineType;
+    private OrderDetail.Fulfillment fulfillment;
+    private String name;
+    private String spec;
 
     public OrderDetailDTO() {
     }
 
-    public int getProductId() {
+    public int getOrderDetailId() {
+        return orderDetailId;
+    }
+
+    public void setOrderDetailId(int orderDetailId) {
+        this.orderDetailId = orderDetailId;
+    }
+
+    public Integer getProductId() {
         return productId;
     }
 
-    public void setProductId(int productId) {
+    public void setProductId(Integer productId) {
         this.productId = productId;
     }
 
@@ -50,5 +65,37 @@ public class OrderDetailDTO {
 
     public void setLineTotal(BigDecimal lineTotal) {
         this.lineTotal = lineTotal;
+    }
+
+    public OrderDetail.LineType getLineType() {
+        return lineType;
+    }
+
+    public void setLineType(OrderDetail.LineType lineType) {
+        this.lineType = lineType;
+    }
+
+    public OrderDetail.Fulfillment getFulfillment() {
+        return fulfillment;
+    }
+
+    public void setFulfillment(OrderDetail.Fulfillment fulfillment) {
+        this.fulfillment = fulfillment;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getSpec() {
+        return spec;
+    }
+
+    public void setSpec(String spec) {
+        this.spec = spec;
     }
 }

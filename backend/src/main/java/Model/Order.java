@@ -20,6 +20,7 @@ public class Order {
     @JoinColumn(name = "user_id")
     private Users users;
     @OneToMany(mappedBy = "order")
+    @OrderBy("orderDetail_id ASC")
     private List<OrderDetail> orderDetails;
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
@@ -83,6 +84,10 @@ public class Order {
     @ManyToOne
     @JoinColumn(name = "quote_id")
     private Quote quote;
+    @Column(name = "pickup_at_store")
+    private boolean pickupAtStore;
+    @Column(name = "order_note", length = 2000)
+    private String note;
 
     public enum Status {
         PENDING, WAITING_STOCK, WAITING_ASSEMBLY, ASSEMBLING, READY, SHIPPING, DELIVERED, CANCELLED;
@@ -342,5 +347,21 @@ public class Order {
 
     public void setQuote(Quote quote) {
         this.quote = quote;
+    }
+
+    public boolean isPickupAtStore() {
+        return pickupAtStore;
+    }
+
+    public void setPickupAtStore(boolean pickupAtStore) {
+        this.pickupAtStore = pickupAtStore;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 }
