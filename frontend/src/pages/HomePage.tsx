@@ -7,6 +7,7 @@ import FeatureGrid from '../components/FeatureGrid'
 import Hero from '../components/Hero'
 import NewsCard from '../components/NewsCard'
 import OffersBand from '../components/home/OffersBand'
+import ShopByNeed from '../components/home/ShopByNeed'
 import ProductCard from '../components/ProductCard'
 import Reveal from '../components/Reveal'
 import SectionTitle from '../components/SectionTitle'
@@ -129,6 +130,8 @@ export default function HomePage() {
             <p className="text-sm text-muted">Chưa có danh mục nào.</p>
           )}
         </section>
+
+        <ShopByNeed />
 
         <section>
           <SectionTitle title="Sản phẩm nổi bật" subtitle="Linh kiện mới về và được mua nhiều nhất" />
