@@ -125,7 +125,7 @@ export interface AdminProductPage {
   totalPages: number
 }
 
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED'
+export type OrderStatus = 'PENDING' | 'WAITING_STOCK' | 'WAITING_ASSEMBLY' | 'ASSEMBLING' | 'READY' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED'
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED'
 
 export interface OrderSummary {

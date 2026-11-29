@@ -10,7 +10,7 @@ import type { Dashboard } from '../../types/admin'
 import { formatPrice } from '../../utils/formatPrice'
 
 const RANGES: number[] = [7, 30, 90]
-const STATUSES: string[] = ['PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED']
+const STATUSES: string[] = ['PENDING', 'WAITING_STOCK', 'WAITING_ASSEMBLY', 'ASSEMBLING', 'READY', 'SHIPPING', 'DELIVERED', 'CANCELLED']
 
 interface KpiCardProps {
   label: string
