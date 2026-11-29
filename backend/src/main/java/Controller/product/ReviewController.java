@@ -1,5 +1,6 @@
 package Controller.product;
 
+import DTO.LatestReviewDTO;
 import DTO.ReviewDTO;
 import DTO.ReviewItemDTO;
 import DTO.ReviewPageDTO;
@@ -9,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -22,6 +25,11 @@ public class ReviewController {
                                                     @RequestParam(defaultValue = "0") int page,
                                                     @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(reviewService.getReviews(productId, page, size));
+    }
+
+    @GetMapping("/reviews/latest")
+    public ResponseEntity<List<LatestReviewDTO>> getLatestReviews(@RequestParam(defaultValue = "6") int limit) {
+        return ResponseEntity.ok(reviewService.getLatestReviews(limit));
     }
 
     @PostMapping("/products/{productId}/reviews")

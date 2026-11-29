@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface ReviewRepository extends JpaRepository<Reviews, Integer> {
     // Danh sách đánh giá của một sản phẩm, mới nhất trước
@@ -33,4 +35,8 @@ public interface ReviewRepository extends JpaRepository<Reviews, Integer> {
     Page<Reviews> searchForAdmin(@Param("productId") Integer productId,
                                  @Param("rating") Integer rating,
                                  Pageable pageable);
+
+    @Query("select r from Reviews r where r.rating >= 4 and r.comment is not null and trim(r.comment) <> '' "
+            + "order by r.createAt desc, r.review_id desc")
+    List<Reviews> findLatestGoodReviews(Pageable pageable);
 }
