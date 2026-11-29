@@ -6,6 +6,7 @@ import CategoryCard from '../components/CategoryCard'
 import FeatureGrid from '../components/FeatureGrid'
 import Hero from '../components/Hero'
 import NewsCard from '../components/NewsCard'
+import CategoryProductRows from '../components/home/CategoryProductRows'
 import OffersBand from '../components/home/OffersBand'
 import ShopByNeed from '../components/home/ShopByNeed'
 import ProductCard from '../components/ProductCard'
@@ -172,6 +173,8 @@ export default function HomePage() {
             </ButtonLink>
           </div>
         </section>
+
+        <CategoryProductRows categories={categories} />
 
         <section>
           <SectionTitle title="Tin tức mới" subtitle="Hướng dẫn chọn linh kiện, khuyến mãi và tin công nghệ" />
