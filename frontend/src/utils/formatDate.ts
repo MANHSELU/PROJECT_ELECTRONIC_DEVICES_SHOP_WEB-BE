@@ -10,3 +10,14 @@ export function formatDateTime(value: string): string {
   const minute = String(date.getMinutes()).padStart(2, '0')
   return day + '/' + month + '/' + date.getFullYear() + ' ' + hour + ':' + minute
 }
+
+export function formatDay(value: string | null): string {
+  if (value === null || value === '') {
+    return ''
+  }
+  const parts = value.slice(0, 10).split('-')
+  if (parts.length !== 3) {
+    return value
+  }
+  return parts[2] + '/' + parts[1] + '/' + parts[0]
+}
