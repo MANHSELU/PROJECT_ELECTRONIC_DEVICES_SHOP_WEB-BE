@@ -26,6 +26,26 @@ function buildSkeletons(height: string) {
   return list
 }
 
+function getCategoryColumns(count: number): string {
+  if (count === 1) {
+    return 'md:grid-cols-1'
+  }
+  if (count === 2) {
+    return 'md:grid-cols-2'
+  }
+  if (count === 3 || count === 6 || count === 9) {
+    return 'md:grid-cols-3'
+  }
+  if (count === 5 || count === 10) {
+    return 'md:grid-cols-5'
+  }
+  return 'md:grid-cols-4'
+}
+
+function isLastOddItem(index: number, count: number): boolean {
+  return count % 2 === 1 && index === count - 1
+}
+
 export default function HomePage() {
   const [categories, setCategories] = useState<CategoryNode[]>([])
   const [newest, setNewest] = useState<ProductSummary[]>([])
@@ -92,10 +112,10 @@ export default function HomePage() {
 
         <section>
           <SectionTitle title="Danh mục nổi bật" subtitle="Chọn nhóm linh kiện bạn cần" />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className={'grid grid-cols-2 gap-4 ' + getCategoryColumns(categories.length)}>
             {loading && buildSkeletons('h-28')}
             {categories.map((category, index) => (
-              <Reveal key={category.id} delay={index * 60}>
+              <Reveal key={category.id} delay={index * 60} className={isLastOddItem(index, categories.length) ? 'col-span-2 md:col-span-1' : ''}>
                 <CategoryCard category={category} index={index} />
               </Reveal>
             ))}
