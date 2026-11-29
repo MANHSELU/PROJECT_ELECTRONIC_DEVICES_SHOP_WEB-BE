@@ -1,5 +1,6 @@
 package Mapper;
 
+import DTO.ActiveVoucherDTO;
 import DTO.VoucherDTO;
 import DTO.VoucherPageDTO;
 import Model.Voucher;
@@ -39,6 +40,17 @@ public class VoucherMapper {
         dto.setSize(voucherPage.getSize());
         dto.setTotalElements(voucherPage.getTotalElements());
         dto.setTotalPages(voucherPage.getTotalPages());
+        return dto;
+    }
+
+    public ActiveVoucherDTO toActiveDTO(Voucher voucher) {
+        ActiveVoucherDTO dto = new ActiveVoucherDTO();
+        dto.setCode(voucher.getCode());
+        dto.setType(voucher.getType());
+        dto.setValue(voucher.getValue());
+        dto.setMinOrderAmount(voucher.getMinOrderAmount());
+        dto.setMaxDiscount(voucher.getMaxDiscount());
+        dto.setEndAt(voucher.getEndAt());
         return dto;
     }
 }
