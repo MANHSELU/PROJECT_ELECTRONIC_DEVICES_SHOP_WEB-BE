@@ -145,3 +145,22 @@ Báo giá (danh sách, lập/sửa, in), Lên đơn tại quầy, Đặt hàng N
 10. **Dashboard**: doanh thu tính mọi đơn theo quy tắc hiện tại (đã `PAID`, hoặc COD/CASH đã giao); tiền cọc **không** tính là doanh thu cho tới khi thu đủ. SALE thấy trang "Việc cần làm" gồm số đơn web chờ xác nhận, đơn chờ hàng, việc đặt hàng chưa xử lý, đơn sẵn sàng giao; không thấy số tiền.
 11. **Sửa sản phẩm của SALE**: dùng chung endpoint hiện có; service **từ chối (403)** nếu SALE gửi giá, giá theo bậc, `isActive`, danh mục, SKU. FE khóa các ô đó với SALE.
 12. **Đổi vai trò**: admin đổi được giữa `MEMBER`, `SALE`, `TECHNICIAN` cho tài khoản không phải admin (kể cả nâng khách có sẵn thành nhân viên). **Không** cấp quyền `ADMIN` qua API (chỉ tài khoản admin có sẵn/dữ liệu mẫu). Không tự đổi vai trò của chính mình.
+
+## 8. Nhập kho và lịch sử kho (bổ sung theo yêu cầu chủ dự án)
+
+**Vì sao**: shop nhập hàng về để bán sẵn (không gắn với đơn nào), cần chứng từ và dấu vết; trước đây chỉ có "hàng đã về" theo đơn và sửa thẳng số tồn kho.
+
+**Phiếu nhập kho** — entity `StockReceipt`: receiptCode (`PN` + yyyyMMdd + `-` + số thứ tự), supplier (tùy chọn), receivedDate, createdBy, note, status (`DRAFT`, `COMPLETED`, `CANCELLED`), totalCost, order (tùy chọn, khi phiếu sinh từ hàng đặt theo đơn), createdAt, completedAt. `StockReceiptLine`: receipt, product (null nếu là sản phẩm mới đang tạo), newProductName/newProductSku/newProductCategory/plannedSalePrice (chỉ cho dòng sản phẩm mới), quantity (>0), purchasePrice (>=0).
+- `COMPLETED`: cộng tồn kho từng dòng trong một transaction; dòng sản phẩm mới tạo `Products` với `is_active = false` (chờ admin đặt giá và hiện lên web).
+- Hủy phiếu `COMPLETED`: chỉ ADMIN, chỉ khi tồn kho hiện tại đủ để trừ lại; nếu không đủ → 400.
+- API (ADMIN, SALE trừ khi ghi khác): `GET /api/admin/stock-receipts` (lọc trạng thái, NCC, ngày), `GET/POST/PATCH /api/admin/stock-receipts/{id}` (chỉ sửa khi `DRAFT`), `POST /api/admin/stock-receipts/{id}/complete`, `POST /api/admin/stock-receipts/{id}/cancel` (DRAFT: ADMIN/SALE; COMPLETED: chỉ ADMIN).
+- Hàng đặt theo đơn về (mục 5.5 `arrive`): tự tạo một phiếu nhập `COMPLETED` gắn với đơn (dòng STOCK cộng kho rồi giữ cho đơn; dòng CUSTOM ghi phiếu nhưng không cộng kho web).
+
+**Thẻ kho** — entity `StockMovement`: product, type (`RECEIPT`, `SALE`, `ORDER_CANCEL_RETURN`, `DEFECT`, `ADJUSTMENT`, `RECEIPT_CANCEL`), quantityChange (+/-), quantityAfter, reason, refType + refId (phiếu nhập / đơn hàng), createdBy (null nếu hệ thống), createdAt. **Mọi chỗ thay đổi `Products.quantity`** (tạo đơn web, tạo đơn tại quầy, hủy đơn, hàng về, thợ báo lỗi, phiếu nhập, điều chỉnh) đều ghi một dòng thẻ kho trong cùng transaction.
+- `GET /api/admin/products/{id}/stock-movements` (ADMIN, SALE; phân trang, mới nhất trước).
+
+**Điều chỉnh kho** thay cho sửa thẳng số tồn: `POST /api/admin/products/{id}/stock-adjust` body `{ quantityChange, reason }` (ADMIN, SALE; lý do bắt buộc; không cho tồn kho âm). Ô "tồn kho" trong form sửa sản phẩm chỉ còn hiển thị; tạo sản phẩm mới vẫn nhập tồn ban đầu (ghi thẻ kho `ADJUSTMENT` "tồn đầu kỳ").
+
+**Quyền bổ sung** (thêm vào bảng mục 3): lập/hoàn tất phiếu nhập, điều chỉnh kho, xem thẻ kho, xem giá nhập: ADMIN, SALE. Hủy phiếu đã hoàn tất, duyệt giá và hiện sản phẩm mới tạo từ phiếu nhập: chỉ ADMIN. TECHNICIAN: không.
+
+**Màn hình**: Phiếu nhập (danh sách, lập/sửa với ô tìm sản phẩm + dòng sản phẩm mới, nút Hoàn tất, bản in), tab "Lịch sử kho" trong trang sửa sản phẩm, hộp thoại "Điều chỉnh kho".
