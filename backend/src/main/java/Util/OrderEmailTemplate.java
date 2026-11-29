@@ -38,6 +38,9 @@ public class OrderEmailTemplate {
         if (method == Order.PaymentMethod.VNPAY) {
             return "VNPay";
         }
+        if (method == Order.PaymentMethod.CASH) {
+            return "Tiền mặt tại cửa hàng";
+        }
         return "Thanh toán khi nhận hàng (COD)";
     }
 
@@ -91,8 +94,17 @@ public class OrderEmailTemplate {
     }
 
     public static String statusText(Order.Status status) {
-        if (status == Order.Status.CONFIRMED) {
-            return "đã được xác nhận";
+        if (status == Order.Status.READY) {
+            return "đã sẵn sàng giao";
+        }
+        if (status == Order.Status.WAITING_STOCK) {
+            return "đang chờ hàng về";
+        }
+        if (status == Order.Status.WAITING_ASSEMBLY) {
+            return "đang chờ lắp ráp";
+        }
+        if (status == Order.Status.ASSEMBLING) {
+            return "đang được lắp ráp";
         }
         if (status == Order.Status.SHIPPING) {
             return "đang được giao";

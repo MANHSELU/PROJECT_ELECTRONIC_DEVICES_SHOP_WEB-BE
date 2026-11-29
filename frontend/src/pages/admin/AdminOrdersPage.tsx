@@ -11,7 +11,7 @@ import type { OrderPage } from '../../types/admin'
 import { formatDateTime } from '../../utils/formatDate'
 
 const PAGE_SIZE = 10
-const STATUSES: string[] = ['PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED']
+const STATUSES: string[] = ['PENDING', 'WAITING_STOCK', 'WAITING_ASSEMBLY', 'ASSEMBLING', 'READY', 'SHIPPING', 'DELIVERED', 'CANCELLED']
 
 export default function AdminOrdersPage() {
   const [status, setStatus] = useState<string>('')

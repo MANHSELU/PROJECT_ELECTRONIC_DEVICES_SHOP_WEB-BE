@@ -2,12 +2,13 @@ package Services.order;
 
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
+import Interface.StockLedgerService;
 import Model.Order;
 import Model.OrderDetail;
 import Model.OrderStatusHistory;
+import Model.StockMovement;
 import Repository.product.OrderRepository;
 import Repository.product.OrderStatusHistoryRepository;
-import Repository.product.ProductRepository;
 import Repository.product.VoucherRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ public class OrderCancelService {
     @Autowired
     private OrderStatusHistoryRepository historyRepository;
     @Autowired
-    private ProductRepository productRepository;
+    private StockLedgerService stockLedgerService;
     @Autowired
     private OrderEmailService orderEmailService;
     @Autowired
@@ -37,8 +38,7 @@ public class OrderCancelService {
         if (order.getStatus() == Order.Status.CANCELLED) {
             return;
         }
-        // Hoàn lại tồn kho cho từng dòng của đơn
-        restoreStock(order);
+        restoreStock(order, changedBy);
         // Trả lại lượt dùng mã giảm giá (nếu đơn có dùng mã)
         if (order.getVoucherCode() != null) {
             voucherRepository.decreaseUsedCount(order.getVoucherCode());
@@ -63,9 +63,19 @@ public class OrderCancelService {
         historyRepository.save(history);
     }
 
-    private void restoreStock(Order order) {
+    private void restoreStock(Order order, String changedBy) {
         for (OrderDetail detail : order.getOrderDetails()) {
-            productRepository.increaseStock(detail.getProduct().getProduct_id(), detail.getQuantity());
+            if (detail.getProduct() == null) {
+                continue;
+            }
+            if (detail.getLineType() == OrderDetail.LineType.CUSTOM) {
+                continue;
+            }
+            if (detail.getFulfillment() == OrderDetail.Fulfillment.TO_ORDER) {
+                continue;
+            }
+            stockLedgerService.increase(detail.getProduct(), detail.getQuantity(), StockMovement.Type.ORDER_CANCEL_RETURN,
+                    "ORDER", order.getOrder_id(), changedBy, "Hủy đơn " + order.getOrderCode());
         }
     }
 }

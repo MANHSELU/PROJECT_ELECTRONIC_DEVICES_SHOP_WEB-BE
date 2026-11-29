@@ -4,8 +4,17 @@ export function statusLabel(status: OrderStatus): string {
   if (status === 'PENDING') {
     return 'Chờ xác nhận'
   }
-  if (status === 'CONFIRMED') {
-    return 'Đã xác nhận'
+  if (status === 'WAITING_STOCK') {
+    return 'Chờ hàng về'
+  }
+  if (status === 'WAITING_ASSEMBLY') {
+    return 'Chờ lắp ráp'
+  }
+  if (status === 'ASSEMBLING') {
+    return 'Đang lắp ráp'
+  }
+  if (status === 'READY') {
+    return 'Sẵn sàng giao'
   }
   if (status === 'SHIPPING') {
     return 'Đang giao'
@@ -22,6 +31,9 @@ export function paymentMethodLabel(method: PaymentMethod): string {
   }
   if (method === 'BANK_TRANSFER') {
     return 'Chuyển khoản ngân hàng'
+  }
+  if (method === 'CASH') {
+    return 'Tiền mặt tại cửa hàng'
   }
   return 'VNPay'
 }
@@ -49,7 +61,7 @@ export function formatDateTime(text: string): string {
 }
 
 export function replaceStatusCodesWithLabels(text: string): string {
-  const codes: OrderStatus[] = ['PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED']
+  const codes: OrderStatus[] = ['PENDING', 'WAITING_STOCK', 'WAITING_ASSEMBLY', 'ASSEMBLING', 'READY', 'SHIPPING', 'DELIVERED', 'CANCELLED']
   let result = text
   for (let i = 0; i < codes.length; i++) {
     result = result.split(codes[i]).join(statusLabel(codes[i]))

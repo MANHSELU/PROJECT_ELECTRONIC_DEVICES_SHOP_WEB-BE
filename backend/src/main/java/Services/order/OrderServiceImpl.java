@@ -9,6 +9,7 @@ import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.OrderService;
 import Interface.SettingsService;
+import Interface.StockLedgerService;
 import Interface.VoucherService;
 import Mapper.OrderMapper;
 import Model.Address;
@@ -17,6 +18,7 @@ import Model.OrderDetail;
 import Model.PriceTier;
 import Model.Products;
 import Model.Shopping_Cart;
+import Model.StockMovement;
 import Model.Users;
 import Repository.product.OrderDetailRepository;
 import Repository.product.OrderRepository;
@@ -64,6 +66,8 @@ public class OrderServiceImpl implements OrderService {
     private OrderCancelService orderCancelService;
     @Autowired
     private OrderEmailService orderEmailService;
+    @Autowired
+    private StockLedgerService stockLedgerService;
 
     @Autowired
     private SettingsService settingsService;
@@ -83,17 +87,15 @@ public class OrderServiceImpl implements OrderService {
         if (cartLines == null || cartLines.isEmpty()) {
             throw new AppException(ErrorCode.CART_EMPTY);
         }
-        // Trừ kho từng dòng và tính tiền hàng theo giá trong DB
         List<OrderDetail> details = new ArrayList<>();
-        BigDecimal subtotal = takeStockAndBuildDetails(cartLines, details);
-        // Áp mã giảm giá (kiểm tra lại và tăng lượt dùng trong cùng transaction)
+        BigDecimal subtotal = buildDetails(cartLines, details);
         BigDecimal discount = BigDecimal.ZERO;
         if (!isBlank(request.getVoucherCode())) {
             discount = voucherService.applyVoucher(request.getVoucherCode(), subtotal);
         }
-        // Tạo đơn rồi lưu các dòng chi tiết
         Order order = buildOrder(user, request, subtotal, discount);
         orderRepository.save(order);
+        takeStock(order, details, user.getEmail());
         saveDetails(order, details);
         // Xóa các dòng giỏ hàng đã đặt và ghi lịch sử đầu tiên
         shoppingCartRepository.deleteAll(cartLines);
@@ -152,7 +154,9 @@ public class OrderServiceImpl implements OrderService {
         if (request == null || request.getPaymentMethod() == null) {
             throw new AppException(ErrorCode.INVALID_ORDER_INFO);
         }
-        // Có addressId thì thông tin nhận hàng gửi kèm được bỏ qua
+        if (request.getPaymentMethod() == Order.PaymentMethod.CASH) {
+            throw new AppException(ErrorCode.INVALID_ORDER_INFO);
+        }
         if (request.getAddressId() != null) {
             return;
         }
@@ -193,8 +197,7 @@ public class OrderServiceImpl implements OrderService {
         return user;
     }
 
-    // Với mỗi dòng giỏ: lấy giá từ DB, trừ kho có điều kiện, tạo OrderDetail
-    private BigDecimal takeStockAndBuildDetails(List<Shopping_Cart> cartLines, List<OrderDetail> details) {
+    private BigDecimal buildDetails(List<Shopping_Cart> cartLines, List<OrderDetail> details) {
         BigDecimal subtotal = BigDecimal.ZERO;
         for (Shopping_Cart line : cartLines) {
             Products product = productRepository.FindById(line.getProducts().getProduct_id());
@@ -211,18 +214,31 @@ public class OrderServiceImpl implements OrderService {
             if (quantity < 1) {
                 throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
-            int updatedRows = productRepository.decreaseStock(product.getProduct_id(), quantity);
-            if (updatedRows == 0) {
+            if (product.getQuantity() < quantity) {
                 throw new AppException(ErrorCode.OUT_OF_STOCK);
             }
             OrderDetail detail = new OrderDetail();
             detail.setProduct(product);
             detail.setQuantity(quantity);
             detail.setPrice(unitPrice);
+            detail.setLineType(OrderDetail.LineType.STOCK);
+            detail.setName(product.getProduct_name());
+            detail.setFulfillment(OrderDetail.Fulfillment.RESERVED);
             details.add(detail);
             subtotal = subtotal.add(unitPrice.multiply(BigDecimal.valueOf(quantity)));
         }
         return subtotal;
+    }
+
+    private void takeStock(Order order, List<OrderDetail> details, String email) {
+        for (OrderDetail detail : details) {
+            boolean taken = stockLedgerService.decrease(detail.getProduct(), detail.getQuantity(),
+                    StockMovement.Type.SALE, "ORDER", order.getOrder_id(), email,
+                    "Bán hàng đơn " + order.getOrderCode());
+            if (!taken) {
+                throw new AppException(ErrorCode.OUT_OF_STOCK);
+            }
+        }
     }
 
     private Order buildOrder(Users user, CreateOrderDTO request, BigDecimal subtotal, BigDecimal discount) {
@@ -236,6 +252,10 @@ public class OrderServiceImpl implements OrderService {
         order.setReceiverName(request.getReceiverName().trim());
         order.setReceiverPhone(request.getReceiverPhone());
         order.setShippingAddress(request.getShippingAddress().trim());
+        order.setSource(Order.Source.WEB);
+        order.setCustomerName(request.getReceiverName().trim());
+        order.setCustomerPhone(request.getReceiverPhone());
+        order.setDepositAmount(BigDecimal.ZERO);
         order.setShippingFee(fee);
         // Tổng = tiền hàng - giảm giá + phí ship (phí ship không được giảm)
         order.setDiscountAmount(discount);

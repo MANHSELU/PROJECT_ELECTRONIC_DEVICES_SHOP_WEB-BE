@@ -31,7 +31,9 @@ public class OrderExpirationService {
         List<Order> expiredOrders = orderRepository.findByStatusAndPaymentMethodAndPaymentStatusAndCreatedAtBefore(
                 Order.Status.PENDING, method, Order.PaymentStatus.UNPAID, limit);
         for (Order order : expiredOrders) {
-            // Mỗi đơn hủy trong một transaction riêng, lỗi một đơn không ảnh hưởng đơn khác
+            if (order.getSource() == Order.Source.STAFF) {
+                continue;
+            }
             try {
                 orderCancelService.cancelOrder(order.getOrder_id(), "system", note);
             } catch (Exception ex) {

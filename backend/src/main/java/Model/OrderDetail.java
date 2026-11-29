@@ -1,6 +1,8 @@
 package Model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 
@@ -19,6 +21,26 @@ public class OrderDetail {
     private int quantity;
     @Column(name = "price", precision = 15, scale = 2)
     private BigDecimal price;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "line_type", length = 20)
+    private LineType lineType = LineType.STOCK;
+    @Column(name = "name")
+    private String name;
+    @Column(name = "spec", length = 2000)
+    private String spec;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "fulfillment", length = 20)
+    private Fulfillment fulfillment = Fulfillment.RESERVED;
+
+    public enum LineType {
+        STOCK, CUSTOM
+    }
+
+    public enum Fulfillment {
+        RESERVED, TO_ORDER, ARRIVED
+    }
 
     public OrderDetail() {
     }
@@ -63,4 +85,35 @@ public class OrderDetail {
         this.price = price;
     }
 
+    public LineType getLineType() {
+        return lineType;
+    }
+
+    public void setLineType(LineType lineType) {
+        this.lineType = lineType;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getSpec() {
+        return spec;
+    }
+
+    public void setSpec(String spec) {
+        this.spec = spec;
+    }
+
+    public Fulfillment getFulfillment() {
+        return fulfillment;
+    }
+
+    public void setFulfillment(Fulfillment fulfillment) {
+        this.fulfillment = fulfillment;
+    }
 }

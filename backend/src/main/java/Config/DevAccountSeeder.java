@@ -8,9 +8,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-// Tạo 2 tài khoản mẫu để thử nghiệm. CHỈ chạy khi bật profile "dev".
-// Admin:  admin@shop.local  / Admin@123
-// Member: member@shop.local / Member@123
 @Component
 @Profile("dev")
 public class DevAccountSeeder implements CommandLineRunner {
@@ -23,6 +20,8 @@ public class DevAccountSeeder implements CommandLineRunner {
     public void run(String... args) {
         createUserIfMissing("Admin Demo", "admin@shop.local", "Admin@123", Users.Role.ADMIN);
         createUserIfMissing("Member Demo", "member@shop.local", "Member@123", Users.Role.MEMBER);
+        createUserIfMissing("Sale Demo", "sale@shop.local", "Sale@123", Users.Role.SALE);
+        createUserIfMissing("Tech Demo", "tech@shop.local", "Tech@123", Users.Role.TECHNICIAN);
     }
 
     // Chỉ tạo khi email chưa tồn tại

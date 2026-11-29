@@ -3,11 +3,13 @@ package Model;
 import java.math.BigDecimal;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
+@DynamicUpdate
 @Table(indexes = {
         @Index(name = "idx_products_part_number", columnList = "part_number"),
         @Index(name = "idx_products_manufacturer", columnList = "manufacturer")

@@ -11,28 +11,31 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/vouchers")
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminVoucherController {
     @Autowired
     private VoucherService voucherService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
     public ResponseEntity<VoucherPageDTO> getVouchers(@RequestParam(defaultValue = "0") int page,
                                                       @RequestParam(defaultValue = "20") int size) {
         return ResponseEntity.ok(voucherService.getVouchers(page, size));
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<VoucherDTO> createVoucher(@RequestBody VoucherRequestDTO request) {
         return ResponseEntity.status(201).body(voucherService.createVoucher(request));
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<VoucherDTO> updateVoucher(@PathVariable int id, @RequestBody VoucherRequestDTO request) {
         return ResponseEntity.ok(voucherService.updateVoucher(id, request));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteVoucher(@PathVariable int id) {
         voucherService.deleteVoucher(id);
         return ResponseEntity.noContent().build();

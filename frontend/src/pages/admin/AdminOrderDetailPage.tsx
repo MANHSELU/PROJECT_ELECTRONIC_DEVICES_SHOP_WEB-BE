@@ -19,15 +19,27 @@ function getPaymentMethodText(method: string): string {
   if (method === 'VNPAY') {
     return 'VNPay'
   }
+  if (method === 'CASH') {
+    return 'Tiền mặt tại cửa hàng'
+  }
   return method
 }
 
 function getNextStatuses(status: OrderStatus): OrderStatus[] {
   if (status === 'PENDING') {
-    return ['CONFIRMED', 'CANCELLED']
+    return ['READY', 'CANCELLED']
   }
-  if (status === 'CONFIRMED') {
-    return ['SHIPPING', 'CANCELLED']
+  if (status === 'WAITING_STOCK') {
+    return ['WAITING_ASSEMBLY', 'READY', 'CANCELLED']
+  }
+  if (status === 'WAITING_ASSEMBLY') {
+    return ['ASSEMBLING', 'CANCELLED']
+  }
+  if (status === 'ASSEMBLING') {
+    return ['READY', 'WAITING_STOCK', 'CANCELLED']
+  }
+  if (status === 'READY') {
+    return ['SHIPPING', 'DELIVERED', 'CANCELLED']
   }
   if (status === 'SHIPPING') {
     return ['DELIVERED']

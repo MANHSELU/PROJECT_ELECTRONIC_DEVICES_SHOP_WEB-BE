@@ -45,7 +45,7 @@ import java.time.LocalDateTime;
         private Integer otp_attempts = 0;
 
         public enum Role {
-            GUEST, MEMBER, ADMIN
+            GUEST, MEMBER, ADMIN, SALE, TECHNICIAN
         }
         public enum Status{
             ACTIVE,BANNED

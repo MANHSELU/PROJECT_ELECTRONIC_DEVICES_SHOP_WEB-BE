@@ -7,8 +7,17 @@ function getBadgeInfo(value: string): BadgeInfo {
   if (value === 'PENDING') {
     return { label: 'Chờ xác nhận', colorClass: 'border-warning text-warning' }
   }
-  if (value === 'CONFIRMED') {
-    return { label: 'Đã xác nhận', colorClass: 'border-info text-info' }
+  if (value === 'WAITING_STOCK') {
+    return { label: 'Chờ hàng về', colorClass: 'border-warning text-warning' }
+  }
+  if (value === 'WAITING_ASSEMBLY') {
+    return { label: 'Chờ lắp ráp', colorClass: 'border-warning text-warning' }
+  }
+  if (value === 'ASSEMBLING') {
+    return { label: 'Đang lắp ráp', colorClass: 'border-info text-info' }
+  }
+  if (value === 'READY') {
+    return { label: 'Sẵn sàng giao', colorClass: 'border-info text-info' }
   }
   if (value === 'SHIPPING') {
     return { label: 'Đang giao', colorClass: 'border-info text-info' }

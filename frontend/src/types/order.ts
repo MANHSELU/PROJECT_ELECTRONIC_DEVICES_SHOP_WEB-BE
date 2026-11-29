@@ -1,5 +1,5 @@
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED'
-export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'VNPAY'
+export type OrderStatus = 'PENDING' | 'WAITING_STOCK' | 'WAITING_ASSEMBLY' | 'ASSEMBLING' | 'READY' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED'
+export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'VNPAY' | 'CASH'
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED'
 
 export interface OrderItem {

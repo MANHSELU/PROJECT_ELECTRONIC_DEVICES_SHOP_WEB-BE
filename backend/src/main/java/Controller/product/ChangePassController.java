@@ -26,7 +26,7 @@ public class ChangePassController {
     private UserRepository userRepository;
 
     @PatchMapping("/changePass")
-    @PreAuthorize("hasAnyRole('MEMBER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MEMBER','ADMIN','SALE','TECHNICIAN')")
     public ResponseEntity<?> changePassController(Authentication authentication, @RequestBody ChangePassDTO changePassDTO) {
         try {
             String email = (String) authentication.getPrincipal();

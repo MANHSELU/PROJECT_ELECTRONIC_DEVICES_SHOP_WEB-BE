@@ -5,22 +5,28 @@ import DTO.AdminProductPageDTO;
 import DTO.AdminProductRequestDTO;
 import DTO.PriceTierDTO;
 import DTO.ProductAttributeDTO;
+import DTO.StockAdjustDTO;
+import DTO.StockMovementDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.AdminProductService;
 import Interface.ImageService;
+import Interface.StockLedgerService;
 import Mapper.AdminProductMapper;
 import Mapper.PriceTierMapper;
+import Mapper.StockMovementMapper;
 import Model.Category;
 import Model.Images;
 import Model.PriceTier;
 import Model.ProductAttribute;
 import Model.Products;
+import Model.StockMovement;
 import Repository.category.CategoryRepository;
 import Repository.product.ImgRepository;
 import Repository.product.PriceTierRepository;
 import Repository.product.ProductAttributeRepository;
 import Repository.product.ProductRepository;
+import Repository.product.StockMovementRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -53,6 +59,12 @@ public class AdminProductServiceImpl implements AdminProductService {
     private PriceTierRepository priceTierRepository;
     @Autowired
     private PriceTierMapper priceTierMapper;
+    @Autowired
+    private StockLedgerService stockLedgerService;
+    @Autowired
+    private StockMovementRepository stockMovementRepository;
+    @Autowired
+    private StockMovementMapper stockMovementMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -89,7 +101,7 @@ public class AdminProductServiceImpl implements AdminProductService {
 
     @Override
     @Transactional
-    public AdminProductDTO createProduct(AdminProductRequestDTO data, MultipartFile[] images) {
+    public AdminProductDTO createProduct(AdminProductRequestDTO data, MultipartFile[] images, String actorEmail) {
         // Kiểm tra dữ liệu và ảnh trước khi ghi gì vào database
         validator.validateForCreate(data);
         List<MultipartFile> files = validator.keepRealFiles(images);
@@ -101,11 +113,12 @@ public class AdminProductServiceImpl implements AdminProductService {
         if (productRepository.existsBySku(data.getSku().trim())) {
             throw new AppException(ErrorCode.PRODUCT_SKU_DUPLICATED);
         }
-        // Tạo sản phẩm, thông số rồi tải ảnh (ảnh lỗi thì cả giao dịch bị hủy)
         Products product = new Products();
         applySentFields(product, data, category);
+        product.setQuantity(data.getQuantity());
         validator.checkTiersBelowBasePrice(data.getPriceTiers(), product.getProduct_price());
         productRepository.save(product);
+        stockLedgerService.recordInitialStock(product, actorEmail);
         saveAttributes(product, data.getAttributes());
         saveTiers(product, data.getPriceTiers());
         imageService.uploadImagesOrFail(toArray(files), product);
@@ -114,8 +127,10 @@ public class AdminProductServiceImpl implements AdminProductService {
 
     @Override
     @Transactional
-    public AdminProductDTO updateProduct(int id, AdminProductRequestDTO data, MultipartFile[] images) {
-        // Kiểm tra dữ liệu và ảnh trước khi sửa
+    public AdminProductDTO updateProduct(int id, AdminProductRequestDTO data, MultipartFile[] images, boolean isAdmin) {
+        if (!isAdmin) {
+            checkFieldsAllowedForSale(data);
+        }
         validator.validateSentFields(data);
         Products product = findProduct(id);
         List<MultipartFile> files = validator.keepRealFiles(images);
@@ -169,6 +184,43 @@ public class AdminProductServiceImpl implements AdminProductService {
         String publicId = image.getPublic_image_url();
         imgRepository.delete(image);
         imageService.deleteFromCloudinary(publicId);
+    }
+
+    @Override
+    @Transactional
+    public StockMovementDTO adjustStock(int id, StockAdjustDTO request, String actorEmail) {
+        Products product = findProduct(id);
+        if (request == null || request.getReason() == null || request.getReason().trim().isEmpty()) {
+            throw new AppException(ErrorCode.STOCK_ADJUST_REASON_REQUIRED);
+        }
+        if (request.getQuantityChange() == null || request.getQuantityChange() == 0) {
+            throw new AppException(ErrorCode.STOCK_CHANGE_INVALID);
+        }
+        int change = request.getQuantityChange();
+        String reason = request.getReason().trim();
+        if (change > 0) {
+            stockLedgerService.increase(product, change, StockMovement.Type.ADJUSTMENT, "PRODUCT", id, actorEmail, reason);
+        } else {
+            boolean taken = stockLedgerService.decrease(product, -change, StockMovement.Type.ADJUSTMENT, "PRODUCT", id,
+                    actorEmail, reason);
+            if (!taken) {
+                throw new AppException(ErrorCode.STOCK_ADJUST_NEGATIVE);
+            }
+        }
+        Page<StockMovement> latest = stockMovementRepository.findPageOfProduct(id, PageRequest.of(0, 1));
+        return stockMovementMapper.toDTO(latest.getContent().get(0));
+    }
+
+    private void checkFieldsAllowedForSale(AdminProductRequestDTO data) {
+        if (data == null) {
+            return;
+        }
+        if (data.getPrice() != null || data.getPriceTiers() != null || data.getIsActive() != null) {
+            throw new AppException(ErrorCode.PRODUCT_FIELD_FORBIDDEN);
+        }
+        if (data.getCategoryId() != null || data.getSku() != null) {
+            throw new AppException(ErrorCode.PRODUCT_FIELD_FORBIDDEN);
+        }
     }
 
     private Products findProduct(int id) {
@@ -233,9 +285,6 @@ public class AdminProductServiceImpl implements AdminProductService {
     private void applySentNumbers(Products product, AdminProductRequestDTO data) {
         if (data.getPrice() != null) {
             product.setProduct_price(data.getPrice());
-        }
-        if (data.getQuantity() != null) {
-            product.setQuantity(data.getQuantity());
         }
         if (data.getMinOrderQty() != null) {
             product.setMin_order_qty(data.getMinOrderQty());

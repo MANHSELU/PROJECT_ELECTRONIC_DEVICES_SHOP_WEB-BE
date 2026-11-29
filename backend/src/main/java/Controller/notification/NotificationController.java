@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/notifications")
-@PreAuthorize("hasAnyRole('MEMBER','ADMIN')")
+@PreAuthorize("hasAnyRole('MEMBER','ADMIN','SALE','TECHNICIAN')")
 public class NotificationController {
     @Autowired
     private NotificationService notificationService;
