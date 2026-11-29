@@ -94,7 +94,8 @@ public enum ErrorCode {
     VOUCHER_NOT_FOUND(18001, "Không tìm thấy mã giảm giá", HttpStatus.NOT_FOUND),
     VOUCHER_INVALID(18002, "Thông tin mã giảm giá không hợp lệ", HttpStatus.BAD_REQUEST),
     VOUCHER_CODE_EXISTS(18003, "Mã giảm giá đã tồn tại", HttpStatus.CONFLICT),
-    VOUCHER_NOT_APPLICABLE(18004, "Mã giảm giá không thể áp dụng cho đơn hàng này", HttpStatus.BAD_REQUEST);
+    VOUCHER_NOT_APPLICABLE(18004, "Mã giảm giá không thể áp dụng cho đơn hàng này", HttpStatus.BAD_REQUEST),
+    LATEST_REVIEW_LIMIT_INVALID(19000, "limit phải từ 1 đến 12", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

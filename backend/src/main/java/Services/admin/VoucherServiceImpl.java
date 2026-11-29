@@ -1,5 +1,6 @@
 package Services.admin;
 
+import DTO.ActiveVoucherDTO;
 import DTO.VoucherDTO;
 import DTO.VoucherPageDTO;
 import DTO.VoucherRequestDTO;
@@ -19,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class VoucherServiceImpl implements VoucherService {
@@ -26,6 +29,18 @@ public class VoucherServiceImpl implements VoucherService {
     private VoucherRepository voucherRepository;
     @Autowired
     private VoucherMapper voucherMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ActiveVoucherDTO> getActiveVouchers() {
+        LocalDateTime now = LocalDateTime.now();
+        List<Voucher> vouchers = voucherRepository.findActiveVouchers(now, PageRequest.of(0, 6));
+        List<ActiveVoucherDTO> result = new ArrayList<>();
+        for (Voucher voucher : vouchers) {
+            result.add(voucherMapper.toActiveDTO(voucher));
+        }
+        return result;
+    }
 
     @Override
     @Transactional(readOnly = true)

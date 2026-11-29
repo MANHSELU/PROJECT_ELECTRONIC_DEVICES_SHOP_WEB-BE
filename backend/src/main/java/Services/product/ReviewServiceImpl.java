@@ -1,5 +1,6 @@
 package Services.product;
 
+import DTO.LatestReviewDTO;
 import DTO.ReviewDTO;
 import DTO.ReviewItemDTO;
 import DTO.ReviewPageDTO;
@@ -22,6 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ReviewServiceImpl implements ReviewService {
@@ -102,6 +105,20 @@ public class ReviewServiceImpl implements ReviewService {
     public void deleteReview(String email, int reviewId) {
         Reviews review = findOwnReview(email, reviewId);
         reviewRepository.delete(review);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LatestReviewDTO> getLatestReviews(int limit) {
+        if (limit < 1 || limit > 12) {
+            throw new AppException(ErrorCode.LATEST_REVIEW_LIMIT_INVALID);
+        }
+        List<Reviews> reviews = reviewRepository.findLatestGoodReviews(PageRequest.of(0, limit));
+        List<LatestReviewDTO> result = new ArrayList<>();
+        for (Reviews review : reviews) {
+            result.add(reviewMapper.toLatestDTO(review));
+        }
+        return result;
     }
 
     // Lấy đánh giá và kiểm tra đúng chủ sở hữu

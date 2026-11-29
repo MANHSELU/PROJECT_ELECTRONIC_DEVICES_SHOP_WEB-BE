@@ -1,5 +1,6 @@
 package Mapper;
 
+import DTO.LatestReviewDTO;
 import DTO.ReviewItemDTO;
 import DTO.ReviewPageDTO;
 import Model.Reviews;
@@ -38,6 +39,18 @@ public class ReviewMapper {
         dto.setSize(page.getSize());
         dto.setTotalElements(page.getTotalElements());
         dto.setTotalPages(page.getTotalPages());
+        return dto;
+    }
+
+    public LatestReviewDTO toLatestDTO(Reviews review) {
+        LatestReviewDTO dto = new LatestReviewDTO();
+        dto.setReviewId(review.getReview_id());
+        dto.setRating(review.getRating());
+        dto.setComment(review.getComment());
+        dto.setUserName(review.getUser().getUser_name());
+        dto.setProductId(review.getProduct().getProduct_id());
+        dto.setProductName(review.getProduct().getProduct_name());
+        dto.setCreatedAt(review.getCreateAt());
         return dto;
     }
 }
