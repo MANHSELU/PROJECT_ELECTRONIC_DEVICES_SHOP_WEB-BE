@@ -19,7 +19,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin/assembly', label: 'Hàng chờ lắp ráp', roles: ['ADMIN', 'SALE', 'TECHNICIAN'], ready: false, end: false },
   { to: '/admin/products', label: 'Sản phẩm', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/stock-receipts', label: 'Phiếu nhập', roles: ['ADMIN', 'SALE'], ready: false, end: false },
-  { to: '/admin/suppliers', label: 'Nhà cung cấp', roles: ['ADMIN', 'SALE'], ready: false, end: false },
+  { to: '/admin/suppliers', label: 'Nhà cung cấp', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/categories', label: 'Danh mục', roles: ['ADMIN'], ready: true, end: false },
   { to: '/admin/users', label: 'Người dùng', roles: ['ADMIN'], ready: true, end: false },
   { to: '/admin/messages', label: 'Tin nhắn', roles: ['ADMIN', 'SALE'], ready: true, end: false },

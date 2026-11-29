@@ -12,6 +12,7 @@ import AdminProductFormPage from './pages/admin/AdminProductFormPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminReviewsPage from './pages/admin/AdminReviewsPage'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage'
+import AdminSuppliersPage from './pages/admin/AdminSuppliersPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminVouchersPage from './pages/admin/AdminVouchersPage'
 import RequireLogin from './components/RequireLogin'
@@ -87,6 +88,7 @@ export default function App() {
         <Route path="reviews" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminReviewsPage /></RequireRole>} />
         <Route path="vouchers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminVouchersPage /></RequireRole>} />
         <Route path="settings" element={<RequireRole roles={['ADMIN']}><AdminSettingsPage /></RequireRole>} />
+        <Route path="suppliers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminSuppliersPage /></RequireRole>} />
       </Route>
     </Routes>
   )
