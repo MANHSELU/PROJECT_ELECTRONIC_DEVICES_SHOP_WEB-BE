@@ -104,7 +104,7 @@ export default function AdminLayout() {
           </div>
           <div className="flex items-center gap-3 text-sm">
             <NotificationBell />
-            <ThemeToggle className="text-heading hover:bg-soft" />
+            <ThemeToggle className="icon-button" />
             <span className="hidden text-muted sm:inline">{user ? user.userName : ''}</span>
             <button type="button" onClick={handleLogout} className="font-display font-semibold tracking-wide text-heading hover:text-brand">
               Đăng xuất
