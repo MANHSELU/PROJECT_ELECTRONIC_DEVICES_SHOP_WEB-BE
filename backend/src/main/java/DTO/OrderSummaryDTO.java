@@ -15,6 +15,10 @@ public class OrderSummaryDTO {
     private String receiverPhone;
     private BigDecimal totalPrice;
     private LocalDateTime createdAt;
+    private Order.Source source;
+    private String customerName;
+    private String customerPhone;
+    private boolean needsAssembly;
 
     public OrderSummaryDTO() {
     }
@@ -89,5 +93,37 @@ public class OrderSummaryDTO {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Order.Source getSource() {
+        return source;
+    }
+
+    public void setSource(Order.Source source) {
+        this.source = source;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getCustomerPhone() {
+        return customerPhone;
+    }
+
+    public void setCustomerPhone(String customerPhone) {
+        this.customerPhone = customerPhone;
+    }
+
+    public boolean isNeedsAssembly() {
+        return needsAssembly;
+    }
+
+    public void setNeedsAssembly(boolean needsAssembly) {
+        this.needsAssembly = needsAssembly;
     }
 }

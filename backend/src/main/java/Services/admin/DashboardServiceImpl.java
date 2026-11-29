@@ -53,7 +53,7 @@ public class DashboardServiceImpl implements DashboardService {
     private List<DashboardDTO.DailyRevenue> buildRevenueByDay(LocalDate startDate, int days,
                                                                LocalDateTime from, LocalDateTime to) {
         List<Order> orders = dashboardRepository.findRevenueOrders(from, to,
-                Order.PaymentStatus.PAID, Order.PaymentMethod.COD, Order.Status.DELIVERED);
+                Order.PaymentStatus.PAID, Order.PaymentMethod.COD, Order.PaymentMethod.CASH, Order.Status.DELIVERED);
         List<DashboardDTO.DailyRevenue> result = new ArrayList<>();
         // Duyệt từng ngày để ngày không có đơn vẫn có dòng 0
         for (int i = 0; i < days; i++) {
@@ -89,7 +89,7 @@ public class DashboardServiceImpl implements DashboardService {
     // Tổng doanh thu và tổng đơn tính trên toàn bộ thời gian
     private DashboardDTO.Totals buildTotals(LocalDateTime from) {
         List<Order> paidOrders = dashboardRepository.findAllRevenueOrders(
-                Order.PaymentStatus.PAID, Order.PaymentMethod.COD, Order.Status.DELIVERED);
+                Order.PaymentStatus.PAID, Order.PaymentMethod.COD, Order.PaymentMethod.CASH, Order.Status.DELIVERED);
         BigDecimal totalRevenue = BigDecimal.ZERO;
         for (Order order : paidOrders) {
             totalRevenue = totalRevenue.add(order.getTotal_price());

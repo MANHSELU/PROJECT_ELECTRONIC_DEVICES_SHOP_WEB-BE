@@ -8,6 +8,7 @@ import DTO.OrderSummaryDTO;
 import Model.Order;
 import Model.OrderDetail;
 import Model.OrderStatusHistory;
+import Util.OrderEmailTemplate;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
@@ -42,7 +43,48 @@ public class OrderMapper {
         dto.setCreatedAt(order.getCreatedAt());
         dto.setItems(toDetailDTOList(order.getOrderDetails()));
         dto.setHistory(toHistoryDTOList(historyList));
+        dto.setSource(order.getSource());
+        dto.setCustomerName(order.getCustomerName());
+        dto.setCustomerPhone(order.getCustomerPhone());
+        BigDecimal deposit = order.getDepositAmount();
+        if (deposit == null) {
+            deposit = BigDecimal.ZERO;
+        }
+        dto.setDepositAmount(deposit);
+        dto.setRemaining(calculateRemaining(order, deposit));
+        dto.setNeedsAssembly(order.isNeedsAssembly());
+        dto.setPickupAtStore(order.isPickupAtStore());
+        dto.setNote(order.getNote());
+        if (order.getQuote() != null) {
+            dto.setQuoteId(order.getQuote().getId());
+            dto.setQuoteCode(order.getQuote().getQuoteCode());
+        }
+        if (order.getCreatedBy() != null) {
+            dto.setCreatedByName(order.getCreatedBy().getUser_name());
+        }
+        if (order.getAssignedTechnician() != null) {
+            dto.setAssignedTechnicianId(order.getAssignedTechnician().getUser_id());
+            dto.setAssignedTechnicianName(order.getAssignedTechnician().getUser_name());
+        }
+        dto.setAssemblyNote(order.getAssemblyNote());
+        dto.setAssemblyStartedAt(order.getAssemblyStartedAt());
+        dto.setAssemblyFinishedAt(order.getAssemblyFinishedAt());
         return dto;
+    }
+
+    private BigDecimal calculateRemaining(Order order, BigDecimal deposit) {
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal total = order.getTotal_price();
+        if (total == null) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal remaining = total.subtract(deposit);
+        if (remaining.compareTo(BigDecimal.ZERO) < 0) {
+            return BigDecimal.ZERO;
+        }
+        return remaining;
     }
 
     public OrderSummaryDTO toSummaryDTO(Order order) {
@@ -56,6 +98,10 @@ public class OrderMapper {
         dto.setReceiverPhone(order.getReceiverPhone());
         dto.setTotalPrice(order.getTotal_price());
         dto.setCreatedAt(order.getCreatedAt());
+        dto.setSource(order.getSource());
+        dto.setCustomerName(order.getCustomerName());
+        dto.setCustomerPhone(order.getCustomerPhone());
+        dto.setNeedsAssembly(order.isNeedsAssembly());
         return dto;
     }
 
@@ -80,8 +126,16 @@ public class OrderMapper {
         }
         for (OrderDetail detail : details) {
             OrderDetailDTO dto = new OrderDetailDTO();
-            dto.setProductId(detail.getProduct().getProduct_id());
-            dto.setProductName(detail.getProduct().getProduct_name());
+            dto.setOrderDetailId(detail.getOrderDetail_id());
+            if (detail.getProduct() != null) {
+                dto.setProductId(detail.getProduct().getProduct_id());
+            }
+            String name = OrderEmailTemplate.lineName(detail);
+            dto.setProductName(name);
+            dto.setName(name);
+            dto.setSpec(detail.getSpec());
+            dto.setLineType(detail.getLineType());
+            dto.setFulfillment(detail.getFulfillment());
             dto.setQuantity(detail.getQuantity());
             dto.setPrice(detail.getPrice());
             dto.setLineTotal(detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())));

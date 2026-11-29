@@ -24,6 +24,22 @@ public class OrderDTO {
     private LocalDateTime createdAt;
     private List<OrderDetailDTO> items;
     private List<OrderHistoryDTO> history;
+    private Order.Source source;
+    private String customerName;
+    private String customerPhone;
+    private BigDecimal depositAmount;
+    private BigDecimal remaining;
+    private boolean needsAssembly;
+    private boolean pickupAtStore;
+    private String note;
+    private Integer quoteId;
+    private String quoteCode;
+    private String createdByName;
+    private Integer assignedTechnicianId;
+    private String assignedTechnicianName;
+    private String assemblyNote;
+    private LocalDateTime assemblyStartedAt;
+    private LocalDateTime assemblyFinishedAt;
 
     public OrderDTO() {
     }
@@ -162,5 +178,133 @@ public class OrderDTO {
 
     public void setHistory(List<OrderHistoryDTO> history) {
         this.history = history;
+    }
+
+    public Order.Source getSource() {
+        return source;
+    }
+
+    public void setSource(Order.Source source) {
+        this.source = source;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getCustomerPhone() {
+        return customerPhone;
+    }
+
+    public void setCustomerPhone(String customerPhone) {
+        this.customerPhone = customerPhone;
+    }
+
+    public BigDecimal getDepositAmount() {
+        return depositAmount;
+    }
+
+    public void setDepositAmount(BigDecimal depositAmount) {
+        this.depositAmount = depositAmount;
+    }
+
+    public BigDecimal getRemaining() {
+        return remaining;
+    }
+
+    public void setRemaining(BigDecimal remaining) {
+        this.remaining = remaining;
+    }
+
+    public boolean isNeedsAssembly() {
+        return needsAssembly;
+    }
+
+    public void setNeedsAssembly(boolean needsAssembly) {
+        this.needsAssembly = needsAssembly;
+    }
+
+    public boolean isPickupAtStore() {
+        return pickupAtStore;
+    }
+
+    public void setPickupAtStore(boolean pickupAtStore) {
+        this.pickupAtStore = pickupAtStore;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public Integer getQuoteId() {
+        return quoteId;
+    }
+
+    public void setQuoteId(Integer quoteId) {
+        this.quoteId = quoteId;
+    }
+
+    public String getQuoteCode() {
+        return quoteCode;
+    }
+
+    public void setQuoteCode(String quoteCode) {
+        this.quoteCode = quoteCode;
+    }
+
+    public String getCreatedByName() {
+        return createdByName;
+    }
+
+    public void setCreatedByName(String createdByName) {
+        this.createdByName = createdByName;
+    }
+
+    public Integer getAssignedTechnicianId() {
+        return assignedTechnicianId;
+    }
+
+    public void setAssignedTechnicianId(Integer assignedTechnicianId) {
+        this.assignedTechnicianId = assignedTechnicianId;
+    }
+
+    public String getAssignedTechnicianName() {
+        return assignedTechnicianName;
+    }
+
+    public void setAssignedTechnicianName(String assignedTechnicianName) {
+        this.assignedTechnicianName = assignedTechnicianName;
+    }
+
+    public String getAssemblyNote() {
+        return assemblyNote;
+    }
+
+    public void setAssemblyNote(String assemblyNote) {
+        this.assemblyNote = assemblyNote;
+    }
+
+    public LocalDateTime getAssemblyStartedAt() {
+        return assemblyStartedAt;
+    }
+
+    public void setAssemblyStartedAt(LocalDateTime assemblyStartedAt) {
+        this.assemblyStartedAt = assemblyStartedAt;
+    }
+
+    public LocalDateTime getAssemblyFinishedAt() {
+        return assemblyFinishedAt;
+    }
+
+    public void setAssemblyFinishedAt(LocalDateTime assemblyFinishedAt) {
+        this.assemblyFinishedAt = assemblyFinishedAt;
     }
 }

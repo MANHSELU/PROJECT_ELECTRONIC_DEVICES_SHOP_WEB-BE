@@ -130,6 +130,16 @@ public class OrderEmailTemplate {
         return "<p style='color:#999999;font-size:12px;'>Email tự động, vui lòng không trả lời.</p></div></div>";
     }
 
+    public static String lineName(OrderDetail detail) {
+        if (detail.getName() != null && !detail.getName().trim().isEmpty()) {
+            return detail.getName();
+        }
+        if (detail.getProduct() != null) {
+            return detail.getProduct().getProduct_name();
+        }
+        return "";
+    }
+
     private static String buildItemsTable(Order order) {
         StringBuilder table = new StringBuilder();
         table.append("<table style='width:100%;border-collapse:collapse;'>");
@@ -137,7 +147,11 @@ public class OrderEmailTemplate {
         table.append("<th>SL</th><th align='right'>Đơn giá</th></tr>");
         if (order.getOrderDetails() != null) {
             for (OrderDetail detail : order.getOrderDetails()) {
-                table.append("<tr><td>").append(escape(detail.getProduct().getProduct_name())).append("</td>");
+                table.append("<tr><td>").append(escape(lineName(detail)));
+                if (detail.getSpec() != null && !detail.getSpec().trim().isEmpty()) {
+                    table.append("<br><small>").append(escape(detail.getSpec())).append("</small>");
+                }
+                table.append("</td>");
                 table.append("<td align='center'>").append(detail.getQuantity()).append("</td>");
                 table.append("<td align='right'>").append(formatMoney(detail.getPrice())).append("</td></tr>");
             }
@@ -149,6 +163,12 @@ public class OrderEmailTemplate {
     }
 
     private static String buildReceiverInfo(Order order) {
+        if (order.isPickupAtStore()) {
+            return "<p><b>Thông tin nhận hàng</b><br>"
+                    + "Người nhận: " + escape(order.getReceiverName()) + "<br>"
+                    + "Điện thoại: " + escape(order.getReceiverPhone()) + "<br>"
+                    + "Nhận tại cửa hàng</p>";
+        }
         return "<p><b>Thông tin nhận hàng</b><br>"
                 + "Người nhận: " + escape(order.getReceiverName()) + "<br>"
                 + "Điện thoại: " + escape(order.getReceiverPhone()) + "<br>"

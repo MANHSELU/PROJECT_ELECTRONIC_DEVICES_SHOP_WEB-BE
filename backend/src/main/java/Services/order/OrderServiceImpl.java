@@ -124,6 +124,9 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderDTO cancelMyOrder(String email, int orderId) {
         Order order = findOwnOrder(email, orderId);
+        if (order.getSource() == Order.Source.STAFF) {
+            throw new AppException(ErrorCode.ORDER_CANNOT_CANCEL);
+        }
         if (order.getStatus() != Order.Status.PENDING) {
             throw new AppException(ErrorCode.ORDER_CANNOT_CANCEL);
         }
@@ -296,7 +299,7 @@ public class OrderServiceImpl implements OrderService {
     private Order findOwnOrder(String email, int orderId) {
         Users user = findUser(email);
         Order order = orderRepository.findById(orderId).orElse(null);
-        if (order == null || order.getUsers().getUser_id() != user.getUser_id()) {
+        if (order == null || order.getUsers() == null || order.getUsers().getUser_id() != user.getUser_id()) {
             throw new AppException(ErrorCode.ORDER_NOT_FOUND);
         }
         return order;

@@ -202,7 +202,7 @@ public class VnpayServiceImpl implements VnpayService {
     private Order findOwnOrder(String email, int orderId) {
         Users user = userRepository.findByEmail(email);
         Order order = orderRepository.findById(orderId).orElse(null);
-        if (user == null || order == null || order.getUsers().getUser_id() != user.getUser_id()) {
+        if (user == null || order == null || order.getUsers() == null || order.getUsers().getUser_id() != user.getUser_id()) {
             throw new AppException(ErrorCode.ORDER_NOT_FOUND);
         }
         return order;

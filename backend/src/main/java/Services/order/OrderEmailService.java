@@ -21,13 +21,15 @@ public class OrderEmailService {
 
     // Gọi sau khi đặt hàng thành công
     public void sendOrderCreated(Order order) {
-        try {
-            String to = order.getUsers().getEmail();
-            String subject = OrderEmailTemplate.buildCreatedSubject(shopName, order);
-            String body = OrderEmailTemplate.buildCreatedBody(shopName, order);
-            emailService.sendHtmlAsync(to, subject, body);
-        } catch (Exception ex) {
-            System.out.println("Không dựng được email đặt hàng: " + ex.getMessage());
+        if (hasCustomerEmail(order)) {
+            try {
+                String to = order.getUsers().getEmail();
+                String subject = OrderEmailTemplate.buildCreatedSubject(shopName, order);
+                String body = OrderEmailTemplate.buildCreatedBody(shopName, order);
+                emailService.sendHtmlAsync(to, subject, body);
+            } catch (Exception ex) {
+                System.out.println("Không dựng được email đặt hàng: " + ex.getMessage());
+            }
         }
         createOrderNotifications(order);
     }
@@ -36,9 +38,14 @@ public class OrderEmailService {
     private void createOrderNotifications(Order order) {
         try {
             int orderId = order.getOrder_id();
-            String title = "Đặt hàng thành công";
-            String message = "Đơn hàng #" + orderId + " của bạn đã được tạo.";
-            notificationService.notifyUser(order.getUsers(), title, message, "/orders/" + orderId);
+            if (order.getUsers() != null) {
+                String title = "Đặt hàng thành công";
+                String message = "Đơn hàng #" + orderId + " của bạn đã được tạo.";
+                notificationService.notifyUser(order.getUsers(), title, message, "/orders/" + orderId);
+            }
+            if (order.getSource() == Order.Source.STAFF) {
+                return;
+            }
             String adminTitle = "Có đơn hàng mới";
             String adminMessage = "Đơn hàng #" + orderId + " vừa được tạo.";
             notificationService.notifyAllAdmins(adminTitle, adminMessage, "/admin/orders/" + orderId);
@@ -49,19 +56,24 @@ public class OrderEmailService {
 
     // Gọi sau khi đổi trạng thái (xác nhận, giao, hủy...)
     public void sendStatusChanged(Order order, String reason) {
-        try {
-            String to = order.getUsers().getEmail();
-            String subject = OrderEmailTemplate.buildStatusSubject(shopName, order);
-            String body = OrderEmailTemplate.buildStatusBody(shopName, order, reason);
-            emailService.sendHtmlAsync(to, subject, body);
-        } catch (Exception ex) {
-            System.out.println("Không dựng được email trạng thái đơn: " + ex.getMessage());
+        if (hasCustomerEmail(order)) {
+            try {
+                String to = order.getUsers().getEmail();
+                String subject = OrderEmailTemplate.buildStatusSubject(shopName, order);
+                String body = OrderEmailTemplate.buildStatusBody(shopName, order, reason);
+                emailService.sendHtmlAsync(to, subject, body);
+            } catch (Exception ex) {
+                System.out.println("Không dựng được email trạng thái đơn: " + ex.getMessage());
+            }
         }
         createStatusNotification(order);
     }
 
     // Thông báo trong web: đơn đổi trạng thái hoặc bị hủy thì báo cho khách
     private void createStatusNotification(Order order) {
+        if (order.getUsers() == null) {
+            return;
+        }
         try {
             int orderId = order.getOrder_id();
             String title = "Đơn hàng được cập nhật";
@@ -70,5 +82,13 @@ public class OrderEmailService {
         } catch (Exception ex) {
             System.out.println("Không tạo được thông báo trạng thái đơn: " + ex.getMessage());
         }
+    }
+
+    private boolean hasCustomerEmail(Order order) {
+        if (order.getUsers() == null) {
+            return false;
+        }
+        String email = order.getUsers().getEmail();
+        return email != null && !email.trim().isEmpty();
     }
 }

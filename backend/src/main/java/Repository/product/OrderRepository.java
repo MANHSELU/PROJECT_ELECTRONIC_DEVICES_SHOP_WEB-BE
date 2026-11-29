@@ -6,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -24,4 +26,10 @@ public interface OrderRepository extends JpaRepository<Order, Integer>, JpaSpeci
     List<Order> findByStatusAndPaymentMethodAndPaymentStatusAndCreatedAtBefore(
             Order.Status status, Order.PaymentMethod paymentMethod,
             Order.PaymentStatus paymentStatus, LocalDateTime createdAt);
+
+    @Query("select count(o) from Order o where o.status in :statuses")
+    long countByStatuses(@Param("statuses") List<Order.Status> statuses);
+
+    @Query("select count(o) from Order o where o.status = :status and o.source = :source")
+    long countByStatusAndSource(@Param("status") Order.Status status, @Param("source") Order.Source source);
 }

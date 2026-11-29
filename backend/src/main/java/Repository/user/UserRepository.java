@@ -1,6 +1,7 @@
 package Repository.user;
 
 import Model.Users;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,4 +24,8 @@ public interface UserRepository extends JpaRepository<Users, Integer> {
     Users findByEmail(String email);
 
     List<Users> findByRole(Users.Role role);
+
+    @Query("select u from Users u where u.role = :role and (lower(u.user_name) like :keyword"
+            + " or lower(u.email) like :keyword or u.phone like :keyword) order by u.user_id desc")
+    List<Users> searchByRole(@Param("role") Users.Role role, @Param("keyword") String keyword, Pageable pageable);
 }

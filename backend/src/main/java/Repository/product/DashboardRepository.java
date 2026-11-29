@@ -17,17 +17,19 @@ public interface DashboardRepository extends JpaRepository<Order, Integer> {
 
     // Đơn tính doanh thu trong khoảng ngày: đã PAID, hoặc COD và đã DELIVERED
     @Query("select o from Order o where o.createdAt >= :from and o.createdAt < :to "
-            + "and (o.paymentStatus = :paid or (o.paymentMethod = :cod and o.status = :delivered))")
+            + "and (o.paymentStatus = :paid or ((o.paymentMethod = :cod or o.paymentMethod = :cash) and o.status = :delivered))")
     List<Order> findRevenueOrders(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to,
                                   @Param("paid") Order.PaymentStatus paid,
                                   @Param("cod") Order.PaymentMethod cod,
+                                  @Param("cash") Order.PaymentMethod cash,
                                   @Param("delivered") Order.Status delivered);
 
     // Tất cả đơn tính doanh thu (không giới hạn ngày)
     @Query("select o from Order o where o.paymentStatus = :paid "
-            + "or (o.paymentMethod = :cod and o.status = :delivered)")
+            + "or ((o.paymentMethod = :cod or o.paymentMethod = :cash) and o.status = :delivered)")
     List<Order> findAllRevenueOrders(@Param("paid") Order.PaymentStatus paid,
                                      @Param("cod") Order.PaymentMethod cod,
+                                     @Param("cash") Order.PaymentMethod cash,
                                      @Param("delivered") Order.Status delivered);
 
     // Đếm số đơn theo từng trạng thái: mỗi dòng là [status, count]
