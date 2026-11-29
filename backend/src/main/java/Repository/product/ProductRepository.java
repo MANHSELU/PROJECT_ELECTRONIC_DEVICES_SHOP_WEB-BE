@@ -25,6 +25,9 @@ public interface ProductRepository extends JpaRepository<Products, Integer>, Jpa
     @Query("update Products p set p.quantity = p.quantity + :qty where p.product_id = :id")
     int increaseStock(@Param("id") int id, @Param("qty") int qty);
 
+    @Query("select p.quantity from Products p where p.product_id = :id")
+    Integer findQuantityById(@Param("id") int id);
+
     // Kiểm tra trùng SKU khi tạo mới
     boolean existsBySku(String sku);
 

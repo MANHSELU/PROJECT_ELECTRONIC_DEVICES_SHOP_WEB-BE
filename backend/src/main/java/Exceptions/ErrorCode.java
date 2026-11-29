@@ -95,7 +95,9 @@ public enum ErrorCode {
     VOUCHER_INVALID(18002, "Thông tin mã giảm giá không hợp lệ", HttpStatus.BAD_REQUEST),
     VOUCHER_CODE_EXISTS(18003, "Mã giảm giá đã tồn tại", HttpStatus.CONFLICT),
     VOUCHER_NOT_APPLICABLE(18004, "Mã giảm giá không thể áp dụng cho đơn hàng này", HttpStatus.BAD_REQUEST),
-    LATEST_REVIEW_LIMIT_INVALID(19000, "limit phải từ 1 đến 12", HttpStatus.BAD_REQUEST);
+    LATEST_REVIEW_LIMIT_INVALID(19000, "limit phải từ 1 đến 12", HttpStatus.BAD_REQUEST),
+    STOCK_CHANGE_INVALID(20000, "Số lượng thay đổi tồn kho không hợp lệ", HttpStatus.BAD_REQUEST),
+    STOCK_PAGING_INVALID(20001, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
