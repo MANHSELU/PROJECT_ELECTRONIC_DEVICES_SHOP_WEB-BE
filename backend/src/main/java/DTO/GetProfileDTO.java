@@ -18,7 +18,7 @@ public class GetProfileDTO {
     }
 
     public enum Role {
-        GUEST, MEMBER, ADMIN
+        GUEST, MEMBER, ADMIN, SALE, TECHNICIAN
     }
 
     public String getEmail() {

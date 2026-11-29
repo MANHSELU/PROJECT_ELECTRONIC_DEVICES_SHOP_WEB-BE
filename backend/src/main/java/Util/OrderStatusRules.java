@@ -2,7 +2,6 @@ package Util;
 
 import Model.Order;
 
-// Quy tắc chuyển trạng thái đơn hàng (không cần database nên dễ test)
 public class OrderStatusRules {
 
     public static boolean isValidTransition(Order.Status from, Order.Status to) {
@@ -10,15 +9,32 @@ public class OrderStatusRules {
             return false;
         }
         if (from == Order.Status.PENDING) {
-            return to == Order.Status.CONFIRMED || to == Order.Status.CANCELLED;
+            return to == Order.Status.READY
+                    || to == Order.Status.WAITING_STOCK
+                    || to == Order.Status.WAITING_ASSEMBLY
+                    || to == Order.Status.CANCELLED;
         }
-        if (from == Order.Status.CONFIRMED) {
-            return to == Order.Status.SHIPPING || to == Order.Status.CANCELLED;
+        if (from == Order.Status.WAITING_STOCK) {
+            return to == Order.Status.WAITING_ASSEMBLY
+                    || to == Order.Status.READY
+                    || to == Order.Status.CANCELLED;
+        }
+        if (from == Order.Status.WAITING_ASSEMBLY) {
+            return to == Order.Status.ASSEMBLING || to == Order.Status.CANCELLED;
+        }
+        if (from == Order.Status.ASSEMBLING) {
+            return to == Order.Status.READY
+                    || to == Order.Status.WAITING_STOCK
+                    || to == Order.Status.CANCELLED;
+        }
+        if (from == Order.Status.READY) {
+            return to == Order.Status.SHIPPING
+                    || to == Order.Status.DELIVERED
+                    || to == Order.Status.CANCELLED;
         }
         if (from == Order.Status.SHIPPING) {
             return to == Order.Status.DELIVERED;
         }
-        // DELIVERED và CANCELLED là trạng thái cuối
         return false;
     }
 

@@ -171,18 +171,18 @@ class OrderApiTest extends ApiTestBase {
     }
 
     @Test
-    void cannotCancelAfterConfirmed() throws Exception {
+    void cannotCancelAfterReady() throws Exception {
         int orderId = createOrderViaApi(member, 1);
-        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("CONFIRMED")).andExpect(status().isOk());
+        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("READY")).andExpect(status().isOk());
         patch("/api/orders/" + orderId + "/cancel", member, null).andExpect(status().isBadRequest());
     }
 
     @Test
     void adminCanMoveOrderThroughValidChain() throws Exception {
         int orderId = createOrderViaApi(member, 1);
-        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("CONFIRMED"))
+        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("READY"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("CONFIRMED"));
+                .andExpect(jsonPath("$.status").value("READY"));
         patch("/api/admin/orders/" + orderId + "/status", admin,
                 "{\"status\":\"SHIPPING\",\"trackingCode\":\"VN123\",\"shippingUnit\":\"GHN\"}")
                 .andExpect(status().isOk())
@@ -261,9 +261,9 @@ class OrderApiTest extends ApiTestBase {
     void adminSeesAllOrdersAndFiltersByStatus() throws Exception {
         int first = createOrderViaApi(member, 1);
         createOrderViaApi(other, 1);
-        patch("/api/admin/orders/" + first + "/status", admin, statusJson("CONFIRMED"));
+        patch("/api/admin/orders/" + first + "/status", admin, statusJson("READY"));
         get("/api/admin/orders", admin).andExpect(jsonPath("$.totalElements").value(2));
-        get("/api/admin/orders?status=CONFIRMED", admin).andExpect(jsonPath("$.totalElements").value(1));
+        get("/api/admin/orders?status=READY", admin).andExpect(jsonPath("$.totalElements").value(1));
         get("/api/admin/orders/" + first, admin).andExpect(status().isOk());
         get("/api/admin/orders/99999", admin).andExpect(status().isNotFound());
     }

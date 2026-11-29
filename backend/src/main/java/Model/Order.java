@@ -3,6 +3,8 @@ package Model;
 import java.math.BigDecimal;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,7 +22,8 @@ public class Order {
     @OneToMany(mappedBy = "order")
     private List<OrderDetail> orderDetails;
     @Enumerated(EnumType.STRING)
-    @Column(name = "status")
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "status", length = 30)
     private Status status;
     @Column(name = "order_Date")
     private LocalDateTime order_Date;
@@ -29,6 +32,7 @@ public class Order {
     @Column(name = "order_code", unique = true, length = 30)
     private String orderCode;
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "payment_method", length = 20)
     private PaymentMethod paymentMethod;
     @Enumerated(EnumType.STRING)
@@ -52,17 +56,45 @@ public class Order {
     private String shippingUnit;
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "source", length = 20)
+    private Source source = Source.WEB;
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private Users createdBy;
+    @Column(name = "customer_name")
+    private String customerName;
+    @Column(name = "customer_phone", length = 20)
+    private String customerPhone;
+    @Column(name = "needs_assembly")
+    private boolean needsAssembly;
+    @Column(name = "deposit_amount", precision = 15, scale = 2)
+    private BigDecimal depositAmount = BigDecimal.ZERO;
+    @ManyToOne
+    @JoinColumn(name = "assigned_technician_id")
+    private Users assignedTechnician;
+    @Column(name = "assembly_note", length = 2000)
+    private String assemblyNote;
+    @Column(name = "assembly_started_at")
+    private LocalDateTime assemblyStartedAt;
+    @Column(name = "assembly_finished_at")
+    private LocalDateTime assemblyFinishedAt;
 
     public enum Status {
-        PENDING, CONFIRMED, SHIPPING, DELIVERED, CANCELLED;
+        PENDING, WAITING_STOCK, WAITING_ASSEMBLY, ASSEMBLING, READY, SHIPPING, DELIVERED, CANCELLED;
     }
 
     public enum PaymentMethod {
-        COD, BANK_TRANSFER, VNPAY;
+        COD, BANK_TRANSFER, VNPAY, CASH;
     }
 
     public enum PaymentStatus {
         UNPAID, PAID, FAILED, REFUNDED;
+    }
+
+    public enum Source {
+        WEB, STAFF;
     }
 
     public Order() {
@@ -219,5 +251,85 @@ public class Order {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Source getSource() {
+        return source;
+    }
+
+    public void setSource(Source source) {
+        this.source = source;
+    }
+
+    public Users getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Users createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getCustomerPhone() {
+        return customerPhone;
+    }
+
+    public void setCustomerPhone(String customerPhone) {
+        this.customerPhone = customerPhone;
+    }
+
+    public boolean isNeedsAssembly() {
+        return needsAssembly;
+    }
+
+    public void setNeedsAssembly(boolean needsAssembly) {
+        this.needsAssembly = needsAssembly;
+    }
+
+    public BigDecimal getDepositAmount() {
+        return depositAmount;
+    }
+
+    public void setDepositAmount(BigDecimal depositAmount) {
+        this.depositAmount = depositAmount;
+    }
+
+    public Users getAssignedTechnician() {
+        return assignedTechnician;
+    }
+
+    public void setAssignedTechnician(Users assignedTechnician) {
+        this.assignedTechnician = assignedTechnician;
+    }
+
+    public String getAssemblyNote() {
+        return assemblyNote;
+    }
+
+    public void setAssemblyNote(String assemblyNote) {
+        this.assemblyNote = assemblyNote;
+    }
+
+    public LocalDateTime getAssemblyStartedAt() {
+        return assemblyStartedAt;
+    }
+
+    public void setAssemblyStartedAt(LocalDateTime assemblyStartedAt) {
+        this.assemblyStartedAt = assemblyStartedAt;
+    }
+
+    public LocalDateTime getAssemblyFinishedAt() {
+        return assemblyFinishedAt;
+    }
+
+    public void setAssemblyFinishedAt(LocalDateTime assemblyFinishedAt) {
+        this.assemblyFinishedAt = assemblyFinishedAt;
     }
 }
