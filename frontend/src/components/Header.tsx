@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { SHOP_NAME_FIRST, SHOP_NAME_SECOND } from '../config/shopInfo'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
@@ -27,8 +28,8 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-page/75 text-ink backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-3">
         <Link to="/" className="font-display text-xl font-bold uppercase tracking-wider">
-          <span className="text-gradient">Sale</span>
-          <span className="text-heading">Project</span>
+          <span className="text-gradient">{SHOP_NAME_FIRST}</span>
+          <span className="text-heading">{SHOP_NAME_SECOND}</span>
         </Link>
 
         <form onSubmit={handleSearch} className="flex min-w-[240px] flex-1" role="search">

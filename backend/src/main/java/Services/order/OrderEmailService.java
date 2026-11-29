@@ -16,7 +16,7 @@ public class OrderEmailService {
     @Autowired
     private NotificationService notificationService;
 
-    @Value("${shop.name:SaleProject}")
+    @Value("${shop.name:NeonRig}")
     private String shopName;
 
     // Gọi sau khi đặt hàng thành công
