@@ -676,6 +676,23 @@
     transform: rotateX(90deg) translateZ(-140px);
   }
 
+  .faq-item {
+    transition: border-color 150ms ease;
+  }
+  .faq-item[open] {
+    border-color: rgb(var(--color-accent));
+  }
+  .faq-summary {
+    list-style: none;
+  }
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-summary:focus-visible {
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
   .product-card {
     @apply rounded-lg border border-line bg-card;
     transition: border-color 180ms ease, box-shadow 180ms ease;

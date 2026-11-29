@@ -8,6 +8,7 @@ import Hero from '../components/Hero'
 import NewsCard from '../components/NewsCard'
 import CategoryProductRows from '../components/home/CategoryProductRows'
 import CustomerReviews from '../components/home/CustomerReviews'
+import HomeFaq from '../components/home/HomeFaq'
 import OffersBand from '../components/home/OffersBand'
 import RecentlyViewed from '../components/home/RecentlyViewed'
 import ShopByNeed from '../components/home/ShopByNeed'
@@ -197,6 +198,8 @@ export default function HomePage() {
         </section>
 
         <RecentlyViewed />
+
+        <HomeFaq />
 
         <section>
           <SectionTitle title="Cam kết của chúng tôi" />
