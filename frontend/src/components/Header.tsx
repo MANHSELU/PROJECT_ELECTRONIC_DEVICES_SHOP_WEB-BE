@@ -6,15 +6,11 @@ import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
-import UnreadMessagesBadge from './UnreadMessagesBadge'
 import UserMenu from './UserMenu'
 
 const ICON_HOME = 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'
 const ICON_PRODUCTS = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
 const ICON_SUPPORT = 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z'
-const ICON_HEART = 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'
-const ICON_ORDERS = 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'
-const ICON_MESSAGE = 'M4 5h16v11H8l-4 4z'
 const ICON_ADMIN = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'
 const ICON_CART = 'M3 4h2l2.4 11h11L21 7H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z'
 
@@ -82,6 +78,16 @@ export default function Header() {
           {user ? (
             <>
               <UserMenu />
+              <Link to="/cart" className="icon-button" title="Giỏ hàng" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d={ICON_CART} />
+                </svg>
+                {count > 0 && (
+                  <span key={bump} className="icon-badge cart-bump bg-accent">
+                    {count}
+                  </span>
+                )}
+              </Link>
               <NotificationBell />
             </>
           ) : (
@@ -94,35 +100,27 @@ export default function Header() {
               </Link>
             </div>
           )}
+          {!user && (
+            <Link to="/cart" className="icon-button" title="Giỏ hàng" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d={ICON_CART} />
+              </svg>
+              {count > 0 && (
+                <span key={bump} className="icon-badge cart-bump bg-accent">
+                  {count}
+                </span>
+              )}
+            </Link>
+          )}
           <ThemeToggle className="icon-button" />
         </div>
       </div>
 
-      <nav className="mx-auto mt-2 flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line/60 px-4 py-2 text-sm" aria-label="Điều hướng chính">
-        <div className="flex flex-wrap items-center gap-5">
-          <NavItem to="/" text="Trang chủ" icon={ICON_HOME} end={true} />
-          <NavItem to="/products" text="Sản phẩm" icon={ICON_PRODUCTS} end={false} />
-          <NavItem to="/chinh-sach/van-chuyen" text="Hỗ trợ" icon={ICON_SUPPORT} end={false} />
-        </div>
-        <div className="flex flex-wrap items-center gap-5">
-          {user && <NavItem to="/favourites" text="Yêu thích" icon={ICON_HEART} end={false} />}
-          {user && <NavItem to="/orders" text="Đơn hàng" icon={ICON_ORDERS} end={false} />}
-          {user && user.role !== 'ADMIN' && (
-            <NavLink to="/messages" className="nav-link flex items-center gap-1.5">
-              <NavIcon path={ICON_MESSAGE} />
-              Tin nhắn
-              <UnreadMessagesBadge admin={false} />
-            </NavLink>
-          )}
-          {user && user.role === 'ADMIN' && <NavItem to="/admin" text="Quản trị" icon={ICON_ADMIN} end={false} />}
-          <NavLink to="/cart" className="nav-link flex items-center gap-1.5" aria-label={'Giỏ hàng, ' + count + ' sản phẩm'}>
-            <NavIcon path={ICON_CART} />
-            <span>Giỏ hàng</span>
-            <span key={bump} className="cart-bump inline-block rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-fill">
-              {count}
-            </span>
-          </NavLink>
-        </div>
+      <nav className="mx-auto mt-2 flex max-w-6xl flex-wrap items-center gap-6 border-t border-line/60 px-4 py-2 text-sm" aria-label="Điều hướng chính">
+        <NavItem to="/" text="Trang chủ" icon={ICON_HOME} end={true} />
+        <NavItem to="/products" text="Sản phẩm" icon={ICON_PRODUCTS} end={false} />
+        <NavItem to="/chinh-sach/van-chuyen" text="Hỗ trợ" icon={ICON_SUPPORT} end={false} />
+        {user && user.role === 'ADMIN' && <NavItem to="/admin" text="Quản trị" icon={ICON_ADMIN} end={false} />}
       </nav>
     </header>
   )

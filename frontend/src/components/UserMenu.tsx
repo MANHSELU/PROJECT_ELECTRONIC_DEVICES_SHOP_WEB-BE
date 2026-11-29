@@ -69,6 +69,7 @@ export default function UserMenu() {
             <MenuLink to="/profile" text="Thông tin tài khoản" onPick={close} />
             <MenuLink to="/orders" text="Đơn hàng của tôi" onPick={close} />
             <MenuLink to="/favourites" text="Sản phẩm yêu thích" onPick={close} />
+            {user.role !== 'ADMIN' && <MenuLink to="/messages" text="Tin nhắn với shop" onPick={close} />}
             {user.role === 'ADMIN' && <MenuLink to="/admin" text="Trang quản trị" onPick={close} />}
           </ul>
           <div className="border-t border-line py-1">
