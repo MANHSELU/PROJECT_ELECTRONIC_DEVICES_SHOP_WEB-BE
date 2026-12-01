@@ -155,7 +155,14 @@ public enum ErrorCode {
     OVERVIEW_STAFF_NOT_FOUND(26001, "Không tìm thấy nhân viên cần xem", HttpStatus.NOT_FOUND),
     EXCEL_FILE_INVALID(25000, "File Excel không hợp lệ: chỉ nhận file .xlsx tối đa 5MB theo đúng file mẫu", HttpStatus.BAD_REQUEST),
     EXCEL_TOO_MANY_ROWS(25001, "File Excel chỉ được tối đa 1000 dòng dữ liệu", HttpStatus.BAD_REQUEST),
-    EXCEL_ROWS_INVALID(25002, "Có dòng dữ liệu không hợp lệ, chưa lưu dòng nào", HttpStatus.BAD_REQUEST);
+    EXCEL_ROWS_INVALID(25002, "Có dòng dữ liệu không hợp lệ, chưa lưu dòng nào", HttpStatus.BAD_REQUEST),
+    CUSTOMER_PROFILE_NOT_FOUND(29000, "Không tìm thấy khách hàng", HttpStatus.NOT_FOUND),
+    CUSTOMER_PROFILE_PAGING_INVALID(29001, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    CUSTOMER_PROFILE_SORT_INVALID(29002, "Cách sắp xếp phải là recent hoặc spent", HttpStatus.BAD_REQUEST),
+    CUSTOMER_NOTE_CONTENT_INVALID(29003, "Nội dung ghi chú không được trống và tối đa 2000 ký tự", HttpStatus.BAD_REQUEST),
+    CUSTOMER_NOTE_NOT_FOUND(29004, "Không tìm thấy ghi chú chăm sóc", HttpStatus.NOT_FOUND),
+    CUSTOMER_NOTE_FORBIDDEN(29005, "Bạn chỉ được cập nhật ghi chú của mình", HttpStatus.FORBIDDEN),
+    CUSTOMER_NOTE_DONE_REQUIRED(29006, "Phải gửi trạng thái done", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
