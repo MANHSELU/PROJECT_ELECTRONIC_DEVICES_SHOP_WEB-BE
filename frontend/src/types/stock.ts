@@ -1,4 +1,4 @@
-export type StockMovementType = 'RECEIPT' | 'SALE' | 'ORDER_CANCEL_RETURN' | 'DEFECT' | 'ADJUSTMENT' | 'RECEIPT_CANCEL'
+export type StockMovementType = 'RECEIPT' | 'SALE' | 'ORDER_CANCEL_RETURN' | 'DEFECT' | 'ADJUSTMENT' | 'RECEIPT_CANCEL' | 'WARRANTY_REPLACE'
 
 export interface StockMovement {
   id: number
