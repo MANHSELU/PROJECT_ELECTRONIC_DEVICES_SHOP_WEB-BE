@@ -26,6 +26,10 @@ import AdminSuppliersPage from './pages/admin/AdminSuppliersPage'
 import AdminTodoPage from './pages/admin/AdminTodoPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminVouchersPage from './pages/admin/AdminVouchersPage'
+import AdminWarrantiesPage from './pages/admin/AdminWarrantiesPage'
+import AdminWarrantyDetailPage from './pages/admin/AdminWarrantyDetailPage'
+import AdminWarrantyFormPage from './pages/admin/AdminWarrantyFormPage'
+import WarrantyPrintPage from './pages/WarrantyPrintPage'
 import RequireLogin from './components/RequireLogin'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
@@ -94,6 +98,17 @@ export default function App() {
       />
 
       <Route
+        path="/admin/warranties/:id/print"
+        element={
+          <RequireAdmin>
+            <RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}>
+              <WarrantyPrintPage />
+            </RequireRole>
+          </RequireAdmin>
+        }
+      />
+
+      <Route
         path="/admin"
         element={
           <RequireAdmin>
@@ -127,6 +142,9 @@ export default function App() {
         <Route path="stock-receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptsPage /></RequireRole>} />
         <Route path="stock-receipts/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
         <Route path="stock-receipts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
+        <Route path="warranties" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminWarrantiesPage /></RequireRole>} />
+        <Route path="warranties/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminWarrantyFormPage /></RequireRole>} />
+        <Route path="warranties/:id" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminWarrantyDetailPage /></RequireRole>} />
       </Route>
     </Routes>
   )
