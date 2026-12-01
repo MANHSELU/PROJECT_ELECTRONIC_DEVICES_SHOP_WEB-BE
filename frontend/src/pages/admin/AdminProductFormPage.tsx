@@ -17,6 +17,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { AttributeInput, CategoryNode, ProductData, ProductImage } from '../../types/admin'
 import type { StockMovement } from '../../types/stock'
+import { findCategoryBuildSlot, getSlotAttributeHint } from '../../utils/buildSlots'
 import { buildCategoryOptions } from './AdminProductsPage'
 
 const MAX_IMAGES = 8
@@ -317,6 +318,14 @@ export default function AdminProductFormPage() {
   const categoryOptions: { id: number; label: string }[] = []
   buildCategoryOptions(categories, 0, categoryOptions)
 
+  let buildSlotHint: string[] = []
+  if (categoryId !== '') {
+    const slot = findCategoryBuildSlot(categories, Number(categoryId), null)
+    if (slot !== null) {
+      buildSlotHint = getSlotAttributeHint(slot)
+    }
+  }
+
   if (loading) {
     return <p className="text-muted">Đang tải...</p>
   }
@@ -506,6 +515,11 @@ export default function AdminProductFormPage() {
 
             <fieldset>
               <legend className="mb-2 font-display text-sm font-semibold uppercase tracking-wide text-heading">Thông số kỹ thuật</legend>
+              {buildSlotHint.length > 0 && (
+                <p className="notch-sm mb-2 border border-line bg-soft p-2 text-xs text-muted">
+                  Danh mục này dùng cho Build PC. Nhập đúng tên thông số để hệ thống kiểm tra tương thích: {buildSlotHint.join('; ')}.
+                </p>
+              )}
               {attributes.length === 0 && <p className="mb-2 text-sm text-muted">Chưa có thông số nào.</p>}
               {attributes.map((attr, index) => (
                 <div key={index} className="mb-2 flex flex-wrap gap-2">
