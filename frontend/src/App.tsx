@@ -12,6 +12,7 @@ import AdminHomePage from './pages/admin/AdminHomePage'
 import AdminMessagesPage from './pages/admin/AdminMessagesPage'
 import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
+import AdminPcBuilderPage from './pages/admin/AdminPcBuilderPage'
 import AdminProductFormPage from './pages/admin/AdminProductFormPage'
 import AdminProcurementsPage from './pages/admin/AdminProcurementsPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
@@ -122,6 +123,7 @@ export default function App() {
         <Route path="quotes" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuotesPage /></RequireRole>} />
         <Route path="quotes/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuoteFormPage /></RequireRole>} />
         <Route path="quotes/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuoteFormPage /></RequireRole>} />
+        <Route path="pc-builder" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminPcBuilderPage /></RequireRole>} />
         <Route path="stock-receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptsPage /></RequireRole>} />
         <Route path="stock-receipts/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
         <Route path="stock-receipts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />

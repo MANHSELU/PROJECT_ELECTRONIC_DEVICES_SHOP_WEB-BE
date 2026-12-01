@@ -3,6 +3,15 @@ package DTO;
 // Dữ liệu admin gửi lên khi tạo/sửa danh mục. Trường nào null thì không đổi (khi sửa)
 public class CategoryRequestDTO {
     private String name;
+    private String buildSlot;
+
+    public String getBuildSlot() {
+        return buildSlot;
+    }
+
+    public void setBuildSlot(String buildSlot) {
+        this.buildSlot = buildSlot;
+    }
     private Integer parentId;
     private Integer sortOrder;
     // Khi sửa: true nghĩa là chuyển danh mục về làm danh mục gốc

@@ -7,7 +7,16 @@ public class CategoryDTO {
     private int id;
     private String name;
     private String slug;
+    private String buildSlot;
     private List<CategoryDTO> children = new ArrayList<>();
+
+    public String getBuildSlot() {
+        return buildSlot;
+    }
+
+    public void setBuildSlot(String buildSlot) {
+        this.buildSlot = buildSlot;
+    }
 
     public CategoryDTO(int id, String name, String slug) {
         this.id = id;

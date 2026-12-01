@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createCategory, deleteCategory, getCategoryTree, updateCategory } from '../../api/admin'
+import { BUILD_SLOT_OPTIONS } from '../../utils/buildSlots'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import FormField from '../../components/FormField'
@@ -15,12 +16,13 @@ interface FlatCategory {
   level: number
   parentId: number | null
   childCount: number
+  buildSlot: string | null
 }
 
 function flattenTree(nodes: CategoryNode[], level: number, parentId: number | null, result: FlatCategory[]) {
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i]
-    result.push({ id: node.id, name: node.name, level: level, parentId: parentId, childCount: node.children.length })
+    result.push({ id: node.id, name: node.name, level: level, parentId: parentId, childCount: node.children.length, buildSlot: node.buildSlot })
     flattenTree(node.children, level + 1, node.id, result)
   }
 }
@@ -69,6 +71,7 @@ export default function AdminCategoriesPage() {
   const [name, setName] = useState<string>('')
   const [parentId, setParentId] = useState<string>('')
   const [sortOrder, setSortOrder] = useState<string>('0')
+  const [buildSlot, setBuildSlot] = useState<string>('')
   const [formError, setFormError] = useState<string>('')
   const [saving, setSaving] = useState<boolean>(false)
 
@@ -96,6 +99,7 @@ export default function AdminCategoriesPage() {
     setName('')
     setParentId(parent === null ? '' : String(parent))
     setSortOrder('0')
+    setBuildSlot('')
     setFormError('')
     setFormOpen(true)
   }
@@ -105,6 +109,7 @@ export default function AdminCategoriesPage() {
     setName(item.name)
     setParentId(item.parentId === null ? '' : String(item.parentId))
     setSortOrder('0')
+    setBuildSlot(item.buildSlot === null ? '' : item.buildSlot)
     setFormError('')
     setFormOpen(true)
   }
@@ -145,14 +150,14 @@ export default function AdminCategoriesPage() {
     setSaving(true)
     try {
       if (editingId === null) {
-        const body = { name: name.trim(), sortOrder: order, parentId: parentId === '' ? null : Number(parentId) }
+        const body = { name: name.trim(), sortOrder: order, parentId: parentId === '' ? null : Number(parentId), buildSlot: buildSlot }
         await createCategory(body)
         showToast('success', 'Đã thêm danh mục')
       } else {
         if (parentId === '') {
-          await updateCategory(editingId, { name: name.trim(), moveToRoot: true })
+          await updateCategory(editingId, { name: name.trim(), moveToRoot: true, buildSlot: buildSlot })
         } else {
-          await updateCategory(editingId, { name: name.trim(), parentId: Number(parentId) })
+          await updateCategory(editingId, { name: name.trim(), parentId: Number(parentId), buildSlot: buildSlot })
         }
         showToast('success', 'Đã cập nhật danh mục')
       }
@@ -208,6 +213,19 @@ export default function AdminCategoriesPage() {
               ))}
             </select>
             <p className="mt-1 text-xs text-muted">Tối đa {MAX_LEVEL} cấp.</p>
+          </div>
+          <div>
+            <label htmlFor="cat-build-slot" className="mb-1 block text-sm font-semibold text-ink">
+              Nhóm Build PC
+            </label>
+            <select id="cat-build-slot" className="input-field" value={buildSlot} onChange={(e) => setBuildSlot(e.target.value)}>
+              <option value="">Không dùng cho Build PC</option>
+              {BUILD_SLOT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </div>
           {editingId === null && (
             <FormField

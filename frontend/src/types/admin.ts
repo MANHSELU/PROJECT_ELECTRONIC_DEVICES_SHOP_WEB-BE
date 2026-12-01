@@ -40,6 +40,7 @@ export interface CategoryNode {
   id: number
   name: string
   slug: string
+  buildSlot: string | null
   children: CategoryNode[]
 }
 
@@ -48,6 +49,7 @@ export interface CategoryRequest {
   parentId?: number | null
   sortOrder?: number
   moveToRoot?: boolean
+  buildSlot?: string
 }
 
 export interface PriceTierInput {

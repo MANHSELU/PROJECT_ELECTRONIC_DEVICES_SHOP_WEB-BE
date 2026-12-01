@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { getPcBuild } from '../../api/pcBuilder'
 import {
   cancelQuote,
   createQuote,
@@ -49,6 +50,12 @@ export default function AdminQuoteFormPage() {
   const navigate = useNavigate()
   const { showToast } = useToast()
   const quoteId = params.id ? Number(params.id) : null
+  const [searchParams] = useSearchParams()
+  const buildIdText = searchParams.get('buildId')
+  let buildId: number | null = null
+  if (buildIdText !== null && buildIdText !== '' && !isNaN(Number(buildIdText))) {
+    buildId = Number(buildIdText)
+  }
 
   const [quote, setQuote] = useState<Quote | null>(null)
   const [customerName, setCustomerName] = useState<string>('')
@@ -103,8 +110,42 @@ export default function AdminQuoteFormPage() {
   }
 
   useEffect(() => {
+    async function loadBuild(id: number) {
+      try {
+        const build = await getPcBuild(id)
+        const formLines: QuoteFormLine[] = []
+        for (let i = 0; i < build.lines.length; i++) {
+          const line = build.lines[i]
+          formLines.push({
+            key: i + 1,
+            lineType: 'STOCK',
+            productId: line.productId,
+            sku: line.sku,
+            name: line.name,
+            spec: '',
+            quantity: String(line.quantity),
+            unitPrice: String(line.price),
+            basePrice: line.price,
+            warrantyMonths: '',
+            note: '',
+            stockQuantity: line.stock,
+          })
+        }
+        setLines(formLines)
+        setNextKey(formLines.length + 1)
+        setNote('Từ cấu hình Build PC: ' + build.name)
+        setDirty(true)
+        setError('')
+      } catch (err) {
+        setError(getErrorText(err))
+      }
+    }
+
     async function loadQuote() {
       if (quoteId === null) {
+        if (buildId !== null) {
+          await loadBuild(buildId)
+        }
         setLoading(false)
         return
       }
@@ -119,7 +160,7 @@ export default function AdminQuoteFormPage() {
       setLoading(false)
     }
     loadQuote()
-  }, [quoteId])
+  }, [quoteId, buildId])
 
   let status = 'DRAFT'
   if (quote !== null) {

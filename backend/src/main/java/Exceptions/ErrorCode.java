@@ -162,7 +162,14 @@ public enum ErrorCode {
     CUSTOMER_NOTE_CONTENT_INVALID(29003, "Nội dung ghi chú không được trống và tối đa 2000 ký tự", HttpStatus.BAD_REQUEST),
     CUSTOMER_NOTE_NOT_FOUND(29004, "Không tìm thấy ghi chú chăm sóc", HttpStatus.NOT_FOUND),
     CUSTOMER_NOTE_FORBIDDEN(29005, "Bạn chỉ được cập nhật ghi chú của mình", HttpStatus.FORBIDDEN),
-    CUSTOMER_NOTE_DONE_REQUIRED(29006, "Phải gửi trạng thái done", HttpStatus.BAD_REQUEST);
+    CUSTOMER_NOTE_DONE_REQUIRED(29006, "Phải gửi trạng thái done", HttpStatus.BAD_REQUEST),
+    PC_BUILD_SLOT_INVALID(27000, "Nhóm linh kiện Build PC không hợp lệ", HttpStatus.BAD_REQUEST),
+    PC_BUILD_ITEM_INVALID(27001, "Linh kiện hoặc số lượng trong cấu hình không hợp lệ", HttpStatus.BAD_REQUEST),
+    PC_BUILD_NOT_FOUND(27002, "Không tìm thấy cấu hình đã lưu", HttpStatus.NOT_FOUND),
+    PC_BUILD_FORBIDDEN(27003, "Bạn chỉ được xem, sửa hoặc xóa cấu hình của mình", HttpStatus.FORBIDDEN),
+    PC_BUILD_NAME_REQUIRED(27004, "Phải nhập tên cấu hình và chọn ít nhất một linh kiện", HttpStatus.BAD_REQUEST),
+    PC_BUILD_TEMPLATE_FORBIDDEN(27005, "Chỉ quản trị viên được lưu cấu hình mẫu", HttpStatus.FORBIDDEN),
+    CATEGORY_BUILD_SLOT_INVALID(27006, "Nhóm Build PC của danh mục không hợp lệ", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

@@ -8,10 +8,12 @@ import org.springframework.stereotype.Component;
 public class CategoryMapper {
     // Chuyển một Category sang DTO (chưa có danh mục con)
     public CategoryDTO toCategoryDTO(Category category) {
-        return new CategoryDTO(
+        CategoryDTO dto = new CategoryDTO(
                 category.getCategory_id(),
                 category.getCategory_name(),
                 category.getSlug()
         );
+        dto.setBuildSlot(category.getBuildSlot());
+        return dto;
     }
 }
