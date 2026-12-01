@@ -11,6 +11,7 @@ public class CustomerNoteDTO {
     private boolean done;
     private Integer createdById;
     private String createdByName;
+    private String createdByEmail;
     private LocalDateTime createdAt;
 
     public CustomerNoteDTO() {
@@ -78,5 +79,13 @@ public class CustomerNoteDTO {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getCreatedByEmail() {
+        return createdByEmail;
+    }
+
+    public void setCreatedByEmail(String createdByEmail) {
+        this.createdByEmail = createdByEmail;
     }
 }

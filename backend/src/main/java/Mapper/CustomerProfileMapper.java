@@ -106,6 +106,7 @@ public class CustomerProfileMapper {
         if (note.getCreatedBy() != null) {
             dto.setCreatedById(note.getCreatedBy().getUser_id());
             dto.setCreatedByName(note.getCreatedBy().getUser_name());
+            dto.setCreatedByEmail(note.getCreatedBy().getEmail());
         }
         return dto;
     }

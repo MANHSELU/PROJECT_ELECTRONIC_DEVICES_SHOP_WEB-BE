@@ -144,6 +144,12 @@ class CustomerProfileApiTest extends ApiTestBase {
         JsonNode samePerson = readJson("/api/admin/customer-profiles/+84912345678", saleOne);
         assertEquals(2, samePerson.get("orders").size());
 
+        JsonNode byUserKey = readJson("/api/admin/customer-profiles/u" + member.getUser_id(), saleOne);
+        assertEquals("0912345678", byUserKey.get("info").get("key").asText());
+
+        JsonNode byReceiverPhone = readJson("/api/admin/customer-profiles/0901234567", saleOne);
+        assertEquals("0912345678", byReceiverPhone.get("info").get("key").asText());
+
         JsonNode list = readJson("/api/admin/customer-profiles", admin);
         assertEquals(2, list.get("totalElements").asInt());
 

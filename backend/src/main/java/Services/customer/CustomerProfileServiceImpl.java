@@ -195,10 +195,46 @@ public class CustomerProfileServiceImpl implements CustomerProfileService {
         String normalizedKey = normalizeKey(key);
         Map<String, CustomerGroup> groups = buildGroups();
         CustomerGroup group = groups.get(normalizedKey);
+        if (group == null && normalizedKey.startsWith("u")) {
+            group = findGroupByUserKey(groups, normalizedKey);
+        }
+        if (group == null && !normalizedKey.isEmpty()) {
+            group = findGroupByContactPhone(groups, normalizedKey);
+        }
         if (group == null) {
             throw new AppException(ErrorCode.CUSTOMER_PROFILE_NOT_FOUND);
         }
         return group;
+    }
+
+    private CustomerGroup findGroupByUserKey(Map<String, CustomerGroup> groups, String userKey) {
+        int userId;
+        try {
+            userId = Integer.parseInt(userKey.substring(1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        Users user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return null;
+        }
+        return groups.get(getUserKey(user));
+    }
+
+    private CustomerGroup findGroupByContactPhone(Map<String, CustomerGroup> groups, String phone) {
+        for (CustomerGroup group : groups.values()) {
+            for (Order order : group.getOrders()) {
+                if (phone.equals(getOrderPhone(order))) {
+                    return group;
+                }
+            }
+            for (Quote quote : group.getQuotes()) {
+                if (phone.equals(PhoneUtil.normalize(quote.getCustomerPhone()))) {
+                    return group;
+                }
+            }
+        }
+        return null;
     }
 
     private String normalizeKey(String key) {
