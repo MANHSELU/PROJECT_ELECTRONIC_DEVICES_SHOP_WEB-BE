@@ -1,12 +1,16 @@
 package Controller.admin;
 
+import DTO.ReceiptImportLineDTO;
 import DTO.StockReceiptDTO;
 import DTO.StockReceiptPageDTO;
 import DTO.StockReceiptRequestDTO;
+import Interface.ReceiptExcelService;
 import Interface.StockReceiptService;
 import Model.StockReceipt;
+import Util.ExcelHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -19,14 +23,34 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/stock-receipts")
 public class AdminStockReceiptController {
     @Autowired
     private StockReceiptService stockReceiptService;
+    @Autowired
+    private ReceiptExcelService receiptExcelService;
+    @Autowired
+    private ExcelHelper excelHelper;
+
+    @GetMapping("/import-template")
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
+    public ResponseEntity<byte[]> downloadImportTemplate() {
+        byte[] content = receiptExcelService.buildTemplate();
+        return excelHelper.buildDownload(content, "mau-nhap-dong-phieu-nhap.xlsx");
+    }
+
+    @PostMapping(value = "/import-lines", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
+    public ResponseEntity<?> importLines(@RequestParam(value = "file", required = false) MultipartFile file) {
+        List<ReceiptImportLineDTO> lines = receiptExcelService.parseLines(file);
+        return ResponseEntity.ok(lines);
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','SALE')")
