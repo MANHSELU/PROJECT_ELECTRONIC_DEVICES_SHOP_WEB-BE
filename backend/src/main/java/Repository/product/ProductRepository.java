@@ -31,6 +31,8 @@ public interface ProductRepository extends JpaRepository<Products, Integer>, Jpa
     // Kiểm tra trùng SKU khi tạo mới
     boolean existsBySku(String sku);
 
+    Products findBySku(String sku);
+
     // Kiểm tra trùng SKU khi sửa (bỏ qua chính sản phẩm đang sửa)
     @Query("select count(p) > 0 from Products p where p.sku = :sku and p.product_id <> :id")
     boolean existsSkuOfOtherProduct(@Param("sku") String sku, @Param("id") int id);

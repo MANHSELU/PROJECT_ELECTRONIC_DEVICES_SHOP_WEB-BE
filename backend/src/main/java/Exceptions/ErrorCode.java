@@ -152,7 +152,10 @@ public enum ErrorCode {
     ASSEMBLY_NOTE_REQUIRED(24003, "Phải nhập ghi chú", HttpStatus.BAD_REQUEST),
     ASSEMBLY_ISSUE_INVALID(24004, "Dòng hàng hoặc số lượng báo lỗi không hợp lệ", HttpStatus.BAD_REQUEST),
     OVERVIEW_PERIOD_INVALID(26000, "Khoảng thời gian phải là 7d, 30d, this_month hoặc last_month", HttpStatus.BAD_REQUEST),
-    OVERVIEW_STAFF_NOT_FOUND(26001, "Không tìm thấy nhân viên cần xem", HttpStatus.NOT_FOUND);
+    OVERVIEW_STAFF_NOT_FOUND(26001, "Không tìm thấy nhân viên cần xem", HttpStatus.NOT_FOUND),
+    EXCEL_FILE_INVALID(25000, "File Excel không hợp lệ: chỉ nhận file .xlsx tối đa 5MB theo đúng file mẫu", HttpStatus.BAD_REQUEST),
+    EXCEL_TOO_MANY_ROWS(25001, "File Excel chỉ được tối đa 1000 dòng dữ liệu", HttpStatus.BAD_REQUEST),
+    EXCEL_ROWS_INVALID(25002, "Có dòng dữ liệu không hợp lệ, chưa lưu dòng nào", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

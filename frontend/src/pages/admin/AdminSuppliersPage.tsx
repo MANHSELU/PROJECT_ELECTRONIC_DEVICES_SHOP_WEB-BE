@@ -4,6 +4,7 @@ import { createSupplier, getSuppliers, setSupplierActive, updateSupplier } from 
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import FormField from '../../components/FormField'
+import ExcelImportButtons from '../../components/admin/ExcelImportButtons'
 import { useToast } from '../../context/ToastContext'
 import type { Supplier } from '../../types/supplier'
 import { getErrorText } from '../../utils/errors'
@@ -133,9 +134,17 @@ export default function AdminSuppliersPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Nhà cung cấp</h1>
-        <Button type="button" variant="primary" onClick={openAddDialog}>
-          Thêm nhà cung cấp
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <ExcelImportButtons
+            templateUrl="/api/admin/suppliers/import-template"
+            importUrl="/api/admin/suppliers/import"
+            fileName="mau-nhap-nha-cung-cap.xlsx"
+            onImported={() => loadSuppliers(searchText)}
+          />
+          <Button type="button" variant="primary" onClick={openAddDialog}>
+            Thêm nhà cung cấp
+          </Button>
+        </div>
       </div>
 
       <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">

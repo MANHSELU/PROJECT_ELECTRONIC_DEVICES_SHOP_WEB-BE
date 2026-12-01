@@ -13,11 +13,13 @@ import {
 import { getSuppliers } from '../../api/suppliers'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
+import ExcelImportButtons from '../../components/admin/ExcelImportButtons'
 import ProductPicker from '../../components/admin/ProductPicker'
 import ReceiptPrintSheet from '../../components/admin/ReceiptPrintSheet'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { AdminProductItem } from '../../types/admin'
+import type { ExcelImportResponse } from '../../types/excel'
 import type { CategoryNode } from '../../types/product'
 import type { StockReceipt, StockReceiptLineRequest, StockReceiptRequest } from '../../types/receipt'
 import type { Supplier } from '../../types/supplier'
@@ -198,6 +200,33 @@ export default function AdminStockReceiptFormPage() {
     }
     setLines([...lines, newLine])
     setNextKey(nextKey + 1)
+  }
+
+  function addImportedLines(result: ExcelImportResponse) {
+    if (!Array.isArray(result)) {
+      return
+    }
+    const newLines: ReceiptFormLine[] = []
+    let key = nextKey
+    for (let i = 0; i < result.length; i++) {
+      newLines.push({
+        key: key,
+        isNewProduct: false,
+        productId: result[i].productId,
+        sku: '',
+        name: result[i].productName,
+        stock: null,
+        newProductName: '',
+        newProductSku: '',
+        newProductCategoryId: '',
+        plannedSalePrice: '',
+        quantity: String(result[i].quantity),
+        purchasePrice: String(result[i].unitCost),
+      })
+      key = key + 1
+    }
+    setLines([...lines, ...newLines])
+    setNextKey(key)
   }
 
   function changeLine(key: number, field: keyof ReceiptFormLine, value: string) {
@@ -491,9 +520,17 @@ export default function AdminStockReceiptFormPage() {
         {editable && (
           <div className="notch mb-4 grid gap-4 border border-line bg-card p-4 md:grid-cols-[1fr_auto] md:items-end">
             <ProductPicker onPick={addProductLine} />
-            <Button type="button" onClick={addNewProductLine}>
-              + Dòng sản phẩm mới
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <ExcelImportButtons
+                templateUrl="/api/admin/stock-receipts/import-template"
+                importUrl="/api/admin/stock-receipts/import-lines"
+                fileName="mau-nhap-dong-phieu-nhap.xlsx"
+                onImported={addImportedLines}
+              />
+              <Button type="button" onClick={addNewProductLine}>
+                + Dòng sản phẩm mới
+              </Button>
+            </div>
           </div>
         )}
 
