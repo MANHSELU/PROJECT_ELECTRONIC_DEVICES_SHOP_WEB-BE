@@ -37,7 +37,7 @@ public class StockMovement {
     private LocalDateTime createdAt;
 
     public enum Type {
-        RECEIPT, SALE, ORDER_CANCEL_RETURN, DEFECT, ADJUSTMENT, RECEIPT_CANCEL
+        RECEIPT, SALE, ORDER_CANCEL_RETURN, DEFECT, ADJUSTMENT, RECEIPT_CANCEL, WARRANTY_REPLACE
     }
 
     public StockMovement() {
