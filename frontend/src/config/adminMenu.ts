@@ -13,6 +13,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin', label: 'Thống kê cửa hàng', roles: ['ADMIN'], ready: true, end: true },
   { to: '/admin/todo', label: 'Tổng quan', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/orders', label: 'Đơn hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/customers', label: 'Khách hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/orders/new', label: 'Lên đơn tại quầy', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/quotes', label: 'Báo giá', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/procurements', label: 'Đặt hàng nhà cung cấp', roles: ['ADMIN', 'SALE'], ready: true, end: false },

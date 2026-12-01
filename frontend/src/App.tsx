@@ -6,6 +6,8 @@ import Layout from './components/Layout'
 import AdminAssemblyBoardPage from './pages/admin/AdminAssemblyBoardPage'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminCounterOrderFormPage from './pages/admin/AdminCounterOrderFormPage'
+import AdminCustomerProfilePage from './pages/admin/AdminCustomerProfilePage'
+import AdminCustomersPage from './pages/admin/AdminCustomersPage'
 import AdminHomePage from './pages/admin/AdminHomePage'
 import AdminMessagesPage from './pages/admin/AdminMessagesPage'
 import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage'
@@ -106,6 +108,8 @@ export default function App() {
         <Route path="orders" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminOrdersPage /></RequireRole>} />
         <Route path="orders/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminCounterOrderFormPage /></RequireRole>} />
         <Route path="orders/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminOrderDetailPage /></RequireRole>} />
+        <Route path="customers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminCustomersPage /></RequireRole>} />
+        <Route path="customers/:key" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminCustomerProfilePage /></RequireRole>} />
         <Route path="todo" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminTodoPage /></RequireRole>} />
         <Route path="procurements" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminProcurementsPage /></RequireRole>} />
         <Route path="assembly" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminAssemblyBoardPage /></RequireRole>} />
