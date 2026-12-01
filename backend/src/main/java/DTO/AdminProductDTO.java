@@ -16,6 +16,15 @@ public class AdminProductDTO {
     private BigDecimal price;
     private int quantity;
     private int minOrderQty;
+    private Integer warrantyMonths;
+
+    public Integer getWarrantyMonths() {
+        return warrantyMonths;
+    }
+
+    public void setWarrantyMonths(Integer warrantyMonths) {
+        this.warrantyMonths = warrantyMonths;
+    }
     private boolean isActive;
     private String thumbnail;
     private AdminCategoryRefDTO category;

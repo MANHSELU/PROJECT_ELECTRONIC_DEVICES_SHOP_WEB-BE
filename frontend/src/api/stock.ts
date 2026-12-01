@@ -28,6 +28,9 @@ export function getMovementTypeLabel(type: string): string {
   if (type === 'RECEIPT_CANCEL') {
     return 'Hủy phiếu nhập'
   }
+  if (type === 'WARRANTY_REPLACE') {
+    return 'Đổi hàng bảo hành'
+  }
   return type
 }
 
@@ -40,6 +43,9 @@ export function getRefLabel(refType: string | null, refId: number | null): strin
   }
   if (refType === 'RECEIPT') {
     return 'Phiếu nhập #' + refId
+  }
+  if (refType === 'WARRANTY') {
+    return 'Phiếu bảo hành #' + refId
   }
   if (refType === 'PRODUCT') {
     return ''

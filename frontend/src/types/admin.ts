@@ -79,6 +79,8 @@ export interface ProductData {
   isActive?: boolean
   priceTiers?: PriceTierInput[]
   attributes: AttributeInput[]
+  warrantyMonths?: number
+  clearWarranty?: boolean
 }
 
 export interface ProductImage {
@@ -112,6 +114,7 @@ export interface AdminProductDetail {
   price: number
   quantity: number
   minOrderQty: number | null
+  warrantyMonths: number | null
   isActive: boolean
   priceTiers: PriceTierInput[]
   images: ProductImage[]

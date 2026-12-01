@@ -188,7 +188,21 @@ public enum ErrorCode {
     PAYMENT_RECEIPT_ALREADY_CANCELLED(30015, "Phiếu này đã bị hủy", HttpStatus.BAD_REQUEST),
     PAYMENT_RECEIPT_SHIFT_CLOSED(30016, "Không thể hủy phiếu thuộc ca đã chốt", HttpStatus.BAD_REQUEST),
     PAYMENT_RECEIPT_ORDER_CANCELLED(30017, "Đơn đã hủy, chỉ được lập phiếu hoàn tiền", HttpStatus.BAD_REQUEST),
-    DEPOSIT_LOCKED_BY_RECEIPTS(30018, "Đơn đã có phiếu thu nên không sửa tiền cọc trực tiếp, hãy dùng chức năng Thu tiền hoặc Hoàn tiền", HttpStatus.BAD_REQUEST);
+    DEPOSIT_LOCKED_BY_RECEIPTS(30018, "Đơn đã có phiếu thu nên không sửa tiền cọc trực tiếp, hãy dùng chức năng Thu tiền hoặc Hoàn tiền", HttpStatus.BAD_REQUEST),
+    WARRANTY_NOT_FOUND(28000, "Không tìm thấy phiếu bảo hành", HttpStatus.NOT_FOUND),
+    WARRANTY_KEYWORD_REQUIRED(28001, "Phải nhập số điện thoại hoặc mã đơn hàng", HttpStatus.BAD_REQUEST),
+    WARRANTY_INFO_INVALID(28002, "Phải nhập tên sản phẩm, tên khách, số điện thoại và mô tả lỗi", HttpStatus.BAD_REQUEST),
+    WARRANTY_ORDER_LINE_INVALID(28003, "Dòng hàng không thuộc đơn đã giao", HttpStatus.BAD_REQUEST),
+    WARRANTY_OVERRIDE_REASON_REQUIRED(28004, "Phải nhập lý do khi đổi tình trạng bảo hành", HttpStatus.BAD_REQUEST),
+    WARRANTY_STATUS_INVALID(28005, "Không thể chuyển phiếu bảo hành sang trạng thái này", HttpStatus.CONFLICT),
+    WARRANTY_ROLE_FORBIDDEN(28006, "Bạn không có quyền thực hiện thao tác này với phiếu bảo hành", HttpStatus.FORBIDDEN),
+    WARRANTY_NOTE_REQUIRED(28007, "Phải nhập ghi chú hoặc lý do", HttpStatus.BAD_REQUEST),
+    WARRANTY_RESOLUTION_INVALID(28008, "Cách xử lý bảo hành không hợp lệ", HttpStatus.BAD_REQUEST),
+    WARRANTY_SUPPLIER_REQUIRED(28009, "Phải chọn nhà cung cấp khi gửi hãng", HttpStatus.BAD_REQUEST),
+    WARRANTY_STOCK_NOT_ENOUGH(28010, "Kho không còn hàng để đổi cho khách", HttpStatus.CONFLICT),
+    WARRANTY_PAGING_INVALID(28011, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
+    WARRANTY_FILTER_INVALID(28012, "Trạng thái lọc phiếu bảo hành không hợp lệ", HttpStatus.BAD_REQUEST),
+    PRODUCT_WARRANTY_INVALID(28013, "Số tháng bảo hành phải từ 0 đến 120", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

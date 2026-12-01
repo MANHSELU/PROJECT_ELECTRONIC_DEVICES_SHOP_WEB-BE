@@ -26,6 +26,10 @@ import AdminSuppliersPage from './pages/admin/AdminSuppliersPage'
 import AdminTodoPage from './pages/admin/AdminTodoPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminVouchersPage from './pages/admin/AdminVouchersPage'
+import AdminWarrantiesPage from './pages/admin/AdminWarrantiesPage'
+import AdminWarrantyDetailPage from './pages/admin/AdminWarrantyDetailPage'
+import AdminWarrantyFormPage from './pages/admin/AdminWarrantyFormPage'
+import WarrantyPrintPage from './pages/WarrantyPrintPage'
 import RequireLogin from './components/RequireLogin'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
@@ -100,6 +104,17 @@ export default function App() {
       />
 
       <Route
+        path="/admin/warranties/:id/print"
+        element={
+          <RequireAdmin>
+            <RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}>
+              <WarrantyPrintPage />
+            </RequireRole>
+          </RequireAdmin>
+        }
+      />
+
+      <Route
         path="/admin"
         element={
           <RequireAdmin>
@@ -136,6 +151,9 @@ export default function App() {
         <Route path="receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminReceiptsPage /></RequireRole>} />
         <Route path="shifts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminShiftsPage /></RequireRole>} />
         <Route path="shifts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminShiftDetailPage /></RequireRole>} />
+        <Route path="warranties" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminWarrantiesPage /></RequireRole>} />
+        <Route path="warranties/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminWarrantyFormPage /></RequireRole>} />
+        <Route path="warranties/:id" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminWarrantyDetailPage /></RequireRole>} />
       </Route>
       <Route path="/admin/orders/:id/invoice" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><OrderInvoicePage /></RequireRole></RequireAdmin>} />
       <Route path="/admin/receipts/:id/print" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><ReceiptPrintPage /></RequireRole></RequireAdmin>} />

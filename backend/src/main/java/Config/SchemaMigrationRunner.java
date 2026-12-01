@@ -38,6 +38,7 @@ public class SchemaMigrationRunner implements ApplicationRunner {
         statements.add("UPDATE order_detail SET fulfillment = 'RESERVED' WHERE fulfillment IS NULL");
         statements.add("ALTER TABLE users MODIFY role VARCHAR(20)");
         statements.add("ALTER TABLE payments MODIFY method VARCHAR(20)");
+        statements.add("ALTER TABLE stock_movement MODIFY movement_type VARCHAR(30)");
         return statements;
     }
 

@@ -289,6 +289,11 @@ public class AdminProductServiceImpl implements AdminProductService {
         if (data.getMinOrderQty() != null) {
             product.setMin_order_qty(data.getMinOrderQty());
         }
+        if (data.getWarrantyMonths() != null) {
+            product.setWarrantyMonths(data.getWarrantyMonths());
+        } else if (Boolean.TRUE.equals(data.getClearWarranty())) {
+            product.setWarrantyMonths(null);
+        }
     }
 
     // Xóa thông số cũ (flush để xóa trước khi thêm, tránh vướng ràng buộc trùng tên) rồi lưu danh sách mới

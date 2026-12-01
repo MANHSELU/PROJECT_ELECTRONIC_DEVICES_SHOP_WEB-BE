@@ -31,6 +31,7 @@ import java.util.Set;
 public class ProductExcelServiceImpl implements ProductExcelService {
     private static final String[] TITLES = {"Tên sản phẩm", "SKU", "Danh mục", "Hãng sản xuất", "Mã nhà sản xuất",
             "Giá bán", "Số lượng đặt tối thiểu", "Mô tả", "Đang bán"};
+    private static final String WARRANTY_TITLE = "Bảo hành (tháng)";
     private static final int COL_NAME = 0;
     private static final int COL_SKU = 1;
     private static final int COL_CATEGORY = 2;
@@ -40,6 +41,7 @@ public class ProductExcelServiceImpl implements ProductExcelService {
     private static final int COL_MIN_ORDER = 6;
     private static final int COL_DESCRIPTION = 7;
     private static final int COL_ACTIVE = 8;
+    private static final int COL_WARRANTY = 9;
     private static final BigDecimal MAX_PRICE = new BigDecimal("9999999999999");
 
     @Autowired
@@ -56,10 +58,19 @@ public class ProductExcelServiceImpl implements ProductExcelService {
     public byte[] buildTemplate() {
         XSSFWorkbook workbook = new XSSFWorkbook();
         List<Category> categories = categoryRepository.findAllSorted();
-        Sheet sheet = excelHelper.createSheetWithHeader(workbook, "Sản phẩm", TITLES);
+        Sheet sheet = excelHelper.createSheetWithHeader(workbook, "Sản phẩm", buildTemplateTitles());
         writeExampleRow(sheet, categories);
         writeCategorySheet(workbook, categories);
         return excelHelper.toBytes(workbook);
+    }
+
+    private String[] buildTemplateTitles() {
+        String[] titles = new String[TITLES.length + 1];
+        for (int i = 0; i < TITLES.length; i++) {
+            titles[i] = TITLES[i];
+        }
+        titles[COL_WARRANTY] = WARRANTY_TITLE;
+        return titles;
     }
 
     private void writeExampleRow(Sheet sheet, List<Category> categories) {
@@ -77,6 +88,7 @@ public class ProductExcelServiceImpl implements ProductExcelService {
         excelHelper.writeNumberCell(row, COL_MIN_ORDER, 1);
         excelHelper.writeTextCell(row, COL_DESCRIPTION, "Mô tả ngắn của sản phẩm");
         excelHelper.writeTextCell(row, COL_ACTIVE, "Có");
+        excelHelper.writeNumberCell(row, COL_WARRANTY, 12);
     }
 
     private void writeCategorySheet(Workbook workbook, List<Category> categories) {
@@ -97,14 +109,21 @@ public class ProductExcelServiceImpl implements ProductExcelService {
         List<AdminProductRequestDTO> items;
         try {
             List<Row> rows = excelHelper.readDataRows(workbook, TITLES);
-            items = parseAllRows(rows);
+            boolean hasWarrantyColumn = hasWarrantyColumn(workbook);
+            items = parseAllRows(rows, hasWarrantyColumn);
         } finally {
             excelHelper.closeQuietly(workbook);
         }
         return saveAll(items);
     }
 
-    private List<AdminProductRequestDTO> parseAllRows(List<Row> rows) {
+    private boolean hasWarrantyColumn(Workbook workbook) {
+        Row header = workbook.getSheetAt(0).getRow(0);
+        String title = excelHelper.readText(header, COL_WARRANTY);
+        return title.equalsIgnoreCase(WARRANTY_TITLE);
+    }
+
+    private List<AdminProductRequestDTO> parseAllRows(List<Row> rows, boolean hasWarrantyColumn) {
         List<Category> categories = categoryRepository.findAll();
         List<ExcelRowErrorDTO> errors = new ArrayList<>();
         List<AdminProductRequestDTO> items = new ArrayList<>();
@@ -112,6 +131,9 @@ public class ProductExcelServiceImpl implements ProductExcelService {
         for (Row row : rows) {
             List<String> problems = new ArrayList<>();
             AdminProductRequestDTO item = parseRow(row, categories, problems);
+            if (hasWarrantyColumn) {
+                item.setWarrantyMonths(readWarrantyMonths(row, problems));
+            }
             checkDuplicateSku(item.getSku(), usedSkus, problems);
             if (problems.isEmpty()) {
                 checkPriceAgainstTiers(item, problems);
@@ -177,6 +199,19 @@ public class ProductExcelServiceImpl implements ProductExcelService {
             return null;
         }
         return minOrderQty;
+    }
+
+    private Integer readWarrantyMonths(Row row, List<String> problems) {
+        String text = excelHelper.readText(row, COL_WARRANTY);
+        if (text.isEmpty()) {
+            return null;
+        }
+        Integer months = excelHelper.parseInteger(text);
+        if (months == null || months < 0 || months > 120) {
+            problems.add("Bảo hành (tháng) phải là số nguyên từ 0 đến 120");
+            return null;
+        }
+        return months;
     }
 
     private Boolean readActive(Row row, List<String> problems) {
@@ -264,6 +299,9 @@ public class ProductExcelServiceImpl implements ProductExcelService {
         }
         if (item.getIsActive() != null) {
             product.setIs_active(item.getIsActive());
+        }
+        if (item.getWarrantyMonths() != null) {
+            product.setWarrantyMonths(item.getWarrantyMonths());
         }
     }
 }

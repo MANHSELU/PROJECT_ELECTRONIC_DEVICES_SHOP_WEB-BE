@@ -18,6 +18,24 @@ public class AdminProductRequestDTO {
     private Integer minOrderQty;
     private List<ProductAttributeDTO> attributes;
     private Boolean isActive;
+    private Integer warrantyMonths;
+    private Boolean clearWarranty;
+
+    public Integer getWarrantyMonths() {
+        return warrantyMonths;
+    }
+
+    public void setWarrantyMonths(Integer warrantyMonths) {
+        this.warrantyMonths = warrantyMonths;
+    }
+
+    public Boolean getClearWarranty() {
+        return clearWarranty;
+    }
+
+    public void setClearWarranty(Boolean clearWarranty) {
+        this.clearWarranty = clearWarranty;
+    }
 
     public Boolean getIsActive() {
         return isActive;

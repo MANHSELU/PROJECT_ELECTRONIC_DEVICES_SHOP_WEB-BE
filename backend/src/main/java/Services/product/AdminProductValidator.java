@@ -84,6 +84,9 @@ public class AdminProductValidator {
         if (data.getMinOrderQty() != null && data.getMinOrderQty() < 1) {
             throw new AppException(ErrorCode.PRODUCT_MIN_ORDER_INVALID);
         }
+        if (data.getWarrantyMonths() != null && (data.getWarrantyMonths() < 0 || data.getWarrantyMonths() > 120)) {
+            throw new AppException(ErrorCode.PRODUCT_WARRANTY_INVALID);
+        }
     }
 
     private void validateDatasheet(String url) {
