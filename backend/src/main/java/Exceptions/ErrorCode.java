@@ -150,7 +150,10 @@ public enum ErrorCode {
     ASSEMBLY_ALREADY_CLAIMED(24001, "Việc lắp ráp đã có thợ nhận", HttpStatus.CONFLICT),
     ASSEMBLY_NOT_ASSIGNED(24002, "Bạn không phải thợ được giao việc lắp ráp này", HttpStatus.FORBIDDEN),
     ASSEMBLY_NOTE_REQUIRED(24003, "Phải nhập ghi chú", HttpStatus.BAD_REQUEST),
-    ASSEMBLY_ISSUE_INVALID(24004, "Dòng hàng hoặc số lượng báo lỗi không hợp lệ", HttpStatus.BAD_REQUEST);
+    ASSEMBLY_ISSUE_INVALID(24004, "Dòng hàng hoặc số lượng báo lỗi không hợp lệ", HttpStatus.BAD_REQUEST),
+    EXCEL_FILE_INVALID(25000, "File Excel không hợp lệ: chỉ nhận file .xlsx tối đa 5MB theo đúng file mẫu", HttpStatus.BAD_REQUEST),
+    EXCEL_TOO_MANY_ROWS(25001, "File Excel chỉ được tối đa 1000 dòng dữ liệu", HttpStatus.BAD_REQUEST),
+    EXCEL_ROWS_INVALID(25002, "Có dòng dữ liệu không hợp lệ, chưa lưu dòng nào", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
