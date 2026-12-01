@@ -15,6 +15,8 @@ class SchemaMigrationRunnerTest {
         assertTrue(statements.contains("ALTER TABLE orders MODIFY status VARCHAR(30)"));
         assertTrue(statements.contains("ALTER TABLE orders MODIFY payment_method VARCHAR(20)"));
         assertTrue(statements.contains("UPDATE orders SET status = 'READY' WHERE status = 'CONFIRMED'"));
+        assertTrue(statements.contains("UPDATE orders SET needs_assembly = false WHERE needs_assembly IS NULL"));
+        assertTrue(statements.contains("UPDATE orders SET pickup_at_store = false WHERE pickup_at_store IS NULL"));
         for (String sql : statements) {
             String upper = sql.toUpperCase();
             assertFalse(upper.contains("DROP"), sql);

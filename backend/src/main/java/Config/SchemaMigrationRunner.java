@@ -28,6 +28,8 @@ public class SchemaMigrationRunner implements ApplicationRunner {
         statements.add("UPDATE orders SET status = 'READY' WHERE status = 'CONFIRMED'");
         statements.add("UPDATE orders SET source = 'WEB' WHERE source IS NULL");
         statements.add("UPDATE orders SET deposit_amount = 0 WHERE deposit_amount IS NULL");
+        statements.add("UPDATE orders SET needs_assembly = false WHERE needs_assembly IS NULL");
+        statements.add("UPDATE orders SET pickup_at_store = false WHERE pickup_at_store IS NULL");
         statements.add("ALTER TABLE order_status_history MODIFY from_status VARCHAR(30)");
         statements.add("ALTER TABLE order_status_history MODIFY to_status VARCHAR(30)");
         statements.add("UPDATE order_status_history SET from_status = 'READY' WHERE from_status = 'CONFIRMED'");
