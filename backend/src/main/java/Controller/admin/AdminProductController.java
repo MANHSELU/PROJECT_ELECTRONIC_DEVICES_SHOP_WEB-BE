@@ -3,11 +3,14 @@ package Controller.admin;
 import DTO.AdminProductDTO;
 import DTO.AdminProductPageDTO;
 import DTO.AdminProductRequestDTO;
+import DTO.ExcelImportResultDTO;
 import DTO.StockAdjustDTO;
 import DTO.StockMovementDTO;
 import DTO.StockMovementPageDTO;
 import Interface.AdminProductService;
+import Interface.ProductExcelService;
 import Interface.StockLedgerService;
+import Util.ExcelHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +29,24 @@ public class AdminProductController {
     private AdminProductService adminProductService;
     @Autowired
     private StockLedgerService stockLedgerService;
+    @Autowired
+    private ProductExcelService productExcelService;
+    @Autowired
+    private ExcelHelper excelHelper;
+
+    @GetMapping("/import-template")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<byte[]> downloadImportTemplate() {
+        byte[] content = productExcelService.buildTemplate();
+        return excelHelper.buildDownload(content, "mau-nhap-san-pham.xlsx");
+    }
+
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> importProducts(@RequestParam(value = "file", required = false) MultipartFile file) {
+        ExcelImportResultDTO result = productExcelService.importProducts(file);
+        return ResponseEntity.ok(result);
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','SALE')")
