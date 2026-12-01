@@ -68,3 +68,62 @@ export function replaceStatusCodesWithLabels(text: string): string {
   }
   return result
 }
+
+export function sourceLabel(source: string | null | undefined): string {
+  if (source === 'STAFF') {
+    return 'Tại quầy'
+  }
+  return 'Web'
+}
+
+export function fulfillmentLabel(fulfillment: string | null | undefined): string {
+  if (fulfillment === 'RESERVED') {
+    return 'Có sẵn'
+  }
+  if (fulfillment === 'TO_ORDER') {
+    return 'Chờ hàng'
+  }
+  if (fulfillment === 'ARRIVED') {
+    return 'Đã về'
+  }
+  return ''
+}
+
+export function fulfillmentClass(fulfillment: string | null | undefined): string {
+  if (fulfillment === 'RESERVED') {
+    return 'border-success text-success'
+  }
+  if (fulfillment === 'TO_ORDER') {
+    return 'border-warning text-warning'
+  }
+  if (fulfillment === 'ARRIVED') {
+    return 'border-info text-info'
+  }
+  return 'border-line-strong text-muted'
+}
+
+export function getOrderSteps(source: string | null | undefined, needsAssembly: boolean, pickupAtStore: boolean, history: { toStatus: OrderStatus }[]): OrderStatus[] {
+  const steps: OrderStatus[] = []
+  if (source !== 'STAFF') {
+    steps.push('PENDING')
+  }
+  let hadWaitingStock = false
+  for (let i = 0; i < history.length; i++) {
+    if (history[i].toStatus === 'WAITING_STOCK') {
+      hadWaitingStock = true
+    }
+  }
+  if (hadWaitingStock) {
+    steps.push('WAITING_STOCK')
+  }
+  if (needsAssembly) {
+    steps.push('WAITING_ASSEMBLY')
+    steps.push('ASSEMBLING')
+  }
+  steps.push('READY')
+  if (!pickupAtStore) {
+    steps.push('SHIPPING')
+  }
+  steps.push('DELIVERED')
+  return steps
+}
