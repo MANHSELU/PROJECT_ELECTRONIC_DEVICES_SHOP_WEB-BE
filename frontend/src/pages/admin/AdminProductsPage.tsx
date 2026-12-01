@@ -5,6 +5,7 @@ import { getAdminProducts, getCategoryTree, hideProduct, showProduct } from '../
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Price from '../../components/Price'
+import ExcelImportButtons from '../../components/admin/ExcelImportButtons'
 import Pagination from '../../components/admin/Pagination'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -100,9 +101,17 @@ export default function AdminProductsPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Sản phẩm</h1>
         {canManage && (
-          <Link to="/admin/products/new" className="btn btn-primary">
-            Thêm sản phẩm
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <ExcelImportButtons
+              templateUrl="/api/admin/products/import-template"
+              importUrl="/api/admin/products/import"
+              fileName="mau-nhap-san-pham.xlsx"
+              onImported={() => setReload(reload + 1)}
+            />
+            <Link to="/admin/products/new" className="btn btn-primary">
+              Thêm sản phẩm
+            </Link>
+          </div>
         )}
       </div>
 
