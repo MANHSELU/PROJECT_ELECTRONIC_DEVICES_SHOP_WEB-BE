@@ -53,6 +53,7 @@ export default function AdminProductFormPage() {
   const [price, setPrice] = useState<string>('')
   const [quantity, setQuantity] = useState<string>('0')
   const [minOrderQty, setMinOrderQty] = useState<string>('1')
+  const [warrantyMonths, setWarrantyMonths] = useState<string>('')
   const [categoryId, setCategoryId] = useState<string>('')
   const [attributes, setAttributes] = useState<AttributeInput[]>([])
   const [tierRows, setTierRows] = useState<TierRow[]>([])
@@ -82,6 +83,9 @@ export default function AdminProductFormPage() {
           setPrice(String(product.price))
           setQuantity(String(product.quantity))
           setMinOrderQty(String(product.minOrderQty || 1))
+          if (product.warrantyMonths !== null && product.warrantyMonths !== undefined) {
+            setWarrantyMonths(String(product.warrantyMonths))
+          }
           setCategoryId(product.category ? String(product.category.id) : '')
           setOldImages(product.images)
           const list: AttributeInput[] = []
@@ -212,6 +216,12 @@ export default function AdminProductFormPage() {
     if (minOrderQty.trim() === '' || isNaN(minNumber) || minNumber < 1 || !Number.isInteger(minNumber)) {
       list.push('Số lượng đặt tối thiểu phải từ 1')
     }
+    if (warrantyMonths.trim() !== '') {
+      const monthsNumber = Number(warrantyMonths)
+      if (isNaN(monthsNumber) || monthsNumber < 0 || monthsNumber > 120 || !Number.isInteger(monthsNumber)) {
+        list.push('Bảo hành phải là số tháng từ 0 đến 120')
+      }
+    }
     if (canManage && categoryId === '') {
       list.push('Hãy chọn danh mục')
     }
@@ -274,6 +284,11 @@ export default function AdminProductFormPage() {
     }
     if (editingId === null) {
       data.quantity = Number(quantity)
+    }
+    if (warrantyMonths.trim() === '') {
+      data.clearWarranty = true
+    } else {
+      data.warrantyMonths = Number(warrantyMonths)
     }
     const files: File[] = []
     for (let i = 0; i < newImages.length; i++) {
@@ -470,6 +485,21 @@ export default function AdminProductFormPage() {
                   Số lượng đặt tối thiểu
                 </label>
                 <input id="p-min" type="number" min={1} className="input-field font-mono" value={minOrderQty} onChange={(e) => setMinOrderQty(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="p-warranty" className="mb-1 block text-sm font-semibold">
+                  Bảo hành (tháng)
+                </label>
+                <input
+                  id="p-warranty"
+                  type="number"
+                  min={0}
+                  max={120}
+                  className="input-field font-mono"
+                  placeholder="Để trống nếu không rõ"
+                  value={warrantyMonths}
+                  onChange={(e) => setWarrantyMonths(e.target.value)}
+                />
               </div>
               <div>
                 <label htmlFor="p-cat" className="mb-1 block text-sm font-semibold">
