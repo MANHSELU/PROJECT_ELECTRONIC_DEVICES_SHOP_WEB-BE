@@ -4,8 +4,8 @@ import { useAuth } from '../../context/AuthContext'
 import NotificationBell from '../NotificationBell'
 import UnreadMessagesBadge from '../UnreadMessagesBadge'
 import ThemeToggle from '../ThemeToggle'
-import { getMenuGroupsForRole, isMenuItemActive, isStoreBlockedRole } from '../../config/adminMenu'
-import type { AdminMenuGroup } from '../../config/adminMenu'
+import { getMenuForRole, isMenuItemActive, isStoreBlockedRole } from '../../config/adminMenu'
+import type { AdminMenuItem } from '../../config/adminMenu'
 import { getRoleLabel } from '../../utils/roles'
 
 function getLinkClass(isActive: boolean): string {
@@ -22,20 +22,18 @@ export default function AdminLayout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState<boolean>(false)
 
-  let groups: AdminMenuGroup[] = []
+  let menu: AdminMenuItem[] = []
   let roleLabel = ''
   let showStoreLink = true
-  let panelTitle = 'Quản trị'
   if (user !== null) {
-    groups = getMenuGroupsForRole(user.role)
+    menu = getMenuForRole(user.role)
     roleLabel = getRoleLabel(user.role)
     if (isStoreBlockedRole(user.role)) {
       showStoreLink = false
-      panelTitle = 'Nhân viên'
     }
   }
-  if (groups.length === 0) {
-    groups = [{ title: '', items: [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }] }]
+  if (menu.length === 0) {
+    menu = [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }]
   }
 
   async function handleLogout() {
@@ -60,7 +58,9 @@ export default function AdminLayout() {
             <p className="font-display text-lg font-bold uppercase tracking-widest">
               <span className="text-gradient">NeonRig</span>
             </p>
-            <p className="font-display text-xs uppercase tracking-[0.3em] text-slate-400">{panelTitle}</p>
+            {roleLabel !== '' && (
+              <p className="notch-sm mt-1 inline-block border border-cyan-400/30 px-2 py-0.5 font-display text-[11px] uppercase tracking-wide text-cyan-200">{roleLabel}</p>
+            )}
           </div>
           <button
             type="button"
@@ -73,28 +73,18 @@ export default function AdminLayout() {
             </svg>
           </button>
         </div>
-        {roleLabel !== '' && (
-          <p className="notch-sm mb-4 border border-cyan-400/30 px-3 py-1 font-display text-xs uppercase tracking-wide text-cyan-200">{roleLabel}</p>
-        )}
-        <nav aria-label="Menu quản trị" className="flex flex-col gap-4">
-          {groups.map((group) => (
-            <div key={group.title} className="flex flex-col gap-1">
-              {group.title !== '' && (
-                <p className="px-3 pb-1 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">{group.title}</p>
-              )}
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => getLinkClass(isMenuItemActive(item, location.pathname, isActive))}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                  {item.to === '/admin/messages' && <UnreadMessagesBadge admin={true} />}
-                </NavLink>
-              ))}
-            </div>
+        <nav aria-label="Menu quản trị" className="flex flex-col gap-1">
+          {menu.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => getLinkClass(isMenuItemActive(item, location.pathname, isActive))}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+              {item.to === '/admin/messages' && <UnreadMessagesBadge admin={true} />}
+            </NavLink>
           ))}
         </nav>
       </aside>
