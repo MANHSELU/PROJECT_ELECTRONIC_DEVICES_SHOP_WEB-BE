@@ -128,6 +128,10 @@ export interface AdminProductPage {
 export type OrderStatus = 'PENDING' | 'WAITING_STOCK' | 'WAITING_ASSEMBLY' | 'ASSEMBLING' | 'READY' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED'
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED'
 
+export type OrderSource = 'WEB' | 'STAFF'
+export type OrderLineType = 'STOCK' | 'CUSTOM'
+export type OrderFulfillment = 'RESERVED' | 'TO_ORDER' | 'ARRIVED'
+
 export interface OrderSummary {
   orderId: number
   orderCode: string
@@ -138,6 +142,10 @@ export interface OrderSummary {
   receiverPhone: string
   totalPrice: number
   createdAt: string
+  source: OrderSource | null
+  customerName: string | null
+  customerPhone: string | null
+  needsAssembly: boolean
 }
 
 export interface OrderPage {
@@ -149,11 +157,16 @@ export interface OrderPage {
 }
 
 export interface OrderItem {
-  productId: number
-  productName: string
+  orderDetailId: number
+  productId: number | null
+  productName: string | null
   quantity: number
   price: number
   lineTotal: number
+  lineType: OrderLineType | null
+  fulfillment: OrderFulfillment | null
+  name: string | null
+  spec: string | null
 }
 
 export interface OrderHistory {
@@ -180,6 +193,22 @@ export interface OrderDetail {
   createdAt: string
   items: OrderItem[]
   history: OrderHistory[]
+  source: OrderSource | null
+  customerName: string | null
+  customerPhone: string | null
+  depositAmount: number | null
+  remaining: number | null
+  needsAssembly: boolean
+  pickupAtStore: boolean
+  note: string | null
+  quoteId: number | null
+  quoteCode: string | null
+  createdByName: string | null
+  assignedTechnicianId: number | null
+  assignedTechnicianName: string | null
+  assemblyNote: string | null
+  assemblyStartedAt: string | null
+  assemblyFinishedAt: string | null
 }
 
 export interface UpdateOrderStatusRequest {

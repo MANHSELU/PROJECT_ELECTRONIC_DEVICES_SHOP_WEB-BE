@@ -4,10 +4,12 @@ import { getAdminOrder, updateOrderPayment, updateOrderStatus } from '../../api/
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Price from '../../components/Price'
+import StaffOrderEditForm from '../../components/admin/StaffOrderEditForm'
 import StatusBadge, { getStatusLabel } from '../../components/admin/StatusBadge'
 import { useToast } from '../../context/ToastContext'
 import type { OrderDetail, OrderStatus } from '../../types/admin'
 import { formatDateTime } from '../../utils/formatDate'
+import { fulfillmentClass, fulfillmentLabel, sourceLabel } from '../../utils/orderLabels'
 
 function getPaymentMethodText(method: string): string {
   if (method === 'COD') {
@@ -25,26 +27,47 @@ function getPaymentMethodText(method: string): string {
   return method
 }
 
-function getNextStatuses(status: OrderStatus): OrderStatus[] {
+function getNextStatuses(order: OrderDetail): OrderStatus[] {
+  const status = order.status
   if (status === 'PENDING') {
+    if (order.needsAssembly) {
+      return ['WAITING_ASSEMBLY', 'CANCELLED']
+    }
     return ['READY', 'CANCELLED']
   }
-  if (status === 'WAITING_STOCK') {
-    return ['WAITING_ASSEMBLY', 'READY', 'CANCELLED']
-  }
-  if (status === 'WAITING_ASSEMBLY') {
-    return ['ASSEMBLING', 'CANCELLED']
-  }
-  if (status === 'ASSEMBLING') {
-    return ['READY', 'WAITING_STOCK', 'CANCELLED']
+  if (status === 'WAITING_STOCK' || status === 'WAITING_ASSEMBLY' || status === 'ASSEMBLING') {
+    return ['CANCELLED']
   }
   if (status === 'READY') {
-    return ['SHIPPING', 'DELIVERED', 'CANCELLED']
+    if (order.pickupAtStore) {
+      return ['DELIVERED', 'CANCELLED']
+    }
+    return ['SHIPPING', 'CANCELLED']
   }
   if (status === 'SHIPPING') {
     return ['DELIVERED']
   }
   return []
+}
+
+function getAutoStepText(status: OrderStatus): string {
+  if (status === 'WAITING_STOCK') {
+    return 'Đơn tự chuyển bước khi mọi món đặt nhà cung cấp đã về (xem trang Đặt hàng NCC).'
+  }
+  if (status === 'WAITING_ASSEMBLY' || status === 'ASSEMBLING') {
+    return 'Kỹ thuật viên nhận, lắp và hoàn tất ở trang Hàng chờ lắp ráp; xong đơn tự chuyển sang Sẵn sàng giao.'
+  }
+  return ''
+}
+
+function getButtonText(next: OrderStatus): string {
+  if (next === 'CANCELLED') {
+    return 'Hủy đơn'
+  }
+  if (next === 'DELIVERED') {
+    return 'Khách đã nhận hàng'
+  }
+  return 'Chuyển sang: ' + getStatusLabel(next)
 }
 
 export default function AdminOrderDetailPage() {
@@ -125,7 +148,26 @@ export default function AdminOrderDetailPage() {
     return <Alert type="error" text={error !== '' ? error : 'Không tìm thấy đơn hàng'} />
   }
 
-  const nextStatuses = getNextStatuses(order.status)
+  const nextStatuses = getNextStatuses(order)
+  const autoStepText = getAutoStepText(order.status)
+  const isStaff = order.source === 'STAFF'
+  const canEditStaff = isStaff && order.status !== 'CANCELLED' && order.status !== 'DELIVERED'
+  let deposit = 0
+  if (order.depositAmount !== null) {
+    deposit = order.depositAmount
+  }
+  let remaining = order.totalPrice - deposit
+  if (order.remaining !== null) {
+    remaining = order.remaining
+  }
+  let customerName = order.receiverName
+  if (order.customerName) {
+    customerName = order.customerName
+  }
+  let customerPhone = order.receiverPhone
+  if (order.customerPhone) {
+    customerPhone = order.customerPhone
+  }
 
   return (
     <div>
@@ -134,62 +176,120 @@ export default function AdminOrderDetailPage() {
       </Link>
       <div className="mb-4 mt-2 flex flex-wrap items-center gap-3">
         <h1 className="font-mono text-2xl font-bold tracking-wide text-heading">{order.orderCode}</h1>
+        <span className={isStaff ? 'notch-sm border border-info bg-soft px-2 py-0.5 font-display text-xs font-semibold text-info' : 'notch-sm border border-line-strong bg-soft px-2 py-0.5 font-display text-xs font-semibold text-muted'}>
+          {sourceLabel(order.source)}
+        </span>
         <StatusBadge value={order.status} />
         <StatusBadge value={order.paymentStatus} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="notch border border-line bg-card p-4">
-          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Thông tin giao hàng</h2>
+          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Khách hàng và giao nhận</h2>
           <dl className="space-y-1 text-sm">
             <div>
-              <dt className="inline text-muted">Người nhận: </dt>
-              <dd className="inline text-heading">{order.receiverName}</dd>
+              <dt className="inline text-muted">Khách hàng: </dt>
+              <dd className="inline text-heading">{customerName}</dd>
             </div>
             <div>
               <dt className="inline text-muted">SĐT: </dt>
-              <dd className="inline text-heading font-mono">{order.receiverPhone}</dd>
+              <dd className="inline font-mono text-heading">{customerPhone}</dd>
             </div>
             <div>
-              <dt className="inline text-muted">Địa chỉ: </dt>
-              <dd className="inline text-heading">{order.shippingAddress}</dd>
+              <dt className="inline text-muted">Nhận hàng: </dt>
+              <dd className="inline text-heading">{order.pickupAtStore ? 'Khách nhận tại cửa hàng' : order.shippingAddress}</dd>
             </div>
             <div>
               <dt className="inline text-muted">Ngày đặt: </dt>
               <dd className="inline text-heading">{formatDateTime(order.createdAt)}</dd>
             </div>
+            {order.createdByName && (
+              <div>
+                <dt className="inline text-muted">Người lên đơn: </dt>
+                <dd className="inline text-heading">{order.createdByName}</dd>
+              </div>
+            )}
+            {order.quoteId !== null && order.quoteCode && (
+              <div>
+                <dt className="inline text-muted">Báo giá: </dt>
+                <dd className="inline">
+                  <Link to={'/admin/quotes/' + order.quoteId} className="font-mono text-brand underline">
+                    {order.quoteCode}
+                  </Link>
+                </dd>
+              </div>
+            )}
             <div>
               <dt className="inline text-muted">Thanh toán: </dt>
               <dd className="inline text-heading">{getPaymentMethodText(order.paymentMethod)}</dd>
             </div>
+            {!order.pickupAtStore && (
+              <div>
+                <dt className="inline text-muted">Vận chuyển: </dt>
+                <dd className="inline font-mono text-heading">
+                  {order.shippingUnit ? order.shippingUnit : '-'} / {order.trackingCode ? order.trackingCode : '-'}
+                </dd>
+              </div>
+            )}
             <div>
-              <dt className="inline text-muted">Vận chuyển: </dt>
-              <dd className="inline text-heading font-mono">
-                {order.shippingUnit ? order.shippingUnit : '-'} / {order.trackingCode ? order.trackingCode : '-'}
-              </dd>
+              <dt className="inline text-muted">Lắp ráp: </dt>
+              <dd className="inline text-heading">{order.needsAssembly ? 'Cần lắp ráp' : 'Không'}</dd>
             </div>
+            {order.needsAssembly && (
+              <div>
+                <dt className="inline text-muted">Kỹ thuật viên: </dt>
+                <dd className="inline text-heading">{order.assignedTechnicianName ? order.assignedTechnicianName : 'Chưa có người nhận'}</dd>
+              </div>
+            )}
+            {order.assemblyStartedAt && (
+              <div>
+                <dt className="inline text-muted">Bắt đầu lắp: </dt>
+                <dd className="inline text-heading">{formatDateTime(order.assemblyStartedAt)}</dd>
+              </div>
+            )}
+            {order.assemblyFinishedAt && (
+              <div>
+                <dt className="inline text-muted">Lắp xong: </dt>
+                <dd className="inline text-heading">{formatDateTime(order.assemblyFinishedAt)}</dd>
+              </div>
+            )}
+            {order.assemblyNote && (
+              <div>
+                <dt className="inline text-muted">Ghi chú lắp: </dt>
+                <dd className="inline whitespace-pre-line text-heading">{order.assemblyNote}</dd>
+              </div>
+            )}
+            {order.note && (
+              <div>
+                <dt className="inline text-muted">Ghi chú đơn: </dt>
+                <dd className="inline whitespace-pre-line text-heading">{order.note}</dd>
+              </div>
+            )}
           </dl>
         </section>
 
         <section className="notch border border-line bg-card p-4">
-          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Cập nhật đơn</h2>
+          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Cập nhật trạng thái</h2>
+          {autoStepText !== '' && <p className="mb-3 text-sm text-info">{autoStepText}</p>}
           {nextStatuses.length === 0 && <p className="mb-3 text-sm text-muted">Đơn đã kết thúc, không đổi trạng thái được.</p>}
           {nextStatuses.length > 0 && (
             <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="ship-unit" className="mb-1 block text-sm font-semibold">
-                    Đơn vị vận chuyển
-                  </label>
-                  <input id="ship-unit" className="input-field" value={shippingUnit} onChange={(e) => setShippingUnit(e.target.value)} />
+              {nextStatuses.includes('SHIPPING') && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="ship-unit" className="mb-1 block text-sm font-semibold">
+                      Đơn vị vận chuyển
+                    </label>
+                    <input id="ship-unit" className="input-field" value={shippingUnit} onChange={(e) => setShippingUnit(e.target.value)} />
+                  </div>
+                  <div>
+                    <label htmlFor="ship-code" className="mb-1 block text-sm font-semibold">
+                      Mã vận đơn
+                    </label>
+                    <input id="ship-code" className="input-field font-mono" value={trackingCode} onChange={(e) => setTrackingCode(e.target.value)} />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="ship-code" className="mb-1 block text-sm font-semibold">
-                    Mã vận đơn
-                  </label>
-                  <input id="ship-code" className="input-field font-mono" value={trackingCode} onChange={(e) => setTrackingCode(e.target.value)} />
-                </div>
-              </div>
+              )}
               <div>
                 <label htmlFor="status-note" className="mb-1 block text-sm font-semibold">
                   Ghi chú
@@ -205,7 +305,7 @@ export default function AdminOrderDetailPage() {
                     disabled={working}
                     onClick={() => handleChangeStatus(next)}
                   >
-                    {next === 'CANCELLED' ? 'Hủy đơn' : 'Chuyển sang: ' + getStatusLabel(next)}
+                    {getButtonText(next)}
                   </Button>
                 ))}
               </div>
@@ -214,12 +314,20 @@ export default function AdminOrderDetailPage() {
           {order.paymentStatus !== 'PAID' && order.status !== 'CANCELLED' && (
             <div className="mt-4 border-t border-line pt-4">
               <Button type="button" disabled={working} onClick={handleMarkPaid}>
-                Đánh dấu đã thanh toán
+                Xác nhận đã thu đủ
               </Button>
             </div>
           )}
         </section>
       </div>
+
+      {canEditStaff && (
+        <section className="notch mt-6 border border-line bg-card p-4">
+          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sửa đơn tại quầy</h2>
+          <p className="mb-3 text-xs text-muted">Chỉ sửa được tiền cọc, lắp ráp, giao nhận, thanh toán và ghi chú. Sai dòng hàng hoặc giá thì hủy đơn và lên đơn mới.</p>
+          <StaffOrderEditForm key={order.orderId + '-' + order.status + '-' + String(order.depositAmount)} order={order} onSaved={setOrder} />
+        </section>
+      )}
 
       <section className="notch mt-6 border border-line bg-card p-4">
         <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm</h2>
@@ -228,24 +336,44 @@ export default function AdminOrderDetailPage() {
             <thead className="sticky top-0 z-10 bg-soft">
               <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
                 <th className="px-2 py-2">Sản phẩm</th>
+                <th className="px-2 py-2">Tình trạng</th>
                 <th className="px-2 py-2 text-right">Đơn giá</th>
                 <th className="px-2 py-2 text-right">SL</th>
                 <th className="px-2 py-2 text-right">Thành tiền</th>
               </tr>
             </thead>
             <tbody>
-              {order.items.map((item) => (
-                <tr key={item.productId} className="row-glow border-b border-line even:bg-soft/40">
-                  <td className="px-2 py-2">{item.productName}</td>
-                  <td className="px-2 py-2 text-right">
-                    <Price value={item.price} />
-                  </td>
-                  <td className="px-2 py-2 text-right font-mono">{item.quantity}</td>
-                  <td className="px-2 py-2 text-right">
-                    <Price value={item.lineTotal} />
-                  </td>
-                </tr>
-              ))}
+              {order.items.map((item, index) => {
+                let itemName = item.productName
+                if (item.name) {
+                  itemName = item.name
+                }
+                return (
+                  <tr key={item.orderDetailId ? item.orderDetailId : index} className="row-glow border-b border-line even:bg-soft/40">
+                    <td className="px-2 py-2">
+                      {itemName}
+                      {item.lineType === 'CUSTOM' && (
+                        <span className="notch-sm ml-2 border border-line-strong bg-soft px-1.5 py-0.5 text-xs text-accent">Gõ tay</span>
+                      )}
+                      {item.spec && <p className="whitespace-pre-line text-xs text-muted">{item.spec}</p>}
+                    </td>
+                    <td className="px-2 py-2">
+                      {fulfillmentLabel(item.fulfillment) !== '' && (
+                        <span className={'notch-sm inline-block whitespace-nowrap border bg-soft px-2 py-0.5 text-xs ' + fulfillmentClass(item.fulfillment)}>
+                          {fulfillmentLabel(item.fulfillment)}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-2 py-2 text-right">
+                      <Price value={item.price} />
+                    </td>
+                    <td className="px-2 py-2 text-right font-mono">{item.quantity}</td>
+                    <td className="px-2 py-2 text-right">
+                      <Price value={item.lineTotal} />
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -255,6 +383,16 @@ export default function AdminOrderDetailPage() {
         <p className="text-right">
           Tổng cộng: <Price value={order.totalPrice} className="text-lg" />
         </p>
+        {deposit > 0 && (
+          <p className="text-right text-sm">
+            Đã cọc: <Price value={deposit} />
+          </p>
+        )}
+        {(isStaff || deposit > 0) && (
+          <p className="text-right font-semibold">
+            Còn lại: <Price value={remaining} />
+          </p>
+        )}
       </section>
 
       <section className="notch mt-6 border border-line bg-card p-4">
@@ -263,7 +401,7 @@ export default function AdminOrderDetailPage() {
         <ol className="ml-2 space-y-4 border-l-2 border-line-strong pl-5">
           {order.history.map((entry, index) => (
             <li key={index} className="relative text-sm">
-                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-brand-gradient shadow-[0_0_8px_rgb(var(--color-glow))]" aria-hidden="true" />
+              <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-brand-gradient shadow-[0_0_8px_rgb(var(--color-glow))]" aria-hidden="true" />
               <p>
                 {entry.fromStatus ? getStatusLabel(entry.fromStatus) + ' → ' : ''}
                 <strong>{getStatusLabel(entry.toStatus)}</strong>

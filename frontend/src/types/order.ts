@@ -2,12 +2,19 @@ export type OrderStatus = 'PENDING' | 'WAITING_STOCK' | 'WAITING_ASSEMBLY' | 'AS
 export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'VNPAY' | 'CASH'
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED'
 
+export type OrderSource = 'WEB' | 'STAFF'
+
 export interface OrderItem {
-  productId: number
-  productName: string
+  orderDetailId?: number
+  productId: number | null
+  productName: string | null
   quantity: number
   price: number
   lineTotal: number
+  lineType?: 'STOCK' | 'CUSTOM' | null
+  fulfillment?: 'RESERVED' | 'TO_ORDER' | 'ARRIVED' | null
+  name?: string | null
+  spec?: string | null
 }
 
 export interface OrderHistory {
@@ -37,6 +44,11 @@ export interface Order {
   createdAt: string
   items: OrderItem[]
   history: OrderHistory[]
+  source?: OrderSource | null
+  depositAmount?: number | null
+  remaining?: number | null
+  needsAssembly?: boolean
+  pickupAtStore?: boolean
 }
 
 export interface OrderSummary {

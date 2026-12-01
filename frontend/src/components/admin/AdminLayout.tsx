@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import NotificationBell from '../NotificationBell'
 import UnreadMessagesBadge from '../UnreadMessagesBadge'
 import ThemeToggle from '../ThemeToggle'
-import { getMenuForRole } from '../../config/adminMenu'
+import { getMenuForRole, isMenuItemActive } from '../../config/adminMenu'
 import type { AdminMenuItem } from '../../config/adminMenu'
 import { getRoleLabel } from '../../utils/roles'
 
@@ -19,6 +19,7 @@ function getLinkClass(isActive: boolean): string {
 export default function AdminLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState<boolean>(false)
 
   let menu: AdminMenuItem[] = []
@@ -72,7 +73,7 @@ export default function AdminLayout() {
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => getLinkClass(isActive)}
+              className={({ isActive }) => getLinkClass(isMenuItemActive(item, location.pathname, isActive))}
               onClick={() => setMenuOpen(false)}
             >
               {item.label}

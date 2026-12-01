@@ -11,12 +11,12 @@ export interface AdminMenuItem {
 
 export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin', label: 'Dashboard', roles: ['ADMIN'], ready: true, end: true },
-  { to: '/admin/todo', label: 'Việc cần làm', roles: ['ADMIN', 'SALE'], ready: false, end: false },
+  { to: '/admin/todo', label: 'Việc cần làm', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/orders', label: 'Đơn hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
-  { to: '/admin/orders/new', label: 'Lên đơn', roles: ['ADMIN', 'SALE'], ready: false, end: false },
+  { to: '/admin/orders/new', label: 'Lên đơn', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/quotes', label: 'Báo giá', roles: ['ADMIN', 'SALE'], ready: true, end: false },
-  { to: '/admin/procurements', label: 'Đặt hàng NCC', roles: ['ADMIN', 'SALE'], ready: false, end: false },
-  { to: '/admin/assembly', label: 'Hàng chờ lắp ráp', roles: ['ADMIN', 'SALE', 'TECHNICIAN'], ready: false, end: false },
+  { to: '/admin/procurements', label: 'Đặt hàng NCC', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/assembly', label: 'Hàng chờ lắp ráp', roles: ['ADMIN', 'SALE', 'TECHNICIAN'], ready: true, end: false },
   { to: '/admin/products', label: 'Sản phẩm', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/stock-receipts', label: 'Phiếu nhập', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/suppliers', label: 'Nhà cung cấp', roles: ['ADMIN', 'SALE'], ready: true, end: false },
@@ -41,7 +41,20 @@ export function getMenuForRole(role: string): AdminMenuItem[] {
 
 export function getLandingPath(role: string): string {
   if (role === 'SALE') {
-    return '/admin/orders'
+    return '/admin/todo'
+  }
+  if (role === 'TECHNICIAN') {
+    return '/admin/assembly'
   }
   return '/admin'
+}
+
+export function isMenuItemActive(item: AdminMenuItem, pathname: string, isActive: boolean): boolean {
+  if (!isActive) {
+    return false
+  }
+  if (item.to === '/admin/orders' && pathname.startsWith('/admin/orders/new')) {
+    return false
+  }
+  return true
 }

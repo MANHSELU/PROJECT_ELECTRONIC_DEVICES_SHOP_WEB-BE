@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { cancelOrder, getOrder, getPaymentInfo, getVnpayUrl } from '../api/orders'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
+import OrderSteps from '../components/OrderSteps'
 import OrderTimeline from '../components/OrderTimeline'
 import Price from '../components/Price'
 import Skeleton from '../components/Skeleton'
@@ -85,6 +86,15 @@ export default function OrderDetailPage() {
   const canPayVnpay = order.paymentMethod === 'VNPAY' && order.paymentStatus !== 'PAID' && order.status === 'PENDING'
   const discountAmount = order.discountAmount ?? 0
   const subtotal = order.totalPrice - order.shippingFee + discountAmount
+  const isStaffOrder = order.source === 'STAFF'
+  let depositAmount = 0
+  if (order.depositAmount !== undefined && order.depositAmount !== null) {
+    depositAmount = order.depositAmount
+  }
+  let remaining = order.totalPrice - depositAmount
+  if (order.remaining !== undefined && order.remaining !== null) {
+    remaining = order.remaining
+  }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
@@ -104,10 +114,10 @@ export default function OrderDetailPage() {
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <section className="notch border border-line bg-card p-4">
-          <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Giao tới</h2>
+          <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">{order.pickupAtStore ? 'Nhận tại cửa hàng' : 'Giao tới'}</h2>
           <p className="text-ink">{order.receiverName}</p>
           <p className="font-mono text-sm text-ink">{order.receiverPhone}</p>
-          <p className="text-sm text-muted">{order.shippingAddress}</p>
+          {!order.pickupAtStore && <p className="text-sm text-muted">{order.shippingAddress}</p>}
           {order.trackingCode && (
             <p className="mt-2 text-sm text-ink">
               Vận đơn: <span className="font-mono">{order.trackingCode}</span> {order.shippingUnit ?? ''}
@@ -117,6 +127,7 @@ export default function OrderDetailPage() {
 
         <section className="notch border border-line bg-card p-4">
           <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Trạng thái đơn hàng</h2>
+          <OrderSteps order={order} />
           <OrderTimeline history={order.history} />
         </section>
       </div>
@@ -124,11 +135,18 @@ export default function OrderDetailPage() {
       <section className="mt-6 notch border border-line bg-card p-4">
         <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Sản phẩm</h2>
         <ul className="space-y-1 text-sm text-ink">
-          {order.items.map((item) => (
-            <li key={item.productId} className="flex justify-between gap-2">
-              <Link to={'/products/' + item.productId} className="hover:text-accent">
-                {item.productName} <span className="font-mono text-muted">x{item.quantity}</span>
-              </Link>
+          {order.items.map((item, index) => (
+            <li key={index} className="flex justify-between gap-2">
+              {item.productId !== null && (
+                <Link to={'/products/' + item.productId} className="hover:text-accent">
+                  {item.name ? item.name : item.productName} <span className="font-mono text-muted">x{item.quantity}</span>
+                </Link>
+              )}
+              {item.productId === null && (
+                <span>
+                  {item.name ? item.name : item.productName} <span className="font-mono text-muted">x{item.quantity}</span>
+                </span>
+              )}
               <Price value={item.lineTotal} />
             </li>
           ))}
@@ -153,6 +171,18 @@ export default function OrderDetailPage() {
           <span>Tổng cộng</span>
           <Price value={order.totalPrice} className="text-gradient text-xl" />
         </div>
+        {depositAmount > 0 && (
+          <div className="flex justify-between text-sm text-ink">
+            <span>Đã cọc</span>
+            <Price value={depositAmount} />
+          </div>
+        )}
+        {depositAmount > 0 && (
+          <div className="flex justify-between text-sm font-semibold text-heading">
+            <span>Còn lại</span>
+            <Price value={remaining} />
+          </div>
+        )}
       </section>
 
       {paymentInfo !== null && (
@@ -177,7 +207,7 @@ export default function OrderDetailPage() {
             Thanh toán với VNPay
           </Button>
         )}
-        {order.status === 'PENDING' && (
+        {order.status === 'PENDING' && !isStaffOrder && (
           <Button type="button" disabled={busy} onClick={handleCancel}>
             Hủy đơn hàng
           </Button>
