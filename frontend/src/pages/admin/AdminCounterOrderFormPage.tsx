@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { createCounterOrder } from '../../api/counterOrders'
+import { getPcBuild } from '../../api/pcBuilder'
 import { getQuote, getQuoteStatusLabel } from '../../api/quotes'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
@@ -57,6 +58,11 @@ export default function AdminCounterOrderFormPage() {
   if (quoteIdText !== null && quoteIdText !== '' && !isNaN(Number(quoteIdText))) {
     quoteId = Number(quoteIdText)
   }
+  const buildIdText = searchParams.get('buildId')
+  let buildId: number | null = null
+  if (buildIdText !== null && buildIdText !== '' && !isNaN(Number(buildIdText))) {
+    buildId = Number(buildIdText)
+  }
 
   const [quote, setQuote] = useState<Quote | null>(null)
   const [customerId, setCustomerId] = useState<number | null>(null)
@@ -75,6 +81,40 @@ export default function AdminCounterOrderFormPage() {
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
   const [busy, setBusy] = useState<boolean>(false)
+
+  useEffect(() => {
+    async function loadBuild() {
+      if (quoteId !== null || buildId === null) {
+        return
+      }
+      setLoading(true)
+      try {
+        const build = await getPcBuild(buildId)
+        const formLines: CounterFormLine[] = []
+        for (let i = 0; i < build.lines.length; i++) {
+          const line = build.lines[i]
+          formLines.push({
+            key: i + 1,
+            lineType: 'STOCK',
+            productId: line.productId,
+            sku: line.sku,
+            name: line.name,
+            spec: '',
+            quantity: String(line.quantity),
+            unitPrice: String(line.price),
+            stockQuantity: line.stock,
+          })
+        }
+        setLines(formLines)
+        setNextKey(formLines.length + 1)
+        setError('')
+      } catch (err) {
+        setError(getErrorText(err))
+      }
+      setLoading(false)
+    }
+    loadBuild()
+  }, [quoteId, buildId])
 
   useEffect(() => {
     async function loadQuote() {
