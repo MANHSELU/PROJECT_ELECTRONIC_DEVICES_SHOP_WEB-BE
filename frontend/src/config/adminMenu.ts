@@ -14,6 +14,8 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin/todo', label: 'Tổng quan', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/orders', label: 'Đơn hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/customers', label: 'Khách hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/receipts', label: 'Phiếu thu', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/shifts', label: 'Chốt ca', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/orders/new', label: 'Lên đơn tại quầy', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/quotes', label: 'Báo giá', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/pc-builder', label: 'Build PC', roles: ['ADMIN', 'SALE'], ready: true, end: false },

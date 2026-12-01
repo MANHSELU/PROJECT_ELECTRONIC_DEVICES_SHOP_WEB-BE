@@ -7,6 +7,7 @@ import ThemeToggle from '../ThemeToggle'
 import { getMenuForRole, isMenuItemActive, isStoreBlockedRole } from '../../config/adminMenu'
 import type { AdminMenuItem } from '../../config/adminMenu'
 import { getRoleLabel } from '../../utils/roles'
+import ShiftStatusChip from './ShiftStatusChip'
 
 function getLinkClass(isActive: boolean): string {
   const base = 'notch-sm flex items-center gap-2 border-l-2 px-3 py-2 font-display tracking-wide transition-colors '
@@ -25,7 +26,9 @@ export default function AdminLayout() {
   let menu: AdminMenuItem[] = []
   let roleLabel = ''
   let showStoreLink = true
+  let showShiftChip = false
   if (user !== null) {
+    showShiftChip = user.role === 'ADMIN' || user.role === 'SALE'
     menu = getMenuForRole(user.role)
     roleLabel = getRoleLabel(user.role)
     if (isStoreBlockedRole(user.role)) {
@@ -110,6 +113,7 @@ export default function AdminLayout() {
             )}
           </div>
           <div className="flex items-center gap-3 text-sm">
+            {showShiftChip && <ShiftStatusChip />}
             <NotificationBell />
             <ThemeToggle className="icon-button" />
             <span className="hidden text-muted sm:inline">{user ? user.userName : ''}</span>
