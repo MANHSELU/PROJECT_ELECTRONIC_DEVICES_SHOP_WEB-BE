@@ -2,6 +2,8 @@ export type CounterLineType = 'STOCK' | 'CUSTOM'
 
 export type CounterPaymentMethod = 'CASH' | 'COD' | 'BANK_TRANSFER'
 
+export type DepositMethod = 'CASH' | 'BANK_TRANSFER'
+
 export interface CounterOrderLineRequest {
   lineType: CounterLineType
   productId: number | null
@@ -19,6 +21,7 @@ export interface CounterOrderRequest {
   lines: CounterOrderLineRequest[]
   shippingFee: number
   depositAmount: number
+  depositMethod: DepositMethod
   needsAssembly: boolean
   paymentMethod: CounterPaymentMethod
   pickupAtStore: boolean
@@ -27,7 +30,7 @@ export interface CounterOrderRequest {
 }
 
 export interface UpdateCounterOrderRequest {
-  depositAmount: number
+  depositAmount?: number
   needsAssembly: boolean
   note: string
   shippingAddress: string

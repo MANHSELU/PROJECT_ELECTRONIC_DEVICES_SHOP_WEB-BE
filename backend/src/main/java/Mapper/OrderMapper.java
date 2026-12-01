@@ -51,7 +51,9 @@ public class OrderMapper {
             deposit = BigDecimal.ZERO;
         }
         dto.setDepositAmount(deposit);
-        dto.setRemaining(calculateRemaining(order, deposit));
+        BigDecimal paidAmount = calculatePaidAmount(order, deposit);
+        dto.setPaidAmount(paidAmount);
+        dto.setRemaining(calculateRemaining(order, paidAmount));
         dto.setNeedsAssembly(order.isNeedsAssembly());
         dto.setPickupAtStore(order.isPickupAtStore());
         dto.setNote(order.getNote());
@@ -72,7 +74,22 @@ public class OrderMapper {
         return dto;
     }
 
-    private BigDecimal calculateRemaining(Order order, BigDecimal deposit) {
+    private BigDecimal calculatePaidAmount(Order order, BigDecimal deposit) {
+        BigDecimal paid = order.getPaidAmount();
+        if (paid == null) {
+            paid = deposit;
+        }
+        BigDecimal total = order.getTotal_price();
+        if (total == null) {
+            return paid;
+        }
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID && paid.compareTo(total) < 0) {
+            return total;
+        }
+        return paid;
+    }
+
+    private BigDecimal calculateRemaining(Order order, BigDecimal paidAmount) {
         if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
             return BigDecimal.ZERO;
         }
@@ -80,7 +97,7 @@ public class OrderMapper {
         if (total == null) {
             return BigDecimal.ZERO;
         }
-        BigDecimal remaining = total.subtract(deposit);
+        BigDecimal remaining = total.subtract(paidAmount);
         if (remaining.compareTo(BigDecimal.ZERO) < 0) {
             return BigDecimal.ZERO;
         }

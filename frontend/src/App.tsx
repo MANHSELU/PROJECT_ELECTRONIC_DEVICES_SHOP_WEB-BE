@@ -47,6 +47,12 @@ import ProfilePage from './pages/ProfilePage'
 import PublicQuotePage from './pages/PublicQuotePage'
 import QuotePrintPage from './pages/QuotePrintPage'
 import RegisterPage from './pages/RegisterPage'
+import AdminReceiptsPage from './pages/admin/AdminReceiptsPage'
+import AdminShiftDetailPage from './pages/admin/AdminShiftDetailPage'
+import AdminShiftsPage from './pages/admin/AdminShiftsPage'
+import OrderInvoicePage from './pages/OrderInvoicePage'
+import ReceiptPrintPage from './pages/ReceiptPrintPage'
+import ShiftPrintPage from './pages/ShiftPrintPage'
 
 // Danh sách đường dẫn. Các trang "coming soon" sẽ được thay bằng trang thật sau
 export default function App() {
@@ -127,7 +133,13 @@ export default function App() {
         <Route path="stock-receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptsPage /></RequireRole>} />
         <Route path="stock-receipts/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
         <Route path="stock-receipts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
+        <Route path="receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminReceiptsPage /></RequireRole>} />
+        <Route path="shifts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminShiftsPage /></RequireRole>} />
+        <Route path="shifts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminShiftDetailPage /></RequireRole>} />
       </Route>
+      <Route path="/admin/orders/:id/invoice" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><OrderInvoicePage /></RequireRole></RequireAdmin>} />
+      <Route path="/admin/receipts/:id/print" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><ReceiptPrintPage /></RequireRole></RequireAdmin>} />
+      <Route path="/admin/shifts/:id/print" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><ShiftPrintPage /></RequireRole></RequireAdmin>} />
     </Routes>
   )
 }

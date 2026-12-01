@@ -1,6 +1,7 @@
 package DTO;
 
 import Model.Order;
+import Model.PaymentReceipt;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,8 +19,17 @@ public class CounterOrderRequestDTO {
     private boolean pickupAtStore;
     private String shippingAddress;
     private String note;
+    private PaymentReceipt.Method depositMethod;
 
     public CounterOrderRequestDTO() {
+    }
+
+    public PaymentReceipt.Method getDepositMethod() {
+        return depositMethod;
+    }
+
+    public void setDepositMethod(PaymentReceipt.Method depositMethod) {
+        this.depositMethod = depositMethod;
     }
 
     public Integer getQuoteId() {

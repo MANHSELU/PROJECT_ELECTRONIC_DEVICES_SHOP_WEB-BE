@@ -200,6 +200,7 @@ export interface OrderDetail {
   customerPhone: string | null
   depositAmount: number | null
   remaining: number | null
+  paidAmount?: number | null
   needsAssembly: boolean
   pickupAtStore: boolean
   note: string | null

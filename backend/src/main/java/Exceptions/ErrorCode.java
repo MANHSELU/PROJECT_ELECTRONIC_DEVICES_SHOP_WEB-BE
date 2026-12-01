@@ -169,7 +169,26 @@ public enum ErrorCode {
     PC_BUILD_FORBIDDEN(27003, "Bạn chỉ được xem, sửa hoặc xóa cấu hình của mình", HttpStatus.FORBIDDEN),
     PC_BUILD_NAME_REQUIRED(27004, "Phải nhập tên cấu hình và chọn ít nhất một linh kiện", HttpStatus.BAD_REQUEST),
     PC_BUILD_TEMPLATE_FORBIDDEN(27005, "Chỉ quản trị viên được lưu cấu hình mẫu", HttpStatus.FORBIDDEN),
-    CATEGORY_BUILD_SLOT_INVALID(27006, "Nhóm Build PC của danh mục không hợp lệ", HttpStatus.BAD_REQUEST);
+    CATEGORY_BUILD_SLOT_INVALID(27006, "Nhóm Build PC của danh mục không hợp lệ", HttpStatus.BAD_REQUEST),
+    CASH_SHIFT_REQUIRED(30000, "Bạn cần mở ca trước khi thu tiền mặt", HttpStatus.CONFLICT),
+    CASH_SHIFT_ALREADY_OPEN(30001, "Bạn đang có một ca chưa chốt, hãy chốt ca trước khi mở ca mới", HttpStatus.CONFLICT),
+    CASH_SHIFT_NOT_OPEN(30002, "Bạn chưa mở ca", HttpStatus.CONFLICT),
+    CASH_SHIFT_AMOUNT_INVALID(30003, "Số tiền đầu ca và tiền mặt đếm được phải lớn hơn hoặc bằng 0", HttpStatus.BAD_REQUEST),
+    CASH_SHIFT_COUNTED_REQUIRED(30004, "Phải nhập số tiền mặt đếm được khi chốt ca", HttpStatus.BAD_REQUEST),
+    CASH_SHIFT_NOTE_REQUIRED(30005, "Tiền mặt đếm được bị lệch, cần ghi chú lý do", HttpStatus.BAD_REQUEST),
+    CASH_SHIFT_NOT_FOUND(30006, "Không tìm thấy ca làm việc", HttpStatus.NOT_FOUND),
+    CASH_SHIFT_FORBIDDEN(30007, "Bạn chỉ được xem ca của mình", HttpStatus.FORBIDDEN),
+    PAYMENT_RECEIPT_REQUEST_INVALID(30008, "Phải chọn loại phiếu và hình thức thanh toán", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_AMOUNT_INVALID(30009, "Số tiền phải lớn hơn 0", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_OVERPAY(30010, "Số tiền thu vượt quá số tiền còn lại của đơn", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_REFUND_TOO_MUCH(30011, "Số tiền hoàn vượt quá số tiền đã thu của đơn", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_REFUND_REASON_REQUIRED(30012, "Phải ghi lý do hoàn tiền", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_NOT_FOUND(30013, "Không tìm thấy phiếu thu", HttpStatus.NOT_FOUND),
+    PAYMENT_RECEIPT_CANCEL_REASON_REQUIRED(30014, "Phải ghi lý do hủy phiếu", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_ALREADY_CANCELLED(30015, "Phiếu này đã bị hủy", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_SHIFT_CLOSED(30016, "Không thể hủy phiếu thuộc ca đã chốt", HttpStatus.BAD_REQUEST),
+    PAYMENT_RECEIPT_ORDER_CANCELLED(30017, "Đơn đã hủy, chỉ được lập phiếu hoàn tiền", HttpStatus.BAD_REQUEST),
+    DEPOSIT_LOCKED_BY_RECEIPTS(30018, "Đơn đã có phiếu thu nên không sửa tiền cọc trực tiếp, hãy dùng chức năng Thu tiền hoặc Hoàn tiền", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

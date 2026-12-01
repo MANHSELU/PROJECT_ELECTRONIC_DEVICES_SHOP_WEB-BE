@@ -4,11 +4,12 @@ import { updateCounterOrder } from '../../api/counterOrders'
 import Button from '../Button'
 import { useToast } from '../../context/ToastContext'
 import type { OrderDetail } from '../../types/admin'
-import type { CounterPaymentMethod } from '../../types/counterOrder'
+import type { CounterPaymentMethod, UpdateCounterOrderRequest } from '../../types/counterOrder'
 import { getCounterOrderErrorText } from '../../utils/counterOrderErrors'
 
 interface StaffOrderEditFormProps {
   order: OrderDetail
+  hasReceipts: boolean
   onSaved: (order: OrderDetail) => void
 }
 
@@ -26,7 +27,7 @@ function readPaymentMethod(value: string): CounterPaymentMethod {
   return 'CASH'
 }
 
-export default function StaffOrderEditForm({ order, onSaved }: StaffOrderEditFormProps) {
+export default function StaffOrderEditForm({ order, hasReceipts, onSaved }: StaffOrderEditFormProps) {
   const { showToast } = useToast()
   let startDeposit = '0'
   if (order.depositAmount !== null) {
@@ -46,11 +47,11 @@ export default function StaffOrderEditForm({ order, onSaved }: StaffOrderEditFor
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const deposit = Number(depositAmount)
-    if (depositAmount.trim() === '' || isNaN(deposit) || deposit < 0) {
+    if (!hasReceipts && (depositAmount.trim() === '' || isNaN(deposit) || deposit < 0)) {
       setError('Tiền cọc phải là số không âm')
       return
     }
-    if (deposit > order.totalPrice) {
+    if (!hasReceipts && deposit > order.totalPrice) {
       setError('Tiền cọc không được lớn hơn tổng đơn')
       return
     }
@@ -61,14 +62,17 @@ export default function StaffOrderEditForm({ order, onSaved }: StaffOrderEditFor
     setError('')
     setSaving(true)
     try {
-      const result = await updateCounterOrder(order.orderId, {
-        depositAmount: deposit,
+      const data: UpdateCounterOrderRequest = {
         needsAssembly: needsAssembly,
         note: note.trim(),
         shippingAddress: shippingAddress.trim(),
         paymentMethod: paymentMethod,
         pickupAtStore: pickupAtStore,
-      })
+      }
+      if (!hasReceipts) {
+        data.depositAmount = deposit
+      }
+      const result = await updateCounterOrder(order.orderId, data)
       onSaved(result)
       showToast('success', 'Đã lưu thông tin đơn')
     } catch (err) {
@@ -80,19 +84,24 @@ export default function StaffOrderEditForm({ order, onSaved }: StaffOrderEditFor
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label htmlFor="edit-deposit" className="mb-1 block text-sm font-semibold">
-            Tiền cọc
-          </label>
-          <input
-            id="edit-deposit"
-            type="number"
-            min="0"
-            className="input-field font-mono"
-            value={depositAmount}
-            onChange={(event) => setDepositAmount(event.target.value)}
-          />
-        </div>
+        {!hasReceipts && (
+          <div>
+            <label htmlFor="edit-deposit" className="mb-1 block text-sm font-semibold">
+              Tiền cọc
+            </label>
+            <input
+              id="edit-deposit"
+              type="number"
+              min="0"
+              className="input-field font-mono"
+              value={depositAmount}
+              onChange={(event) => setDepositAmount(event.target.value)}
+            />
+          </div>
+        )}
+        {hasReceipts && (
+          <p className="text-sm text-muted">Đơn đã có phiếu thu. Muốn đổi tiền cọc hãy dùng nút "Thu tiền" hoặc "Hoàn tiền" ở mục Thanh toán.</p>
+        )}
         <div>
           <label htmlFor="edit-payment" className="mb-1 block text-sm font-semibold">
             Thanh toán

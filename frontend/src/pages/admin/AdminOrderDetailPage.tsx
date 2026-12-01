@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getAdminOrder, updateOrderPayment, updateOrderStatus } from '../../api/admin'
+import { getAdminOrder, updateOrderStatus } from '../../api/admin'
+import OrderPaymentSection from '../../components/admin/OrderPaymentSection'
+import type { PaymentReceipt } from '../../types/cash'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Price from '../../components/Price'
@@ -83,6 +85,7 @@ export default function AdminOrderDetailPage() {
   const [trackingCode, setTrackingCode] = useState<string>('')
   const [shippingUnit, setShippingUnit] = useState<string>('')
   const [note, setNote] = useState<string>('')
+  const [receiptCount, setReceiptCount] = useState<number>(0)
 
   useEffect(() => {
     async function load() {
@@ -127,19 +130,8 @@ export default function AdminOrderDetailPage() {
     setWorking(false)
   }
 
-  async function handleMarkPaid() {
-    if (order === null) {
-      return
-    }
-    setWorking(true)
-    try {
-      const result = await updateOrderPayment(order.orderId, 'PAID')
-      setOrder(result)
-      showToast('success', 'Đã đánh dấu đã thanh toán')
-    } catch (err) {
-      showToast('error', err instanceof Error ? err.message : 'Cập nhật thanh toán thất bại')
-    }
-    setWorking(false)
+  function handleReceiptsLoaded(receipts: PaymentReceipt[]) {
+    setReceiptCount(receipts.length)
   }
 
   if (loading) {
@@ -329,21 +321,16 @@ export default function AdminOrderDetailPage() {
               </div>
             </div>
           )}
-          {order.paymentStatus !== 'PAID' && order.status !== 'CANCELLED' && (
-            <div className="mt-4 border-t border-line pt-4">
-              <Button type="button" disabled={working} onClick={handleMarkPaid}>
-                Xác nhận đã thu đủ
-              </Button>
-            </div>
-          )}
         </section>
       </div>
+
+      <OrderPaymentSection order={order} onOrderChanged={setOrder} onReceiptsLoaded={handleReceiptsLoaded} />
 
       {canEditStaff && (
         <section className="notch mt-6 border border-line bg-card p-4">
           <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sửa đơn tại quầy</h2>
           <p className="mb-3 text-xs text-muted">Chỉ sửa được tiền cọc, lắp ráp, giao nhận, thanh toán và ghi chú. Sai dòng hàng hoặc giá thì hủy đơn và lên đơn mới.</p>
-          <StaffOrderEditForm key={order.orderId + '-' + order.status + '-' + String(order.depositAmount)} order={order} onSaved={setOrder} />
+          <StaffOrderEditForm key={order.orderId + '-' + order.status + '-' + String(order.depositAmount) + '-' + receiptCount} order={order} hasReceipts={receiptCount > 0} onSaved={setOrder} />
         </section>
       )}
 

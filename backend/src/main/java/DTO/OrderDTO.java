@@ -29,6 +29,7 @@ public class OrderDTO {
     private String customerPhone;
     private BigDecimal depositAmount;
     private BigDecimal remaining;
+    private BigDecimal paidAmount;
     private boolean needsAssembly;
     private boolean pickupAtStore;
     private String note;
@@ -218,6 +219,14 @@ public class OrderDTO {
 
     public void setRemaining(BigDecimal remaining) {
         this.remaining = remaining;
+    }
+
+    public BigDecimal getPaidAmount() {
+        return paidAmount;
+    }
+
+    public void setPaidAmount(BigDecimal paidAmount) {
+        this.paidAmount = paidAmount;
     }
 
     public boolean isNeedsAssembly() {

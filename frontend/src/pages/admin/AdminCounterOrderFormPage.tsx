@@ -12,7 +12,8 @@ import ProductPicker from '../../components/admin/ProductPicker'
 import { useToast } from '../../context/ToastContext'
 import { useCustomerPrefill } from '../../hooks/useCustomerPrefill'
 import type { AdminProductItem } from '../../types/admin'
-import type { CounterFormLine, CounterOrderLineRequest, CounterOrderRequest, CounterPaymentMethod, CustomerLookup } from '../../types/counterOrder'
+import type { CounterFormLine, CounterOrderLineRequest, CounterOrderRequest, CounterPaymentMethod, CustomerLookup, DepositMethod } from '../../types/counterOrder'
+import { readReceiptMethod } from '../../utils/cashLabels'
 import type { Quote } from '../../types/quote'
 import { getCounterOrderErrorText } from '../../utils/counterOrderErrors'
 import { getCounterSubtotal, toNumber } from '../../utils/counterLines'
@@ -74,6 +75,7 @@ export default function AdminCounterOrderFormPage() {
   const [nextKey, setNextKey] = useState<number>(1)
   const [shippingFee, setShippingFee] = useState<string>('0')
   const [depositAmount, setDepositAmount] = useState<string>('0')
+  const [depositMethod, setDepositMethod] = useState<DepositMethod>('CASH')
   const [needsAssembly, setNeedsAssembly] = useState<boolean>(false)
   const [paymentMethod, setPaymentMethod] = useState<CounterPaymentMethod>('CASH')
   const [pickupAtStore, setPickupAtStore] = useState<boolean>(true)
@@ -265,6 +267,7 @@ export default function AdminCounterOrderFormPage() {
       lines: requestLines,
       shippingFee: toNumber(shippingFee),
       depositAmount: toNumber(depositAmount),
+      depositMethod: depositMethod,
       needsAssembly: needsAssembly,
       paymentMethod: paymentMethod,
       pickupAtStore: pickupAtStore,
@@ -426,6 +429,20 @@ export default function AdminCounterOrderFormPage() {
               value={depositAmount}
               onChange={(event) => setDepositAmount(event.target.value)}
             />
+            <div>
+              <label htmlFor="counter-deposit-method" className="mb-1 block font-display text-sm font-semibold uppercase tracking-wide text-heading">
+                Hình thức cọc
+              </label>
+              <select
+                id="counter-deposit-method"
+                className="input-field"
+                value={depositMethod}
+                onChange={(event) => setDepositMethod(readReceiptMethod(event.target.value))}
+              >
+                <option value="CASH">Tiền mặt (cần mở ca)</option>
+                <option value="BANK_TRANSFER">Chuyển khoản</option>
+              </select>
+            </div>
           </div>
           <dl className="mt-4 space-y-1 text-sm">
             <div className="flex justify-between">

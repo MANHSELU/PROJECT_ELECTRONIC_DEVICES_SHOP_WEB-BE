@@ -7,6 +7,7 @@ import DTO.UpdatePaymentDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.AdminOrderService;
+import Interface.PaymentReceiptService;
 import Mapper.OrderMapper;
 import Model.Order;
 import Repository.product.OrderRepository;
@@ -35,6 +36,8 @@ public class AdminOrderServiceImpl implements AdminOrderService {
     private OrderCancelService orderCancelService;
     @Autowired
     private OrderEmailService orderEmailService;
+    @Autowired
+    private PaymentReceiptService paymentReceiptService;
 
     @Override
     @Transactional(readOnly = true)
@@ -73,7 +76,7 @@ public class AdminOrderServiceImpl implements AdminOrderService {
 
     @Override
     @Transactional
-    public OrderDTO updatePayment(int orderId, UpdatePaymentDTO request) {
+    public OrderDTO updatePayment(int orderId, UpdatePaymentDTO request, String actorEmail) {
         Order order = findOrder(orderId);
         if (request == null || request.getPaymentStatus() == null) {
             throw new AppException(ErrorCode.INVALID_PAYMENT_STATUS);
@@ -82,9 +85,22 @@ public class AdminOrderServiceImpl implements AdminOrderService {
         if (order.getStatus() == Order.Status.CANCELLED && request.getPaymentStatus() == Order.PaymentStatus.PAID) {
             throw new AppException(ErrorCode.INVALID_PAYMENT_STATUS);
         }
+        if (needsCollectReceipt(order, request.getPaymentStatus())) {
+            paymentReceiptService.collectRemaining(order, request.getMethod(), request.getNote(), actorEmail);
+        }
         order.setPaymentStatus(request.getPaymentStatus());
         orderRepository.save(order);
         return toOrderDTO(order);
+    }
+
+    private boolean needsCollectReceipt(Order order, Order.PaymentStatus newStatus) {
+        if (newStatus != Order.PaymentStatus.PAID) {
+            return false;
+        }
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+            return false;
+        }
+        return order.getPaymentMethod() != Order.PaymentMethod.VNPAY;
     }
 
     private void changeStatus(Order order, Order.Status newStatus, String changedBy, String note) {

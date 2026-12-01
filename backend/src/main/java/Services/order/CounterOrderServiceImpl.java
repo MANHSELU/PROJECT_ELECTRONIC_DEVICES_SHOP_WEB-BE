@@ -9,12 +9,15 @@ import DTO.UpdateCounterOrderDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.CounterOrderService;
+import Interface.PaymentReceiptService;
 import Interface.QuoteService;
 import Interface.StockLedgerService;
 import Mapper.OrderMapper;
 import Mapper.ProcurementMapper;
+import Model.CashShift;
 import Model.Order;
 import Model.OrderDetail;
+import Model.PaymentReceipt;
 import Model.ProcurementItem;
 import Model.Products;
 import Model.StockMovement;
@@ -65,6 +68,8 @@ public class CounterOrderServiceImpl implements CounterOrderService {
     private OrderMapper orderMapper;
     @Autowired
     private ProcurementMapper procurementMapper;
+    @Autowired
+    private PaymentReceiptService paymentReceiptService;
 
     @Override
     @Transactional
@@ -87,6 +92,15 @@ public class CounterOrderServiceImpl implements CounterOrderService {
         if (deposit.compareTo(total) > 0) {
             throw new AppException(ErrorCode.COUNTER_ORDER_AMOUNT_INVALID);
         }
+        PaymentReceipt.Method depositMethod = request.getDepositMethod();
+        if (depositMethod == null) {
+            depositMethod = PaymentReceipt.Method.CASH;
+        }
+        CashShift depositShift = null;
+        boolean hasDeposit = deposit.compareTo(BigDecimal.ZERO) > 0;
+        if (hasDeposit) {
+            depositShift = paymentReceiptService.requireShiftForMethod(actor, depositMethod);
+        }
 
         Order order = buildOrder(request, actor, customer, shippingFee, deposit, total);
         if (request.getQuoteId() != null) {
@@ -104,6 +118,9 @@ public class CounterOrderServiceImpl implements CounterOrderService {
         order.setStatus(startStatus);
         orderRepository.save(order);
         orderCancelService.writeHistory(order, Order.Status.PENDING, startStatus, actorEmail, CREATED_NOTE);
+        if (hasDeposit) {
+            paymentReceiptService.addDeposit(order, deposit, depositMethod, depositShift, actor);
+        }
         orderEmailService.sendOrderCreated(order);
         return toOrderDTO(order);
     }
@@ -136,7 +153,12 @@ public class CounterOrderServiceImpl implements CounterOrderService {
             if (deposit.compareTo(BigDecimal.ZERO) < 0 || deposit.compareTo(order.getTotal_price()) > 0) {
                 throw new AppException(ErrorCode.COUNTER_ORDER_AMOUNT_INVALID);
             }
-            order.setDepositAmount(deposit);
+            if (isDepositChanged(order, deposit)) {
+                if (paymentReceiptService.hasReceipts(order.getOrder_id())) {
+                    throw new AppException(ErrorCode.DEPOSIT_LOCKED_BY_RECEIPTS);
+                }
+                order.setDepositAmount(deposit);
+            }
         }
         if (request.getNote() != null) {
             order.setNote(trimOrNull(request.getNote()));
@@ -417,6 +439,11 @@ public class CounterOrderServiceImpl implements CounterOrderService {
 
     private OrderDTO toOrderDTO(Order order) {
         return orderMapper.toOrderDTO(order, historyRepository.findByOrderOrderByChangedAtAsc(order));
+    }
+
+    private boolean isDepositChanged(Order order, BigDecimal newDeposit) {
+        BigDecimal currentDeposit = moneyOrZero(order.getDepositAmount());
+        return currentDeposit.compareTo(newDeposit) != 0;
     }
 
     private BigDecimal moneyOrZero(BigDecimal money) {
