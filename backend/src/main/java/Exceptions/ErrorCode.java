@@ -155,7 +155,14 @@ public enum ErrorCode {
     OVERVIEW_STAFF_NOT_FOUND(26001, "Không tìm thấy nhân viên cần xem", HttpStatus.NOT_FOUND),
     EXCEL_FILE_INVALID(25000, "File Excel không hợp lệ: chỉ nhận file .xlsx tối đa 5MB theo đúng file mẫu", HttpStatus.BAD_REQUEST),
     EXCEL_TOO_MANY_ROWS(25001, "File Excel chỉ được tối đa 1000 dòng dữ liệu", HttpStatus.BAD_REQUEST),
-    EXCEL_ROWS_INVALID(25002, "Có dòng dữ liệu không hợp lệ, chưa lưu dòng nào", HttpStatus.BAD_REQUEST);
+    EXCEL_ROWS_INVALID(25002, "Có dòng dữ liệu không hợp lệ, chưa lưu dòng nào", HttpStatus.BAD_REQUEST),
+    PC_BUILD_SLOT_INVALID(27000, "Nhóm linh kiện Build PC không hợp lệ", HttpStatus.BAD_REQUEST),
+    PC_BUILD_ITEM_INVALID(27001, "Linh kiện hoặc số lượng trong cấu hình không hợp lệ", HttpStatus.BAD_REQUEST),
+    PC_BUILD_NOT_FOUND(27002, "Không tìm thấy cấu hình đã lưu", HttpStatus.NOT_FOUND),
+    PC_BUILD_FORBIDDEN(27003, "Bạn chỉ được xem, sửa hoặc xóa cấu hình của mình", HttpStatus.FORBIDDEN),
+    PC_BUILD_NAME_REQUIRED(27004, "Phải nhập tên cấu hình và chọn ít nhất một linh kiện", HttpStatus.BAD_REQUEST),
+    PC_BUILD_TEMPLATE_FORBIDDEN(27005, "Chỉ quản trị viên được lưu cấu hình mẫu", HttpStatus.FORBIDDEN),
+    CATEGORY_BUILD_SLOT_INVALID(27006, "Nhóm Build PC của danh mục không hợp lệ", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

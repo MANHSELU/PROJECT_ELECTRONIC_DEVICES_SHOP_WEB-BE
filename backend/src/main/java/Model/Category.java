@@ -18,8 +18,18 @@ public class Category {
     private String slug;
     @Column(name = "sort_order")
     private int sort_order = 0;
+    @Column(name = "build_slot", length = 20)
+    private String buildSlot;
 
     public Category() {
+    }
+
+    public String getBuildSlot() {
+        return buildSlot;
+    }
+
+    public void setBuildSlot(String buildSlot) {
+        this.buildSlot = buildSlot;
     }
 
     public Category(int category_id, String category_name) {

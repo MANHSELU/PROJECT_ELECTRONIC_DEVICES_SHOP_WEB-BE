@@ -6,6 +6,7 @@ import Exceptions.AppException;
 import Exceptions.ErrorCode;
 import Interface.CategoryService;
 import Mapper.CategoryMapper;
+import Model.BuildSlot;
 import Model.Category;
 import Repository.category.CategoryRepository;
 import Util.SlugUtil;
@@ -55,6 +56,9 @@ public class CategoryServiceImpl implements CategoryService {
         if (request.getSortOrder() != null) {
             category.setSort_order(request.getSortOrder());
         }
+        if (request.getBuildSlot() != null) {
+            changeBuildSlot(category, request.getBuildSlot());
+        }
         // Kiểm tra cấp tối đa khi có danh mục cha
         if (request.getParentId() != null) {
             Category parent = findCategoryOrThrow(request.getParentId());
@@ -75,6 +79,9 @@ public class CategoryServiceImpl implements CategoryService {
         if (request.getSortOrder() != null) {
             category.setSort_order(request.getSortOrder());
         }
+        if (request.getBuildSlot() != null) {
+            changeBuildSlot(category, request.getBuildSlot());
+        }
         if (request.isMoveToRoot()) {
             category.setParent(null);
         } else if (request.getParentId() != null) {
@@ -94,6 +101,18 @@ public class CategoryServiceImpl implements CategoryService {
             throw new AppException(ErrorCode.CATEGORY_HAS_PRODUCTS);
         }
         categoryRepository.delete(category);
+    }
+
+    private void changeBuildSlot(Category category, String slotText) {
+        if (slotText.trim().isEmpty()) {
+            category.setBuildSlot(null);
+            return;
+        }
+        BuildSlot slot = BuildSlot.fromText(slotText);
+        if (slot == null) {
+            throw new AppException(ErrorCode.CATEGORY_BUILD_SLOT_INVALID);
+        }
+        category.setBuildSlot(slot.name());
     }
 
     private void changeName(Category category, String newName) {
