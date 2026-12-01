@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getAdminOrder, updateOrderPayment, updateOrderStatus } from '../../api/admin'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
+import ButtonLink from '../../components/ButtonLink'
 import Price from '../../components/Price'
 import StaffOrderEditForm from '../../components/admin/StaffOrderEditForm'
 import StatusBadge, { getStatusLabel } from '../../components/admin/StatusBadge'
@@ -185,6 +186,11 @@ export default function AdminOrderDetailPage() {
         </span>
         <StatusBadge value={order.status} />
         <StatusBadge value={order.paymentStatus} />
+        {order.status === 'DELIVERED' && (
+          <ButtonLink to={'/admin/warranties/new?orderId=' + order.orderId} className="ml-auto">
+            Tạo phiếu bảo hành
+          </ButtonLink>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

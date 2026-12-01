@@ -5,6 +5,7 @@ import Alert from '../components/Alert'
 import Button from '../components/Button'
 import OrderSteps from '../components/OrderSteps'
 import OrderTimeline from '../components/OrderTimeline'
+import OrderWarrantySection from '../components/OrderWarrantySection'
 import Price from '../components/Price'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
@@ -200,6 +201,8 @@ export default function OrderDetailPage() {
           </div>
         </section>
       )}
+
+      <OrderWarrantySection orderId={orderId} />
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         {canPayVnpay && (
