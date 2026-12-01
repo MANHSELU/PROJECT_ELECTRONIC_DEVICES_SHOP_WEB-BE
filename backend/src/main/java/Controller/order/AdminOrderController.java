@@ -46,7 +46,9 @@ public class AdminOrderController {
     }
 
     @PatchMapping("/{id}/payment")
-    public ResponseEntity<OrderDTO> updatePayment(@PathVariable int id, @RequestBody UpdatePaymentDTO request) {
-        return ResponseEntity.ok(adminOrderService.updatePayment(id, request));
+    public ResponseEntity<OrderDTO> updatePayment(Authentication authentication, @PathVariable int id,
+                                                  @RequestBody UpdatePaymentDTO request) {
+        String actorEmail = (String) authentication.getPrincipal();
+        return ResponseEntity.ok(adminOrderService.updatePayment(id, request, actorEmail));
     }
 }

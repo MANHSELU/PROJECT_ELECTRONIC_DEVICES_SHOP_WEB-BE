@@ -15,5 +15,5 @@ public interface AdminOrderService {
 
     OrderDTO updateStatus(int orderId, UpdateOrderStatusDTO request, String adminEmail);
 
-    OrderDTO updatePayment(int orderId, UpdatePaymentDTO request);
+    OrderDTO updatePayment(int orderId, UpdatePaymentDTO request, String actorEmail);
 }
