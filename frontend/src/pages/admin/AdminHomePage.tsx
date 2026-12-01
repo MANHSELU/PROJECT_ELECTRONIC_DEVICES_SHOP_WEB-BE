@@ -2,7 +2,7 @@ import { Navigate } from 'react-router-dom'
 import { getLandingPath } from '../../config/adminMenu'
 import { useAuth } from '../../context/AuthContext'
 import AdminDashboardPage from './AdminDashboardPage'
-import AdminTechHomePage from './AdminTechHomePage'
+import AdminAssemblyBoardPage from './AdminAssemblyBoardPage'
 
 export default function AdminHomePage() {
   const { user } = useAuth()
@@ -14,7 +14,7 @@ export default function AdminHomePage() {
     return <Navigate to={landingPath} replace />
   }
   if (user.role === 'TECHNICIAN') {
-    return <AdminTechHomePage />
+    return <AdminAssemblyBoardPage />
   }
   return <AdminDashboardPage />
 }
