@@ -50,6 +50,8 @@ public class Products {
     private int sold_count = 0;
     @Column(name = "created_at")
     private LocalDateTime created_at = LocalDateTime.now();
+    @Column(name = "warranty_months")
+    private Integer warrantyMonths;
 
     public Products() {
     }
@@ -190,5 +192,13 @@ public class Products {
 
     public void setCreated_at(LocalDateTime created_at) {
         this.created_at = created_at;
+    }
+
+    public Integer getWarrantyMonths() {
+        return warrantyMonths;
+    }
+
+    public void setWarrantyMonths(Integer warrantyMonths) {
+        this.warrantyMonths = warrantyMonths;
     }
 }

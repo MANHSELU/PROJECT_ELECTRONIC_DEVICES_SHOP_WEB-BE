@@ -30,6 +30,7 @@ public class AdminProductMapper {
         dto.setPrice(product.getProduct_price());
         dto.setQuantity(product.getQuantity());
         dto.setMinOrderQty(product.getMin_order_qty());
+        dto.setWarrantyMonths(product.getWarrantyMonths());
         dto.setIsActive(product.isIs_active());
         dto.setCategory(toCategoryRef(product.getCategory()));
         dto.setImages(toImageList(images));
