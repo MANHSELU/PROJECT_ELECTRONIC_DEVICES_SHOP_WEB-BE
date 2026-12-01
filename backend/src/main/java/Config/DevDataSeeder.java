@@ -12,6 +12,7 @@ import Util.SlugUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -21,6 +22,7 @@ import java.util.Map;
 // Nạp dữ liệu mẫu khi chạy profile dev, chỉ nạp khi bảng danh mục còn trống
 @Component
 @Profile("dev")
+@Order(1)
 public class DevDataSeeder implements CommandLineRunner {
     @Autowired
     private CategoryRepository categoryRepository;
