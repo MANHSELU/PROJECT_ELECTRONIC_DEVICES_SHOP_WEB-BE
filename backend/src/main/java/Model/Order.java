@@ -88,6 +88,8 @@ public class Order {
     private boolean pickupAtStore;
     @Column(name = "order_note", length = 2000)
     private String note;
+    @Column(name = "paid_amount", precision = 15, scale = 2)
+    private BigDecimal paidAmount;
 
     public enum Status {
         PENDING, WAITING_STOCK, WAITING_ASSEMBLY, ASSEMBLING, READY, SHIPPING, DELIVERED, CANCELLED;
@@ -363,5 +365,13 @@ public class Order {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public BigDecimal getPaidAmount() {
+        return paidAmount;
+    }
+
+    public void setPaidAmount(BigDecimal paidAmount) {
+        this.paidAmount = paidAmount;
     }
 }
