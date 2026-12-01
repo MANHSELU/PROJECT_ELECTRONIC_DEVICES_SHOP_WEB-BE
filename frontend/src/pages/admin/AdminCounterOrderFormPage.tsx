@@ -9,6 +9,7 @@ import CounterLinesEditor from '../../components/admin/CounterLinesEditor'
 import CustomerPicker from '../../components/admin/CustomerPicker'
 import ProductPicker from '../../components/admin/ProductPicker'
 import { useToast } from '../../context/ToastContext'
+import { useCustomerPrefill } from '../../hooks/useCustomerPrefill'
 import type { AdminProductItem } from '../../types/admin'
 import type { CounterFormLine, CounterOrderLineRequest, CounterOrderRequest, CounterPaymentMethod, CustomerLookup } from '../../types/counterOrder'
 import type { Quote } from '../../types/quote'
@@ -100,6 +101,13 @@ export default function AdminCounterOrderFormPage() {
     }
     loadQuote()
   }, [quoteId])
+
+  useCustomerPrefill((info) => {
+    setCustomerId(info.userId)
+    setCustomerEmail(textOrEmpty(info.email))
+    setCustomerName(textOrEmpty(info.name))
+    setCustomerPhone(textOrEmpty(info.phone))
+  })
 
   function handlePickCustomer(customer: CustomerLookup) {
     setCustomerId(customer.id)

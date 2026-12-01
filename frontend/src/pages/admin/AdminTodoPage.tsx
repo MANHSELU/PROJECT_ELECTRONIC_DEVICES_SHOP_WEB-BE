@@ -5,6 +5,7 @@ import { getTodoCounts } from '../../api/todo'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Skeleton from '../../components/Skeleton'
+import CustomerFollowUpsSection from '../../components/admin/CustomerFollowUpsSection'
 import OrderStatusDonut from '../../components/admin/OrderStatusDonut'
 import OverviewKpiCard from '../../components/admin/OverviewKpiCard'
 import QuoteStatusBars from '../../components/admin/QuoteStatusBars'
@@ -271,6 +272,8 @@ export default function AdminTodoPage() {
           </div>
         )}
       </section>
+
+      <CustomerFollowUpsSection />
     </div>
   )
 }

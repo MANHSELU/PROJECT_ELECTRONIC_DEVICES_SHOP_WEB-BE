@@ -17,12 +17,14 @@ import FormField from '../../components/FormField'
 import ProductPicker from '../../components/admin/ProductPicker'
 import QuoteLinesEditor from '../../components/admin/QuoteLinesEditor'
 import { useToast } from '../../context/ToastContext'
+import { useCustomerPrefill } from '../../hooks/useCustomerPrefill'
 import type { AdminProductItem } from '../../types/admin'
 import type { Quote, QuoteFormLine, QuoteLineRequest, QuoteRequest } from '../../types/quote'
 import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 import { getFormLineTotal } from '../../utils/quoteLines'
+import { getCustomerProfilePath } from '../../utils/customerLinks'
 
 function textOrEmpty(value: string | null): string {
   if (value === null) {
@@ -61,6 +63,13 @@ export default function AdminQuoteFormPage() {
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
   const [busy, setBusy] = useState<boolean>(false)
+
+  useCustomerPrefill((info) => {
+    if (quoteId === null) {
+      setCustomerName(textOrEmpty(info.name))
+      setCustomerPhone(textOrEmpty(info.phone))
+    }
+  })
 
   function fillForm(data: Quote) {
     setQuote(data)
@@ -388,6 +397,11 @@ export default function AdminQuoteFormPage() {
             ← Danh sách báo giá
           </Link>
           <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">{title}</h1>
+          {quote !== null && getCustomerProfilePath(quote.customerPhone, quote.customerId) !== null && (
+            <Link to={String(getCustomerProfilePath(quote.customerPhone, quote.customerId))} className="text-sm text-brand hover:underline">
+              Hồ sơ khách: {quote.customerName}
+            </Link>
+          )}
         </div>
         {quote !== null && (
           <span className={'notch-sm inline-block border bg-soft px-3 py-1 font-display text-sm font-semibold tracking-wide ' + getQuoteStatusClass(status)}>

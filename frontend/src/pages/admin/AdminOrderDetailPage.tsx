@@ -8,6 +8,7 @@ import StaffOrderEditForm from '../../components/admin/StaffOrderEditForm'
 import StatusBadge, { getStatusLabel } from '../../components/admin/StatusBadge'
 import { useToast } from '../../context/ToastContext'
 import type { OrderDetail, OrderStatus } from '../../types/admin'
+import { getCustomerProfilePath } from '../../utils/customerLinks'
 import { formatDateTime } from '../../utils/formatDate'
 import { fulfillmentClass, fulfillmentLabel, sourceLabel } from '../../utils/orderLabels'
 
@@ -168,6 +169,7 @@ export default function AdminOrderDetailPage() {
   if (order.customerPhone) {
     customerPhone = order.customerPhone
   }
+  const customerProfilePath = getCustomerProfilePath(customerPhone, null)
 
   return (
     <div>
@@ -191,11 +193,25 @@ export default function AdminOrderDetailPage() {
           <dl className="space-y-1 text-sm">
             <div>
               <dt className="inline text-muted">Khách hàng: </dt>
-              <dd className="inline text-heading">{customerName}</dd>
+              <dd className="inline text-heading">
+                {customerProfilePath === null && customerName}
+                {customerProfilePath !== null && (
+                  <Link to={customerProfilePath} className="text-brand hover:underline">
+                    {customerName}
+                  </Link>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="inline text-muted">SĐT: </dt>
-              <dd className="inline font-mono text-heading">{customerPhone}</dd>
+              <dd className="inline font-mono text-heading">
+                {customerProfilePath === null && customerPhone}
+                {customerProfilePath !== null && (
+                  <Link to={customerProfilePath} className="text-brand hover:underline">
+                    {customerPhone}
+                  </Link>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="inline text-muted">Nhận hàng: </dt>
