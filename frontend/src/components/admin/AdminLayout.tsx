@@ -4,8 +4,8 @@ import { useAuth } from '../../context/AuthContext'
 import NotificationBell from '../NotificationBell'
 import UnreadMessagesBadge from '../UnreadMessagesBadge'
 import ThemeToggle from '../ThemeToggle'
-import { getMenuForRole, isMenuItemActive } from '../../config/adminMenu'
-import type { AdminMenuItem } from '../../config/adminMenu'
+import { getMenuGroupsForRole, isMenuItemActive, isStoreBlockedRole } from '../../config/adminMenu'
+import type { AdminMenuGroup } from '../../config/adminMenu'
 import { getRoleLabel } from '../../utils/roles'
 
 function getLinkClass(isActive: boolean): string {
@@ -22,14 +22,20 @@ export default function AdminLayout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState<boolean>(false)
 
-  let menu: AdminMenuItem[] = []
+  let groups: AdminMenuGroup[] = []
   let roleLabel = ''
+  let showStoreLink = true
+  let panelTitle = 'Quản trị'
   if (user !== null) {
-    menu = getMenuForRole(user.role)
+    groups = getMenuGroupsForRole(user.role)
     roleLabel = getRoleLabel(user.role)
+    if (isStoreBlockedRole(user.role)) {
+      showStoreLink = false
+      panelTitle = 'Nhân viên'
+    }
   }
-  if (menu.length === 0) {
-    menu = [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }]
+  if (groups.length === 0) {
+    groups = [{ title: '', items: [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }] }]
   }
 
   async function handleLogout() {
@@ -50,9 +56,12 @@ export default function AdminLayout() {
 
       <aside className={sidebarClass + 'border-r border-line print:hidden'}>
         <div className="mb-6 flex items-center justify-between">
-          <p className="font-display text-lg font-bold uppercase tracking-widest">
-            <span className="text-gradient">Quản trị</span>
-          </p>
+          <div>
+            <p className="font-display text-lg font-bold uppercase tracking-widest">
+              <span className="text-gradient">NeonRig</span>
+            </p>
+            <p className="font-display text-xs uppercase tracking-[0.3em] text-slate-400">{panelTitle}</p>
+          </div>
           <button
             type="button"
             className="rounded p-1 text-slate-300 hover:text-white md:hidden"
@@ -67,18 +76,25 @@ export default function AdminLayout() {
         {roleLabel !== '' && (
           <p className="notch-sm mb-4 border border-cyan-400/30 px-3 py-1 font-display text-xs uppercase tracking-wide text-cyan-200">{roleLabel}</p>
         )}
-        <nav aria-label="Menu quản trị" className="flex flex-col gap-1">
-          {menu.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => getLinkClass(isMenuItemActive(item, location.pathname, isActive))}
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
-              {item.to === '/admin/messages' && <UnreadMessagesBadge admin={true} />}
-            </NavLink>
+        <nav aria-label="Menu quản trị" className="flex flex-col gap-4">
+          {groups.map((group) => (
+            <div key={group.title} className="flex flex-col gap-1">
+              {group.title !== '' && (
+                <p className="px-3 pb-1 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">{group.title}</p>
+              )}
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => getLinkClass(isMenuItemActive(item, location.pathname, isActive))}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                  {item.to === '/admin/messages' && <UnreadMessagesBadge admin={true} />}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
       </aside>
@@ -97,9 +113,11 @@ export default function AdminLayout() {
                 <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <Link to="/" className="text-sm font-semibold text-brand hover:underline">
-              Về cửa hàng
-            </Link>
+            {showStoreLink && (
+              <Link to="/" className="text-sm font-semibold text-brand hover:underline">
+                Về cửa hàng
+              </Link>
+            )}
           </div>
           <div className="flex items-center gap-3 text-sm">
             <NotificationBell />
