@@ -58,7 +58,7 @@ export default function AdminReviewsPage() {
 
   return (
     <div>
-      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Đánh giá</h1>
+      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Đánh giá sản phẩm</h1>
 
       <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
         <label htmlFor="rv-product" className="sr-only">

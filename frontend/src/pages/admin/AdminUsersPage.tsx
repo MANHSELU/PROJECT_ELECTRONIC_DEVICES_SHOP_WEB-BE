@@ -81,7 +81,7 @@ export default function AdminUsersPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Người dùng</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Tài khoản &amp; phân quyền</h1>
         {!formOpen && (
           <Button type="button" variant="primary" onClick={() => setFormOpen(true)}>
             Tạo nhân viên

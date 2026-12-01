@@ -362,7 +362,7 @@ export default function AdminQuoteFormPage() {
 
   let title = 'Lập báo giá'
   if (quote !== null) {
-    title = 'Báo giá ' + quote.quoteCode
+    title = 'Chi tiết báo giá ' + quote.quoteCode
   }
 
   if (loading) {

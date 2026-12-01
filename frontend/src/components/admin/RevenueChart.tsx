@@ -2,11 +2,25 @@ import { useState } from 'react'
 import { formatPrice } from '../../utils/formatPrice'
 import type { RevenueByDay } from '../../types/admin'
 
-export default function RevenueChart({ data }: { data: RevenueByDay[] }) {
+interface RevenueChartProps {
+  data: RevenueByDay[]
+  hideWhenEmpty?: boolean
+}
+
+function hasAnyRevenue(data: RevenueByDay[]): boolean {
+  for (let i = 0; i < data.length; i++) {
+    if (data[i].revenue > 0) {
+      return true
+    }
+  }
+  return false
+}
+
+export default function RevenueChart({ data, hideWhenEmpty = false }: RevenueChartProps) {
   const [hovered, setHovered] = useState<number>(-1)
 
-  if (data.length === 0) {
-    return <p className="text-muted">Chưa có doanh thu trong khoảng này.</p>
+  if (data.length === 0 || (hideWhenEmpty && !hasAnyRevenue(data))) {
+    return <p className="py-8 text-center text-muted">Chưa có doanh thu trong khoảng này.</p>
   }
 
   const width = 700

@@ -380,9 +380,9 @@ export default function AdminStockReceiptFormPage() {
     }
   }
 
-  let title = 'Lập phiếu nhập'
+  let title = 'Tạo phiếu nhập kho'
   if (receipt !== null) {
-    title = 'Phiếu nhập ' + receipt.receiptCode
+    title = 'Phiếu nhập kho ' + receipt.receiptCode
   }
 
   if (loading) {
