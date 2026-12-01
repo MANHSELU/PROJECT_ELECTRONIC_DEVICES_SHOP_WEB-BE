@@ -149,7 +149,7 @@ export default function AdminAssemblyBoardPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Hàng chờ lắp ráp</h1>
+          <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Lắp ráp máy</h1>
           <p className="text-xs text-muted">
             Tự làm mới mỗi 30 giây{lastLoaded !== '' ? ', lần cuối lúc ' + lastLoaded : ''}
             {!canWork && ' · Bạn chỉ xem, không thao tác được'}

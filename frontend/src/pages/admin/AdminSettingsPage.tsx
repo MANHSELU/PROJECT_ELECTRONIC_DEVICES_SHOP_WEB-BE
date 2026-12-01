@@ -60,7 +60,7 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="max-w-xl">
-      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Cài đặt cửa hàng</h1>
+      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Cài đặt</h1>
       {error !== '' && <Alert type="error" text={error} />}
       <form onSubmit={handleSave} className="space-y-4">
         <section className="notch space-y-4 border border-line bg-card p-4">

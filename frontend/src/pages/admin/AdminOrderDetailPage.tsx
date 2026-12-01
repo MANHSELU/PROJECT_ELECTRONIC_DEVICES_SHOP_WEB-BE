@@ -55,7 +55,7 @@ function getAutoStepText(status: OrderStatus): string {
     return 'Đơn tự chuyển bước khi mọi món đặt nhà cung cấp đã về (xem trang Đặt hàng NCC).'
   }
   if (status === 'WAITING_ASSEMBLY' || status === 'ASSEMBLING') {
-    return 'Kỹ thuật viên nhận, lắp và hoàn tất ở trang Hàng chờ lắp ráp; xong đơn tự chuyển sang Sẵn sàng giao.'
+    return 'Kỹ thuật viên nhận, lắp và hoàn tất ở trang Lắp ráp máy; xong đơn tự chuyển sang Sẵn sàng giao.'
   }
   return ''
 }
@@ -175,7 +175,9 @@ export default function AdminOrderDetailPage() {
         &larr; Danh sách đơn hàng
       </Link>
       <div className="mb-4 mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-mono text-2xl font-bold tracking-wide text-heading">{order.orderCode}</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">
+          Chi tiết đơn hàng <span className="font-mono normal-case">{order.orderCode}</span>
+        </h1>
         <span className={isStaff ? 'notch-sm border border-info bg-soft px-2 py-0.5 font-display text-xs font-semibold text-info' : 'notch-sm border border-line-strong bg-soft px-2 py-0.5 font-display text-xs font-semibold text-muted'}>
           {sourceLabel(order.source)}
         </span>

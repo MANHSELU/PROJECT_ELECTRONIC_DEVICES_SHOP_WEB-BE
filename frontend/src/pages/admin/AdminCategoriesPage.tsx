@@ -182,7 +182,7 @@ export default function AdminCategoriesPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Danh mục</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Danh mục sản phẩm</h1>
         <Button type="button" variant="primary" onClick={() => openAdd(null)}>
           Thêm danh mục
         </Button>

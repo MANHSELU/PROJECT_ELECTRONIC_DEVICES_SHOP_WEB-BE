@@ -58,7 +58,7 @@ export default function AdminDashboardPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Dashboard</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Thống kê cửa hàng</h1>
         <div className="flex gap-2" role="group" aria-label="Khoảng thời gian">
           {RANGES.map((value) => (
             <Button

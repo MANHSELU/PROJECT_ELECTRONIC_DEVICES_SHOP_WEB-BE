@@ -75,9 +75,9 @@ export default function AdminStockReceiptsPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Phiếu nhập kho</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Nhập kho</h1>
         <ButtonLink to="/admin/stock-receipts/new" variant="primary">
-          Lập phiếu nhập
+          Tạo phiếu nhập kho
         </ButtonLink>
       </div>
 
