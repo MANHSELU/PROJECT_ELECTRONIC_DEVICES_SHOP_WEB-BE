@@ -106,6 +106,7 @@ export default function AdminQuoteFormPage() {
         warrantyMonths: line.warrantyMonths === null ? '' : String(line.warrantyMonths),
         note: textOrEmpty(line.note),
         stockQuantity: line.stockQuantity,
+        imageUrl: line.imageUrl,
       })
     }
     setLines(formLines)
@@ -133,6 +134,7 @@ export default function AdminQuoteFormPage() {
             warrantyMonths: '',
             note: '',
             stockQuantity: line.stock,
+            imageUrl: line.imageUrl,
           })
         }
         setLines(formLines)
@@ -218,6 +220,7 @@ export default function AdminQuoteFormPage() {
       warrantyMonths: '',
       note: '',
       stockQuantity: product.quantity,
+      imageUrl: product.thumbnail,
     }
     setLines([...lines, newLine])
     setNextKey(nextKey + 1)
@@ -238,6 +241,7 @@ export default function AdminQuoteFormPage() {
       warrantyMonths: '',
       note: '',
       stockQuantity: null,
+      imageUrl: null,
     }
     setLines([...lines, newLine])
     setNextKey(nextKey + 1)

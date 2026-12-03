@@ -3,6 +3,7 @@ import { getAdminProducts } from '../../api/admin'
 import type { AdminProductItem } from '../../types/admin'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
+import ProductThumb from '../ProductThumb'
 
 interface ProductPickerProps {
   onPick: (product: AdminProductItem) => void
@@ -80,9 +81,10 @@ export default function ProductPicker({ onPick, label = 'Thêm sản phẩm có 
               key={product.id}
               type="button"
               onClick={() => handlePick(product)}
-              className="flex w-full items-center justify-between gap-3 border-b border-line px-3 py-2 text-left text-sm hover:bg-card"
+              className="flex w-full items-center gap-3 border-b border-line px-3 py-2 text-left text-sm hover:bg-card"
             >
-              <span className="min-w-0">
+              <ProductThumb url={product.thumbnail} alt={product.name} size={48} />
+              <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-heading">{product.name}</span>
                 <span className="font-mono text-xs text-muted">
                   {product.sku}

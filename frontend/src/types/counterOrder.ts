@@ -55,4 +55,5 @@ export interface CounterFormLine {
   quantity: string
   unitPrice: string
   stockQuantity: number | null
+  imageUrl: string | null
 }
