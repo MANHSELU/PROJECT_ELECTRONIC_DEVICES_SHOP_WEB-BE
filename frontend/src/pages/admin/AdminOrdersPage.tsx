@@ -7,9 +7,11 @@ import Button from '../../components/Button'
 import Price from '../../components/Price'
 import Pagination from '../../components/admin/Pagination'
 import StatusBadge, { getStatusLabel } from '../../components/admin/StatusBadge'
+import { useAuth } from '../../context/AuthContext'
 import type { OrderPage, OrderSummary } from '../../types/admin'
 import { formatDateTime } from '../../utils/formatDate'
 import { sourceLabel } from '../../utils/orderLabels'
+import { canDoSales } from '../../utils/roles'
 
 const PAGE_SIZE = 10
 const STATUSES: string[] = ['PENDING', 'WAITING_STOCK', 'WAITING_ASSEMBLY', 'ASSEMBLING', 'READY', 'SHIPPING', 'DELIVERED', 'CANCELLED']
@@ -22,6 +24,8 @@ function readParam(value: string | null): string {
 }
 
 export default function AdminOrdersPage() {
+  const { user } = useAuth()
+  const canSell = user !== null && canDoSales(user.role)
   const [searchParams] = useSearchParams()
   const startStatus = readParam(searchParams.get('status'))
   const startSource = readParam(searchParams.get('source'))
@@ -86,9 +90,11 @@ export default function AdminOrdersPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Đơn hàng</h1>
-        <Link to="/admin/orders/new" className="btn btn-primary">
-          + Lên đơn tại quầy
-        </Link>
+        {canSell && (
+          <Link to="/admin/orders/new" className="btn btn-primary">
+            + Lên đơn tại quầy
+          </Link>
+        )}
       </div>
 
       <form onSubmit={handleFilter} className="mb-4 flex flex-wrap items-end gap-2">

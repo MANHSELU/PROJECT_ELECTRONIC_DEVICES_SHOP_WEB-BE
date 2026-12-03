@@ -9,10 +9,12 @@ import ButtonLink from '../../components/ButtonLink'
 import Price from '../../components/Price'
 import StaffOrderEditForm from '../../components/admin/StaffOrderEditForm'
 import StatusBadge, { getStatusLabel } from '../../components/admin/StatusBadge'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { OrderDetail, OrderStatus } from '../../types/admin'
 import { getCustomerProfilePath } from '../../utils/customerLinks'
 import { formatDateTime } from '../../utils/formatDate'
+import { canDoSales } from '../../utils/roles'
 import { fulfillmentClass, fulfillmentLabel, sourceLabel } from '../../utils/orderLabels'
 
 function getPaymentMethodText(method: string): string {
@@ -74,7 +76,19 @@ function getButtonText(next: OrderStatus): string {
   return 'Chuyển sang: ' + getStatusLabel(next)
 }
 
+function keepCancelOnly(statuses: OrderStatus[]): OrderStatus[] {
+  const result: OrderStatus[] = []
+  for (let i = 0; i < statuses.length; i++) {
+    if (statuses[i] === 'CANCELLED') {
+      result.push(statuses[i])
+    }
+  }
+  return result
+}
+
 export default function AdminOrderDetailPage() {
+  const { user } = useAuth()
+  const canSell = user !== null && canDoSales(user.role)
   const params = useParams()
   const orderId = Number(params.id)
   const { showToast } = useToast()
@@ -142,10 +156,17 @@ export default function AdminOrderDetailPage() {
     return <Alert type="error" text={error !== '' ? error : 'Không tìm thấy đơn hàng'} />
   }
 
-  const nextStatuses = getNextStatuses(order)
+  let nextStatuses = getNextStatuses(order)
+  let statusTitle = 'Cập nhật trạng thái'
+  let noStatusText = 'Đơn đã kết thúc, không đổi trạng thái được.'
+  if (!canSell) {
+    nextStatuses = keepCancelOnly(nextStatuses)
+    statusTitle = 'Hủy đơn'
+    noStatusText = 'Đơn này không hủy được nữa.'
+  }
   const autoStepText = getAutoStepText(order.status)
   const isStaff = order.source === 'STAFF'
-  const canEditStaff = isStaff && order.status !== 'CANCELLED' && order.status !== 'DELIVERED'
+  const canEditStaff = canSell && isStaff && order.status !== 'CANCELLED' && order.status !== 'DELIVERED'
   let deposit = 0
   if (order.depositAmount !== null) {
     deposit = order.depositAmount
@@ -178,7 +199,7 @@ export default function AdminOrderDetailPage() {
         </span>
         <StatusBadge value={order.status} />
         <StatusBadge value={order.paymentStatus} />
-        {order.status === 'DELIVERED' && (
+        {canSell && order.status === 'DELIVERED' && (
           <ButtonLink to={'/admin/warranties/new?orderId=' + order.orderId} className="ml-auto">
             Tạo phiếu bảo hành
           </ButtonLink>
@@ -285,9 +306,9 @@ export default function AdminOrderDetailPage() {
         </section>
 
         <section className="notch border border-line bg-card p-4">
-          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Cập nhật trạng thái</h2>
+          <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">{statusTitle}</h2>
           {autoStepText !== '' && <p className="mb-3 text-sm text-info">{autoStepText}</p>}
-          {nextStatuses.length === 0 && <p className="mb-3 text-sm text-muted">Đơn đã kết thúc, không đổi trạng thái được.</p>}
+          {nextStatuses.length === 0 && <p className="mb-3 text-sm text-muted">{noStatusText}</p>}
           {nextStatuses.length > 0 && (
             <div className="space-y-3">
               {nextStatuses.includes('SHIPPING') && (

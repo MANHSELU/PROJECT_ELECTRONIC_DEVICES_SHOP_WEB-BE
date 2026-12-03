@@ -10,6 +10,8 @@ import Interface.AdminOrderService;
 import Interface.PaymentReceiptService;
 import Mapper.OrderMapper;
 import Model.Order;
+import Model.Users;
+import Repository.user.UserRepository;
 import Repository.product.OrderRepository;
 import Repository.product.OrderStatusHistoryRepository;
 import Util.OrderSpecs;
@@ -38,6 +40,8 @@ public class AdminOrderServiceImpl implements AdminOrderService {
     private OrderEmailService orderEmailService;
     @Autowired
     private PaymentReceiptService paymentReceiptService;
+    @Autowired
+    private UserRepository userRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -58,12 +62,18 @@ public class AdminOrderServiceImpl implements AdminOrderService {
     @Transactional
     public OrderDTO updateStatus(int orderId, UpdateOrderStatusDTO request, String adminEmail) {
         Order order = findOrder(orderId);
+        boolean isAdmin = isAdmin(adminEmail);
+        if (isAdmin && request != null && request.getStatus() != Order.Status.CANCELLED) {
+            throw new AppException(ErrorCode.ORDER_STATUS_CANCEL_ONLY);
+        }
         // Kiểm tra bước chuyển trạng thái có hợp lệ không
         if (request == null || !OrderStatusRules.isValidTransition(order.getStatus(), request.getStatus())) {
             throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
         }
         // Lưu mã vận đơn và đơn vị vận chuyển nếu admin có nhập
-        saveShippingInfo(order, request);
+        if (!isAdmin) {
+            saveShippingInfo(order, request);
+        }
         if (request.getStatus() == Order.Status.CANCELLED) {
             orderCancelService.cancelOrder(orderId, adminEmail, request.getNote());
         } else {
@@ -91,6 +101,11 @@ public class AdminOrderServiceImpl implements AdminOrderService {
         order.setPaymentStatus(request.getPaymentStatus());
         orderRepository.save(order);
         return toOrderDTO(order);
+    }
+
+    private boolean isAdmin(String email) {
+        Users actor = userRepository.findByEmail(email);
+        return actor != null && actor.getRole() == Users.Role.ADMIN;
     }
 
     private boolean needsCollectReceipt(Order order, Order.PaymentStatus newStatus) {

@@ -155,7 +155,7 @@ class CounterOrderApiTest extends ApiTestBase {
         String json = "{\"customerId\":" + member.getUser_id() + ",\"paymentMethod\":\"COD\",\"pickupAtStore\":false,"
                 + "\"shippingAddress\":\"5 Nguyen Hue\",\"shippingFee\":30000,\"depositAmount\":100000,\"depositMethod\":\"BANK_TRANSFER\","
                 + "\"needsAssembly\":true,\"lines\":[" + stockLine(cpu, 1, "100000") + "," + stockLine(ram, 1, "50000") + "]}";
-        JsonNode order = createCounterOrder(admin, json);
+        JsonNode order = createCounterOrder(sale, json);
 
         assertEquals("WAITING_ASSEMBLY", order.get("status").asText());
         assertEquals("User member@test.com", order.get("customerName").asText());

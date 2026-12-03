@@ -47,7 +47,7 @@ public class AdminWarrantyController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SALE')")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<WarrantyTicketDTO> createTicket(Authentication authentication,
                                                           @RequestBody WarrantyRequestDTO request) {
         String email = (String) authentication.getPrincipal();
@@ -55,6 +55,7 @@ public class AdminWarrantyController {
     }
 
     @PostMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('SALE','TECHNICIAN')")
     public ResponseEntity<WarrantyTicketDTO> changeStatus(Authentication authentication, @PathVariable int id,
                                                           @RequestBody WarrantyStatusRequestDTO request) {
         String email = (String) authentication.getPrincipal();

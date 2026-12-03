@@ -46,6 +46,7 @@ public class AdminOrderController {
     }
 
     @PatchMapping("/{id}/payment")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<OrderDTO> updatePayment(Authentication authentication, @PathVariable int id,
                                                   @RequestBody UpdatePaymentDTO request) {
         String actorEmail = (String) authentication.getPrincipal();

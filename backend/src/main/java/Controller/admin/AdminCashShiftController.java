@@ -39,6 +39,7 @@ public class AdminCashShiftController {
     }
 
     @PostMapping("/open")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<CashShiftDTO> openShift(Authentication authentication,
                                                   @RequestBody(required = false) OpenShiftDTO request) {
         String email = (String) authentication.getPrincipal();
@@ -46,6 +47,7 @@ public class AdminCashShiftController {
     }
 
     @PostMapping("/current/close")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<CashShiftDTO> closeShift(Authentication authentication,
                                                    @RequestBody(required = false) CloseShiftDTO request) {
         String email = (String) authentication.getPrincipal();

@@ -45,7 +45,7 @@ d:\SaleProject\
 - Chương trình tích điểm, affiliate, livestream.
 - App mobile native.
 - Đa ngôn ngữ, đa tiền tệ (chỉ tiếng Việt, VND).
-- Trả hàng/hoàn tiền tự động qua cổng thanh toán (nếu cần thì admin làm tay).
+- Trả hàng/hoàn tiền tự động qua cổng thanh toán (nếu cần thì nhân viên bán hàng làm tay).
 - Vận hành thật: domain, hosting, HTTPS production, đăng ký kinh doanh, thuế (đã chốt D4).
 - Tích hợp API vận chuyển thật (GHN/GHTK): chỉ nhập mã vận đơn tay.
 
@@ -54,7 +54,7 @@ d:\SaleProject\
 |---|---|
 | Guest | Người chưa đăng nhập |
 | Member | Khách đã đăng ký và xác thực email |
-| Admin | Chủ shop / nhân viên quản trị |
+| Admin | Chủ shop / quản trị viên (chỉ quản lý và quản trị) |
 | SKU | Một sản phẩm cụ thể có thể bán và tính tồn kho |
 | COD | Thanh toán khi nhận hàng |
 
@@ -66,7 +66,7 @@ d:\SaleProject\
 |---|---|---|
 | Guest | Xem danh mục, xem/tìm sản phẩm, đăng ký, đăng nhập, quên mật khẩu | Có (các API public). Enum `GUEST` có nhưng chưa dùng |
 | Member | Mọi quyền Guest + giỏ hàng, đặt hàng, yêu thích, đánh giá, hồ sơ, nhắn tin | Có phần lớn |
-| Admin | Quản lý sản phẩm, danh mục, đơn hàng, người dùng | Có sản phẩm + khóa user; **thiếu** quản lý đơn hàng và danh mục |
+| Admin | Quản lý sản phẩm, danh mục, kho, người dùng, cài đặt, thống kê; chỉ xem và hủy đơn hàng; không làm việc bán hàng, kỹ thuật | Có sản phẩm + khóa user; **thiếu** quản lý đơn hàng và danh mục |
 
 **Quy tắc phân quyền**
 - Quyền kiểm tra ở **backend** (`@PreAuthorize`), không chỉ ẩn nút ở FE.
@@ -184,7 +184,7 @@ PENDING ──xác nhận──> CONFIRMED ──giao cho ĐVVC──> SHIPPING 
 ```
 - Chỉ cho phép các bước chuyển hợp lệ ở trên; chuyển sai trả lỗi 400.
 - Mọi lần đổi trạng thái ghi vào **lịch sử** (ai đổi, lúc nào, từ → sang), chỉ thêm, không sửa.
-- Đơn đã `SHIPPING` thì Member không tự hủy được; Admin xử lý tay.
+- Đơn đã `SHIPPING` thì Member không tự hủy được; nhân viên bán hàng xử lý tay.
 
 **Quy tắc tồn kho (đề xuất):**
 - Thêm vào giỏ **không** trừ kho.
@@ -196,11 +196,11 @@ PENDING ──xác nhận──> CONFIRMED ──giao cho ĐVVC──> SHIPPING 
 | ID | Phương thức | Ưu tiên |
 |---|---|---|
 | PAY-01 | COD – thanh toán khi nhận hàng | M |
-| PAY-02 | Chuyển khoản ngân hàng bằng mã **VietQR**, nội dung chuyển khoản là mã đơn; **admin xác nhận tay** đã nhận tiền | M |
+| PAY-02 | Chuyển khoản ngân hàng bằng mã **VietQR**, nội dung chuyển khoản là mã đơn; **nhân viên bán hàng xác nhận tay** đã nhận tiền | M |
 | PAY-03 | **VNPay** (sandbox): chuyển hướng sang cổng VNPay, nhận kết quả, tự cập nhật đơn | M |
 
 - Mỗi đơn có `payment_method` (`COD`, `BANK_TRANSFER`, `VNPAY`) và `payment_status` riêng: `UNPAID`, `PAID`, `FAILED`, `REFUNDED`.
-- Đơn COD: trạng thái thanh toán là `UNPAID` cho đến khi giao xong, admin đánh dấu `PAID` khi đã thu tiền.
+- Đơn COD: trạng thái thanh toán là `UNPAID` cho đến khi giao xong, nhân viên bán hàng đánh dấu `PAID` khi đã thu tiền.
 
 **Luồng VNPay (PAY-03):**
 1. Member đặt hàng chọn VNPay → hệ thống tạo đơn `PENDING` + `UNPAID`, trừ kho, rồi tạo URL thanh toán có chữ ký `vnp_SecureHash` (HMAC-SHA512 với hash secret) và chuyển hướng sang VNPay.
@@ -214,13 +214,13 @@ Lưu ý khi làm đồ án:
 - Hash secret và mã merchant (TMN code) đặt trong biến môi trường, không commit.
 - Chi tiết định dạng tham số (ví dụ quy đổi số tiền, định dạng ngày) phải **đối chiếu tài liệu VNPay chính thức** lúc code; kết quả tìm hiểu của tôi chưa có tài liệu Java/Spring chính thức.
 
-**Luồng chuyển khoản VietQR (PAY-02):** đơn tạo ở `PENDING` + `UNPAID`, hiển thị mã QR và nội dung chuyển khoản (mã đơn). Admin đối chiếu sao kê, bấm "Đã nhận tiền" → `PAID`, rồi mới xác nhận đơn. Quá 24 giờ chưa thanh toán thì hủy đơn **[Cần chốt]**.
+**Luồng chuyển khoản VietQR (PAY-02):** đơn tạo ở `PENDING` + `UNPAID`, hiển thị mã QR và nội dung chuyển khoản (mã đơn). Nhân viên bán hàng đối chiếu sao kê, bấm "Đã nhận tiền" → `PAID`, rồi mới xác nhận đơn. Quá 24 giờ chưa thanh toán thì hủy đơn **[Cần chốt]**.
 
 ### 3.7 Vận chuyển
 
 | ID | Yêu cầu | Ưu tiên |
 |---|---|---|
-| SHP-01 | Admin nhập đơn vị vận chuyển và mã vận đơn khi chuyển đơn sang `SHIPPING` | M |
+| SHP-01 | Nhân viên bán hàng nhập đơn vị vận chuyển và mã vận đơn khi chuyển đơn sang `SHIPPING` | M |
 | SHP-02 | Khách xem được đơn vị vận chuyển, mã vận đơn, ngày giao dự kiến trong chi tiết đơn | S |
 | SHP-03 | Tích hợp API GHN/GHTK tự tạo vận đơn và theo dõi | C |
 
@@ -248,7 +248,7 @@ Lưu ý khi làm đồ án:
 | ADM-03 | Xóa sản phẩm; sản phẩm đã có trong đơn thì **ẩn** (soft delete) thay vì xóa cứng | M | 🟡 (xóa cứng, sẽ lỗi khóa ngoại nếu đã có đơn) |
 | ADM-04 | Quản lý danh mục: thêm, sửa, xóa (không xóa khi còn sản phẩm) | M | ❌ (chỉ xem) |
 | ADM-05 | Danh sách đơn hàng: lọc theo trạng thái, ngày, tìm theo mã đơn/SĐT; phân trang | M | ❌ |
-| ADM-06 | Xem chi tiết đơn và đổi trạng thái theo đúng vòng đời | M | ❌ |
+| ADM-06 | Xem chi tiết đơn; Admin chỉ hủy đơn, nhân viên bán hàng đổi trạng thái theo đúng vòng đời | M | ❌ |
 | ADM-07 | Danh sách người dùng, khóa/mở khóa | M | 🟡 (đang trả cả mật khẩu băm, token, OTP) |
 | ADM-08 | Dashboard: doanh thu theo ngày/tháng, số đơn theo trạng thái, top sản phẩm bán chạy, sản phẩm sắp hết hàng | S | ❌ |
 | ADM-09 | Cảnh báo tồn kho thấp (ngưỡng cấu hình) | S | ❌ |
@@ -337,7 +337,7 @@ Chuẩn hóa tiền tố `/api`, danh từ số nhiều, HTTP method đúng ngh�
 | Tin nhắn | `GET /api/messages`, `POST /api/messages` | Member / Admin |
 | Admin – SP | `POST /api/admin/products`, `PATCH /api/admin/products/{id}`, `DELETE /api/admin/products/{id}` (kèm thông số kỹ thuật) | Admin |
 | Admin – DM | `POST/PATCH/DELETE /api/admin/categories` | Admin |
-| Admin – Đơn | `GET /api/admin/orders`, `GET /api/admin/orders/{id}`, `PATCH /api/admin/orders/{id}/status`, `PATCH /api/admin/orders/{id}/payment` (xác nhận đã nhận tiền) | Admin |
+| Admin – Đơn | `GET /api/admin/orders`, `GET /api/admin/orders/{id}`, `PATCH /api/admin/orders/{id}/status`, `PATCH /api/admin/orders/{id}/payment` (xác nhận đã nhận tiền) | Admin: xem, hủy; Sale: xem, đổi trạng thái, thanh toán |
 | Admin – User | `GET /api/admin/users`, `PATCH /api/admin/users/{id}/ban`, `.../unban` | Admin |
 | Admin – Thống kê | `GET /api/admin/dashboard` | Admin |
 
@@ -347,7 +347,7 @@ Chuẩn hóa tiền tố `/api`, danh từ số nhiều, HTTP method đúng ngh�
 
 **Khách / Member:** Trang chủ · Danh sách sản phẩm (lọc, sắp xếp, phân trang) · Chi tiết sản phẩm (bảng thông số, datasheet) · Đăng ký · Đăng nhập · Quên mật khẩu · Giỏ hàng · Thanh toán (chọn địa chỉ + phương thức) · Màn hình VietQR · Kết quả thanh toán VNPay · Đặt hàng thành công · Lịch sử đơn hàng · Chi tiết đơn · Hồ sơ & đổi mật khẩu · Yêu thích · Chat hỗ trợ.
 
-**Admin:** Dashboard · Sản phẩm (danh sách, thêm, sửa, nhập thông số) · Danh mục · Đơn hàng (danh sách, chi tiết, đổi trạng thái, xác nhận thanh toán) · Người dùng · Tin nhắn.
+**Admin:** Dashboard · Sản phẩm (danh sách, thêm, sửa, nhập thông số) · Danh mục · Đơn hàng (danh sách, chi tiết, hủy đơn; đổi trạng thái và xác nhận thanh toán do nhân viên bán hàng) · Người dùng · Tin nhắn.
 
 ---
 
@@ -422,8 +422,8 @@ Chuẩn hóa tiền tố `/api`, danh từ số nhiều, HTTP method đúng ngh�
 ## 11. Giả định mặc định (không cần trả lời, chỉ sửa khi không hợp)
 
 1. Phí vận chuyển: đồng giá cố định, miễn phí khi đơn đạt một mức nhất định (số cụ thể đặt trong cấu hình).
-2. Không làm trả hàng/hoàn tiền tự động; admin xử lý tay khi cần.
-3. Chỉ có một vai trò Admin.
+2. Không làm trả hàng/hoàn tiền tự động; nhân viên bán hàng xử lý tay khi cần.
+3. Admin chỉ quản lý và quản trị; việc bán hàng do Sale, việc kỹ thuật do Kỹ thuật viên.
 4. Đơn chuyển khoản quá 24 giờ chưa thanh toán thì tự hủy; đơn VNPay quá 15 phút.
 5. Đồ án không có yêu cầu cụ thể từ môn học; chức năng bổ sung sẽ làm theo yêu cầu của bạn sau.
 

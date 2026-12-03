@@ -208,7 +208,7 @@ class CustomerProfileApiTest extends ApiTestBase {
     }
 
     @Test
-    void saleAddsNoteAndOnlyOwnerOrAdminCanTick() throws Exception {
+    void saleAddsNoteAndOnlyOwnerCanTick() throws Exception {
         createCounterOrder("Khach Le", "0988777666", Order.Status.READY, Order.PaymentMethod.CASH,
                 Order.PaymentStatus.UNPAID);
 
@@ -237,9 +237,11 @@ class CustomerProfileApiTest extends ApiTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.done").value(true));
         patch("/api/admin/customer-notes/" + noteId, admin, "{\"done\":false}")
+                .andExpect(status().isForbidden());
+        patch("/api/admin/customer-notes/" + noteId, saleOne, "{\"done\":false}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.done").value(false));
-        patch("/api/admin/customer-notes/9999", admin, "{\"done\":true}")
+        patch("/api/admin/customer-notes/9999", saleOne, "{\"done\":true}")
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value(29004));
     }

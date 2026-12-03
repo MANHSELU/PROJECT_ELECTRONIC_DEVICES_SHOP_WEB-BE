@@ -37,7 +37,7 @@ export default function AdminAssemblyBoardPage() {
     role = user.role
     userName = user.userName
   }
-  const canWork = role === 'ADMIN' || role === 'TECHNICIAN'
+  const canWork = role === 'TECHNICIAN'
   const showOrderLink = role === 'ADMIN' || role === 'SALE'
 
   async function loadJobs() {

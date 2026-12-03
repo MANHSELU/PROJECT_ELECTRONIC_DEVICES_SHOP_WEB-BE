@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/pc-builder")
-@PreAuthorize("hasAnyRole('ADMIN','SALE')")
+@PreAuthorize("hasRole('SALE')")
 public class AdminPcBuilderController {
     @Autowired
     private PcBuilderService pcBuilderService;

@@ -22,6 +22,7 @@ class OrderApiTest extends ApiTestBase {
     private Users member;
     private Users other;
     private Users admin;
+    private Users sale;
     private Products product;
 
     @BeforeEach
@@ -29,6 +30,7 @@ class OrderApiTest extends ApiTestBase {
         member = createMember("member@test.com");
         other = createMember("other@test.com");
         admin = createAdmin("admin@test.com");
+        sale = createUser("sale@test.com", Users.Role.SALE);
         Category category = createCategory("MCU", null);
         product = createProduct("ESP32", "ESP-001", category, "100000", 10);
     }
@@ -173,23 +175,23 @@ class OrderApiTest extends ApiTestBase {
     @Test
     void cannotCancelAfterReady() throws Exception {
         int orderId = createOrderViaApi(member, 1);
-        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("READY")).andExpect(status().isOk());
+        patch("/api/admin/orders/" + orderId + "/status", sale, statusJson("READY")).andExpect(status().isOk());
         patch("/api/orders/" + orderId + "/cancel", member, null).andExpect(status().isBadRequest());
     }
 
     @Test
-    void adminCanMoveOrderThroughValidChain() throws Exception {
+    void saleCanMoveOrderThroughValidChain() throws Exception {
         int orderId = createOrderViaApi(member, 1);
-        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("READY"))
+        patch("/api/admin/orders/" + orderId + "/status", sale, statusJson("READY"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("READY"));
-        patch("/api/admin/orders/" + orderId + "/status", admin,
+        patch("/api/admin/orders/" + orderId + "/status", sale,
                 "{\"status\":\"SHIPPING\",\"trackingCode\":\"VN123\",\"shippingUnit\":\"GHN\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SHIPPING"))
                 .andExpect(jsonPath("$.trackingCode").value("VN123"))
                 .andExpect(jsonPath("$.shippingUnit").value("GHN"));
-        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("DELIVERED"))
+        patch("/api/admin/orders/" + orderId + "/status", sale, statusJson("DELIVERED"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("DELIVERED"))
                 .andExpect(jsonPath("$.history.length()").value(4));
@@ -198,10 +200,10 @@ class OrderApiTest extends ApiTestBase {
     @Test
     void invalidStatusJumpReturns400() throws Exception {
         int orderId = createOrderViaApi(member, 1);
-        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("DELIVERED"))
+        patch("/api/admin/orders/" + orderId + "/status", sale, statusJson("DELIVERED"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(4005));
-        patch("/api/admin/orders/" + orderId + "/status", admin, statusJson("SHIPPING"))
+        patch("/api/admin/orders/" + orderId + "/status", sale, statusJson("SHIPPING"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -224,9 +226,9 @@ class OrderApiTest extends ApiTestBase {
     }
 
     @Test
-    void adminCanMarkOrderPaid() throws Exception {
+    void saleCanMarkOrderPaid() throws Exception {
         int orderId = createOrderViaApi(member, 1);
-        patch("/api/admin/orders/" + orderId + "/payment", admin, "{\"paymentStatus\":\"PAID\"}")
+        patch("/api/admin/orders/" + orderId + "/payment", sale, "{\"paymentStatus\":\"PAID\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentStatus").value("PAID"));
     }
@@ -235,7 +237,7 @@ class OrderApiTest extends ApiTestBase {
     void cancelledOrderCannotBeMarkedPaid() throws Exception {
         int orderId = createOrderViaApi(member, 1);
         patch("/api/orders/" + orderId + "/cancel", member, null).andExpect(status().isOk());
-        patch("/api/admin/orders/" + orderId + "/payment", admin, "{\"paymentStatus\":\"PAID\"}")
+        patch("/api/admin/orders/" + orderId + "/payment", sale, "{\"paymentStatus\":\"PAID\"}")
                 .andExpect(status().isBadRequest());
     }
 
@@ -261,7 +263,7 @@ class OrderApiTest extends ApiTestBase {
     void adminSeesAllOrdersAndFiltersByStatus() throws Exception {
         int first = createOrderViaApi(member, 1);
         createOrderViaApi(other, 1);
-        patch("/api/admin/orders/" + first + "/status", admin, statusJson("READY"));
+        patch("/api/admin/orders/" + first + "/status", sale, statusJson("READY"));
         get("/api/admin/orders", admin).andExpect(jsonPath("$.totalElements").value(2));
         get("/api/admin/orders?status=READY", admin).andExpect(jsonPath("$.totalElements").value(1));
         get("/api/admin/orders/" + first, admin).andExpect(status().isOk());

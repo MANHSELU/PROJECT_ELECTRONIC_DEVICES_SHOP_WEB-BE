@@ -6,7 +6,6 @@ import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import PcPartPickerDialog from '../../components/admin/PcPartPickerDialog'
 import SavedPcBuildsDialog from '../../components/admin/SavedPcBuildsDialog'
-import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { PcBuild, PcBuildCheckResult, PcBuildItem, PcBuildRequest, PcPart, PcSlot, SelectedPart } from '../../types/pcBuilder'
 import { formatPrice } from '../../utils/formatPrice'
@@ -48,11 +47,6 @@ function getIssueClass(level: string): string {
 export default function AdminPcBuilderPage() {
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const { user } = useAuth()
-  let isAdmin = false
-  if (user !== null && user.role === 'ADMIN') {
-    isAdmin = true
-  }
 
   const [slots, setSlots] = useState<PcSlot[]>([])
   const [parts, setParts] = useState<SelectedPart[]>([])
@@ -339,19 +333,17 @@ export default function AdminPcBuilderPage() {
                 }}
               />
             </div>
-            {isAdmin && (
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  checked={isTemplate}
-                  onChange={(event) => {
-                    setIsTemplate(event.target.checked)
-                    setDirty(true)
-                  }}
-                />
-                Lưu làm cấu hình mẫu (sale đều xem được)
-              </label>
-            )}
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={isTemplate}
+                onChange={(event) => {
+                  setIsTemplate(event.target.checked)
+                  setDirty(true)
+                }}
+              />
+              Lưu làm cấu hình mẫu (sale đều xem được)
+            </label>
             {buildId !== null && <p className="text-sm text-muted">Đang sửa cấu hình đã lưu #{buildId}{dirty ? ' (chưa lưu thay đổi)' : ''}</p>}
           </div>
 

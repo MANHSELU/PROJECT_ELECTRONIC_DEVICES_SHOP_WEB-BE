@@ -186,19 +186,19 @@ class WarrantyApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.history.length()").value(1))
                 .andExpect(jsonPath("$.history[0].toStatus").value("RECEIVED"));
 
-        post("/api/admin/warranties", admin, ticketJson(detailId))
+        post("/api/admin/warranties", sale, ticketJson(detailId))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.code").value(endsWith("002")));
 
         String manualJson = "{\"productName\":\"Laptop cu\",\"customerName\":\"Khach le\","
                 + "\"customerPhone\":\"0912 345 678\",\"issueDescription\":\"Man hinh soc\"}";
-        post("/api/admin/warranties", admin, manualJson)
+        post("/api/admin/warranties", sale, manualJson)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.customerPhone").value("0912345678"))
                 .andExpect(jsonPath("$.orderId").doesNotExist())
                 .andExpect(jsonPath("$.inWarranty").value(false));
 
-        post("/api/admin/warranties", admin, "{\"productName\":\"Laptop cu\"}")
+        post("/api/admin/warranties", sale, "{\"productName\":\"Laptop cu\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(28002));
     }
@@ -208,20 +208,20 @@ class WarrantyApiTest extends ApiTestBase {
         Order order = createDeliveredOrder(member, cpu, LocalDateTime.now().minusMonths(1));
         int detailId = firstDetailId(order);
         String json = "{\"orderDetailId\":" + detailId + ",\"issueDescription\":\"Loi\",\"inWarranty\":false}";
-        post("/api/admin/warranties", admin, json)
+        post("/api/admin/warranties", sale, json)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(28004));
 
         String withReason = "{\"orderDetailId\":" + detailId + ",\"issueDescription\":\"Loi\",\"inWarranty\":false,"
                 + "\"overrideReason\":\"Chay no do nguon ngoai\"}";
-        post("/api/admin/warranties", admin, withReason)
+        post("/api/admin/warranties", sale, withReason)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.inWarranty").value(false))
                 .andExpect(jsonPath("$.warrantyOverridden").value(true))
                 .andExpect(jsonPath("$.overrideReason").value("Chay no do nguon ngoai"));
 
         Order shipping = createOrderWithStatus(member, cpu, 1, Order.Status.SHIPPING);
-        post("/api/admin/warranties", admin, ticketJson(firstDetailId(shipping)))
+        post("/api/admin/warranties", sale, ticketJson(firstDetailId(shipping)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(28003));
     }
@@ -229,18 +229,18 @@ class WarrantyApiTest extends ApiTestBase {
     @Test
     void statusFlowRunsAndRejectsInvalidTransition() throws Exception {
         Order order = createDeliveredOrder(member, cpu, LocalDateTime.now().minusMonths(1));
-        int ticketId = createTicket(admin, ticketJson(firstDetailId(order)));
+        int ticketId = createTicket(sale, ticketJson(firstDetailId(order)));
         Supplier supplier = new Supplier();
         supplier.setName("NPP Hang");
         supplier = supplierRepository.save(supplier);
 
-        moveTo(ticketId, admin, "{\"status\":\"DONE\",\"resolution\":\"REPAIRED\"}")
+        moveTo(ticketId, sale, "{\"status\":\"DONE\",\"resolution\":\"REPAIRED\"}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(28005));
-        moveTo(ticketId, admin, "{\"status\":\"CHECKING\"}")
+        moveTo(ticketId, sale, "{\"status\":\"CHECKING\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CHECKING"));
-        moveTo(ticketId, admin, "{\"status\":\"SENT_TO_VENDOR\"}")
+        moveTo(ticketId, sale, "{\"status\":\"SENT_TO_VENDOR\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(28009));
         String past = LocalDate.now().minusDays(2).toString();
@@ -255,38 +255,38 @@ class WarrantyApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.items[0].overdue").value(true))
                 .andExpect(jsonPath("$.statusCounts.SENT_TO_VENDOR").value(1))
                 .andExpect(jsonPath("$.statusCounts.RECEIVED").value(0));
-        moveTo(ticketId, admin, "{\"status\":\"DONE\"}")
+        moveTo(ticketId, sale, "{\"status\":\"DONE\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(28008));
-        moveTo(ticketId, admin, "{\"status\":\"DONE\",\"resolution\":\"REPLACED_FROM_VENDOR\",\"note\":\"Hang doi moi\"}")
+        moveTo(ticketId, sale, "{\"status\":\"DONE\",\"resolution\":\"REPLACED_FROM_VENDOR\",\"note\":\"Hang doi moi\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resolution").value("REPLACED_FROM_VENDOR"))
                 .andExpect(jsonPath("$.overdue").value(false));
-        moveTo(ticketId, admin, "{\"status\":\"RETURNED\"}")
+        moveTo(ticketId, sale, "{\"status\":\"RETURNED\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.returnedAt").exists())
                 .andExpect(jsonPath("$.history.length()").value(5));
-        moveTo(ticketId, admin, "{\"status\":\"CHECKING\"}")
+        moveTo(ticketId, sale, "{\"status\":\"CHECKING\"}")
                 .andExpect(status().isConflict());
     }
 
     @Test
     void rejectNeedsReasonAndRefundNeedsAmount() throws Exception {
-        int rejectId = createTicket(admin, "{\"productName\":\"Chuot\",\"customerName\":\"Khach\","
+        int rejectId = createTicket(sale, "{\"productName\":\"Chuot\",\"customerName\":\"Khach\","
                 + "\"customerPhone\":\"0912345678\",\"issueDescription\":\"Liet nut\"}");
-        moveTo(rejectId, admin, "{\"status\":\"REJECTED\"}")
+        moveTo(rejectId, sale, "{\"status\":\"REJECTED\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(28007));
-        moveTo(rejectId, admin, "{\"status\":\"REJECTED\",\"note\":\"Roi vo\"}")
+        moveTo(rejectId, sale, "{\"status\":\"REJECTED\",\"note\":\"Roi vo\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rejectReason").value("Roi vo"));
 
         Order order = createDeliveredOrder(member, cpu, LocalDateTime.now().minusMonths(1));
-        int refundId = createTicket(admin, ticketJson(firstDetailId(order)));
-        moveTo(refundId, admin, "{\"status\":\"CHECKING\"}").andExpect(status().isOk());
-        moveTo(refundId, admin, "{\"status\":\"DONE\",\"resolution\":\"REFUNDED\"}")
+        int refundId = createTicket(sale, ticketJson(firstDetailId(order)));
+        moveTo(refundId, sale, "{\"status\":\"CHECKING\"}").andExpect(status().isOk());
+        moveTo(refundId, sale, "{\"status\":\"DONE\",\"resolution\":\"REFUNDED\"}")
                 .andExpect(status().isBadRequest());
-        moveTo(refundId, admin, "{\"status\":\"DONE\",\"resolution\":\"REFUNDED\",\"refundAmount\":4790000}")
+        moveTo(refundId, sale, "{\"status\":\"DONE\",\"resolution\":\"REFUNDED\",\"refundAmount\":4790000}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.refundAmount").value(4790000));
     }
@@ -294,11 +294,11 @@ class WarrantyApiTest extends ApiTestBase {
     @Test
     void replacedFromStockWritesLedgerMovementAndDecreasesStock() throws Exception {
         Order order = createDeliveredOrder(member, cpu, LocalDateTime.now().minusMonths(1));
-        int ticketId = createTicket(admin, ticketJson(firstDetailId(order)));
-        moveTo(ticketId, admin, "{\"status\":\"CHECKING\"}").andExpect(status().isOk());
+        int ticketId = createTicket(sale, ticketJson(firstDetailId(order)));
+        moveTo(ticketId, sale, "{\"status\":\"CHECKING\"}").andExpect(status().isOk());
         int stockBefore = stockOf(cpu);
 
-        moveTo(ticketId, admin, "{\"status\":\"DONE\",\"resolution\":\"REPLACED_FROM_STOCK\",\"note\":\"Doi moi\"}")
+        moveTo(ticketId, sale, "{\"status\":\"DONE\",\"resolution\":\"REPLACED_FROM_STOCK\",\"note\":\"Doi moi\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resolution").value("REPLACED_FROM_STOCK"));
 
@@ -314,13 +314,13 @@ class WarrantyApiTest extends ApiTestBase {
     @Test
     void replacedFromStockFailsWhenOutOfStock() throws Exception {
         Order order = createDeliveredOrder(member, cpu, LocalDateTime.now().minusMonths(1));
-        int ticketId = createTicket(admin, ticketJson(firstDetailId(order)));
-        moveTo(ticketId, admin, "{\"status\":\"CHECKING\"}").andExpect(status().isOk());
+        int ticketId = createTicket(sale, ticketJson(firstDetailId(order)));
+        moveTo(ticketId, sale, "{\"status\":\"CHECKING\"}").andExpect(status().isOk());
         cpu = productRepository.findById(cpu.getProduct_id()).get();
         cpu.setQuantity(0);
         productRepository.save(cpu);
 
-        moveTo(ticketId, admin, "{\"status\":\"DONE\",\"resolution\":\"REPLACED_FROM_STOCK\"}")
+        moveTo(ticketId, sale, "{\"status\":\"DONE\",\"resolution\":\"REPLACED_FROM_STOCK\"}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(28010));
         get("/api/admin/warranties/" + ticketId, admin)
@@ -362,8 +362,8 @@ class WarrantyApiTest extends ApiTestBase {
     @Test
     void customerSeesOnlyTicketsOfOwnOrder() throws Exception {
         Order order = createDeliveredOrder(member, cpu, LocalDateTime.now().minusMonths(1));
-        int ticketId = createTicket(admin, ticketJson(firstDetailId(order)));
-        moveTo(ticketId, admin, "{\"status\":\"CHECKING\",\"note\":\"Ghi chu noi bo\"}").andExpect(status().isOk());
+        int ticketId = createTicket(sale, ticketJson(firstDetailId(order)));
+        moveTo(ticketId, sale, "{\"status\":\"CHECKING\",\"note\":\"Ghi chu noi bo\"}").andExpect(status().isOk());
 
         get("/api/orders/" + order.getOrder_id() + "/warranties", member)
                 .andExpect(status().isOk())
@@ -389,12 +389,12 @@ class WarrantyApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$[0].warrantyUntil").doesNotExist())
                 .andExpect(jsonPath("$[0].inWarranty").doesNotExist());
 
-        post("/api/admin/warranties", admin, ticketJson(firstDetailId(order)))
+        post("/api/admin/warranties", sale, ticketJson(firstDetailId(order)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.inWarranty").value(false))
                 .andExpect(jsonPath("$.warrantyOverridden").value(false));
         String marked = "{\"orderDetailId\":" + firstDetailId(order) + ",\"issueDescription\":\"Loi\",\"inWarranty\":true}";
-        post("/api/admin/warranties", admin, marked)
+        post("/api/admin/warranties", sale, marked)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.inWarranty").value(true));
     }

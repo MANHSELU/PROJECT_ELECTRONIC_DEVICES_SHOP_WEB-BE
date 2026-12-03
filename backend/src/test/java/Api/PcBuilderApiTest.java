@@ -259,20 +259,20 @@ class PcBuilderApiTest extends ApiTestBase {
     @Test
     void savedBuildOwnership() throws Exception {
         int ownId = createBuild(sale, "Cau hinh cua sale", false);
-        int templateId = createBuild(admin, "Cau hinh mau", true);
-        int adminPrivateId = createBuild(admin, "Cau hinh rieng admin", false);
+        int templateId = createBuild(otherSale, "Cau hinh mau", true);
+        int otherPrivateId = createBuild(otherSale, "Cau hinh rieng sale 2", false);
 
         get("/api/admin/pc-builds", sale)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
         get("/api/admin/pc-builds", otherSale)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].template").value(true))
-                .andExpect(jsonPath("$[0].canEdit").value(false));
-        get("/api/admin/pc-builds", admin)
+                .andExpect(jsonPath("$.length()").value(2));
+        get("/api/admin/pc-builds", admin).andExpect(status().isForbidden());
+        get("/api/admin/pc-builds/" + templateId, sale)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(3));
+                .andExpect(jsonPath("$.template").value(true))
+                .andExpect(jsonPath("$.canEdit").value(true));
 
         get("/api/admin/pc-builds/" + ownId, sale)
                 .andExpect(status().isOk())
@@ -281,7 +281,7 @@ class PcBuilderApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.lines[1].slot").value("RAM"))
                 .andExpect(jsonPath("$.canEdit").value(true));
         get("/api/admin/pc-builds/" + ownId, otherSale).andExpect(status().isForbidden());
-        get("/api/admin/pc-builds/" + adminPrivateId, sale).andExpect(status().isForbidden());
+        get("/api/admin/pc-builds/" + otherPrivateId, sale).andExpect(status().isForbidden());
         get("/api/admin/pc-builds/" + templateId, otherSale).andExpect(status().isOk());
 
         String updateJson = buildJson("Da sua", false, item(intelCpu, 1));
@@ -290,11 +290,17 @@ class PcBuilderApiTest extends ApiTestBase {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(MockMvcRequestBuilders.put("/api/admin/pc-builds/" + templateId)
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/admin/pc-builds/" + otherPrivateId)
                         .cookie(tokenFor(sale))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/admin/pc-builds/" + templateId)
+                        .cookie(tokenFor(sale))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(buildJson("Mau da sua", true, item(intelCpu, 1))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Mau da sua"));
         mockMvc.perform(MockMvcRequestBuilders.put("/api/admin/pc-builds/" + ownId)
                         .cookie(tokenFor(sale))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -306,20 +312,23 @@ class PcBuilderApiTest extends ApiTestBase {
                         .cookie(tokenFor(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson))
-                .andExpect(status().isOk());
+                .andExpect(status().isForbidden());
 
-        delete("/api/admin/pc-builds/" + templateId, sale).andExpect(status().isForbidden());
+        delete("/api/admin/pc-builds/" + otherPrivateId, sale).andExpect(status().isForbidden());
+        delete("/api/admin/pc-builds/" + templateId, admin).andExpect(status().isForbidden());
         delete("/api/admin/pc-builds/" + ownId, otherSale).andExpect(status().isForbidden());
         delete("/api/admin/pc-builds/" + ownId, sale).andExpect(status().isOk());
         get("/api/admin/pc-builds/" + ownId, sale).andExpect(status().isNotFound());
-        delete("/api/admin/pc-builds/" + templateId, admin).andExpect(status().isOk());
+        delete("/api/admin/pc-builds/" + templateId, sale).andExpect(status().isOk());
     }
 
     @Test
-    void saleCannotSaveTemplate() throws Exception {
+    void saleCanSaveTemplate() throws Exception {
         post("/api/admin/pc-builds", sale, buildJson("Mau", true, item(amdCpu, 1)))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value(27005));
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.template").value(true));
+        post("/api/admin/pc-builds", admin, buildJson("Mau", true, item(amdCpu, 1)))
+                .andExpect(status().isForbidden());
         post("/api/admin/pc-builds", sale, buildJson("", false, item(amdCpu, 1)))
                 .andExpect(status().isBadRequest());
     }
