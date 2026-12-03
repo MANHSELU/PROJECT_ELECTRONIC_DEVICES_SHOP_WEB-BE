@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { getAvailabilityClass, getAvailabilityLabel } from '../../api/quotes'
 import type { QuoteFormLine } from '../../types/quote'
 import { formatPrice } from '../../utils/formatPrice'
@@ -11,6 +12,14 @@ interface QuoteLinesEditorProps {
 }
 
 export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLinesEditorProps) {
+  const [openKeys, setOpenKeys] = useState<number[]>([])
+
+  function openDetail(key: number) {
+    if (!openKeys.includes(key)) {
+      setOpenKeys([...openKeys, key])
+    }
+  }
+
   function changeLine(key: number, field: keyof QuoteFormLine, value: string) {
     const updated: QuoteFormLine[] = []
     for (let i = 0; i < lines.length; i++) {
@@ -49,7 +58,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
   }
 
   if (lines.length === 0) {
-    return <p className="p-4 text-center text-muted">Chưa có dòng nào. Tìm sản phẩm có sẵn hoặc thêm dòng gõ tay.</p>
+    return <p className="p-4 text-center text-muted">Chưa có dòng nào. Bấm "Thêm sản phẩm" để chọn hàng.</p>
   }
 
   return (
@@ -69,6 +78,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
       <tbody>
         {lines.map((line, index) => {
           const availability = getFormLineAvailability(line)
+          const showDetail = openKeys.includes(line.key) || line.spec !== '' || line.note !== ''
           let pricePlaceholder = 'Đơn giá *'
           if (line.lineType === 'STOCK' && line.basePrice !== null) {
             pricePlaceholder = 'Tự tính (' + formatPrice(line.basePrice) + ')'
@@ -99,21 +109,32 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                           value={line.name}
                           onChange={(event) => changeLine(line.key, 'name', event.target.value)}
                         />
-                        <textarea
-                          rows={2}
-                          className="input-field text-xs"
-                          placeholder="Thông số (tùy chọn)"
-                          aria-label="Thông số"
-                          value={line.spec}
-                          onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
-                        />
-                        <input
-                          className="input-field text-xs"
-                          placeholder="Ghi chú dòng (tùy chọn)"
-                          aria-label="Ghi chú dòng"
-                          value={line.note}
-                          onChange={(event) => changeLine(line.key, 'note', event.target.value)}
-                        />
+                        {!showDetail && (
+                          <button type="button" className="justify-self-start text-xs text-brand hover:underline" onClick={() => openDetail(line.key)}>
+                            + Mô tả
+                          </button>
+                        )}
+                        {showDetail && (
+                          <>
+                            <textarea
+                              rows={2}
+                              className="input-field text-xs"
+                              placeholder="Thông số (tùy chọn)"
+                              aria-label="Thông số"
+                              value={line.spec}
+                              onFocus={() => openDetail(line.key)}
+                              onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
+                            />
+                            <input
+                              className="input-field text-xs"
+                              placeholder="Ghi chú dòng (tùy chọn)"
+                              aria-label="Ghi chú dòng"
+                              value={line.note}
+                              onFocus={() => openDetail(line.key)}
+                              onChange={(event) => changeLine(line.key, 'note', event.target.value)}
+                            />
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

@@ -7,7 +7,7 @@ import Button from '../../components/Button'
 import FormField from '../../components/FormField'
 import CounterLinesEditor from '../../components/admin/CounterLinesEditor'
 import CustomerSuggestField from '../../components/admin/CustomerSuggestField'
-import ProductPicker from '../../components/admin/ProductPicker'
+import ProductPickerDialog from '../../components/admin/ProductPickerDialog'
 import { useToast } from '../../context/ToastContext'
 import type { AdminProductItem } from '../../types/admin'
 import type { CounterFormLine, CounterOrderLineRequest, CounterOrderRequest, CounterPaymentMethod, CustomerLookup, DepositMethod } from '../../types/counterOrder'
@@ -74,6 +74,7 @@ export default function AdminCounterOrderFormPage() {
   const [pickupAtStore, setPickupAtStore] = useState<boolean>(true)
   const [shippingAddress, setShippingAddress] = useState<string>('')
   const [note, setNote] = useState<string>('')
+  const [pickerOpen, setPickerOpen] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
   const [busy, setBusy] = useState<boolean>(false)
@@ -135,6 +136,17 @@ export default function AdminCounterOrderFormPage() {
     updated.push(line)
     setLines(updated)
     setNextKey(nextKey + 1)
+  }
+
+  function getProductIds(): number[] {
+    const ids: number[] = []
+    for (let i = 0; i < lines.length; i++) {
+      const productId = lines[i].productId
+      if (productId !== null) {
+        ids.push(productId)
+      }
+    }
+    return ids
   }
 
   function addCustomLine() {
@@ -315,16 +327,22 @@ export default function AdminCounterOrderFormPage() {
         {customerId === null && <p className="mt-3 text-xs text-muted">Gõ tên hoặc số điện thoại để chọn khách đã có tài khoản. Khách vãng lai thì cứ nhập, không cần tài khoản.</p>}
       </section>
 
-      <div className="notch mb-4 grid gap-4 border border-line bg-card p-4 md:grid-cols-[1fr_auto] md:items-end">
-        <ProductPicker onPick={addProductLine} />
-        <Button type="button" onClick={addCustomLine}>
-          + Dòng gõ tay
-        </Button>
-      </div>
-
       <div className="notch mb-4 overflow-x-auto border border-line bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-3">
+          <h2 className="font-display font-semibold uppercase tracking-wide text-heading">Hàng trong đơn</h2>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="primary" onClick={() => setPickerOpen(true)}>
+              + Thêm sản phẩm
+            </Button>
+            <Button type="button" onClick={addCustomLine}>
+              + Hàng ngoài danh mục
+            </Button>
+          </div>
+        </div>
         <CounterLinesEditor lines={lines} onChange={setLines} />
       </div>
+
+      {pickerOpen && <ProductPickerDialog addedIds={getProductIds()} onPick={addProductLine} onClose={() => setPickerOpen(false)} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="notch border border-line bg-card p-4">
