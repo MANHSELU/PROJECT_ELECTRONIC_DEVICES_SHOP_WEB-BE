@@ -105,7 +105,7 @@ export default function AdminMessagesPage() {
 
   return (
     <div className="flex h-[calc(100dvh-6rem)] flex-col md:h-[calc(100dvh-7rem)]">
-      <h1 className="mb-3 font-display text-2xl font-bold uppercase tracking-wide text-heading">Tin nhắn khách hàng</h1>
+      <h1 className="mb-3 font-display text-2xl font-bold uppercase tracking-wide text-heading">Tin nhắn</h1>
       {listError !== '' && <Alert type="error" text={listError} />}
       <div className="grid min-h-0 flex-1 grid-rows-1 overflow-hidden rounded-lg border border-line bg-card md:grid-cols-[20rem_minmax(0,1fr)]">
         <div className={listClass}>
