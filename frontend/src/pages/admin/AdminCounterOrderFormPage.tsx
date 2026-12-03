@@ -7,7 +7,7 @@ import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import FormField from '../../components/FormField'
 import CounterLinesEditor from '../../components/admin/CounterLinesEditor'
-import CustomerPicker from '../../components/admin/CustomerPicker'
+import CustomerSuggestField from '../../components/admin/CustomerSuggestField'
 import ProductPicker from '../../components/admin/ProductPicker'
 import { useToast } from '../../context/ToastContext'
 import { useCustomerPrefill } from '../../hooks/useCustomerPrefill'
@@ -330,14 +330,22 @@ export default function AdminCounterOrderFormPage() {
 
       <section className="notch mb-4 border border-line bg-card p-4">
         <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Khách hàng</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          <CustomerPicker onPick={handlePickCustomer} />
-          <FormField id="counter-customer-name" label="Tên khách *" value={customerName} onChange={(event) => setCustomerName(event.target.value)} />
-          <FormField
+        <div className="grid gap-4 md:grid-cols-2">
+          <CustomerSuggestField
+            id="counter-customer-name"
+            label="Tên khách *"
+            value={customerName}
+            enabled={customerId === null}
+            onChange={setCustomerName}
+            onPick={handlePickCustomer}
+          />
+          <CustomerSuggestField
             id="counter-customer-phone"
             label={customerId === null ? 'Số điện thoại *' : 'Số điện thoại'}
             value={customerPhone}
-            onChange={(event) => setCustomerPhone(event.target.value)}
+            enabled={customerId === null}
+            onChange={setCustomerPhone}
+            onPick={handlePickCustomer}
           />
         </div>
         {customerId !== null && (
@@ -350,7 +358,7 @@ export default function AdminCounterOrderFormPage() {
             </button>
           </p>
         )}
-        {customerId === null && <p className="mt-3 text-xs text-muted">Khách vãng lai: nhập tên và số điện thoại, không cần tài khoản.</p>}
+        {customerId === null && <p className="mt-3 text-xs text-muted">Gõ tên hoặc số điện thoại để chọn khách đã có tài khoản. Khách vãng lai thì cứ nhập, không cần tài khoản.</p>}
       </section>
 
       <div className="notch mb-4 grid gap-4 border border-line bg-card p-4 md:grid-cols-[1fr_auto] md:items-end">
