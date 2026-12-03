@@ -116,7 +116,7 @@ export default function AdminCounterOrderFormPage() {
     setCustomerEmail('')
   }
 
-  function addProductLine(product: AdminProductItem) {
+  function addProductLine(product: AdminProductItem, quantity: string) {
     const line: CounterFormLine = {
       key: nextKey,
       lineType: 'STOCK',
@@ -124,7 +124,7 @@ export default function AdminCounterOrderFormPage() {
       sku: product.sku,
       name: product.name,
       spec: '',
-      quantity: '1',
+      quantity: quantity,
       unitPrice: String(product.price),
       stockQuantity: product.quantity,
       imageUrl: product.thumbnail,

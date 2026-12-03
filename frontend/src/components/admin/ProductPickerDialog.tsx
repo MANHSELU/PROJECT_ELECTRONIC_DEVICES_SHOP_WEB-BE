@@ -8,7 +8,7 @@ import ProductThumb from '../ProductThumb'
 
 interface ProductPickerDialogProps {
   addedIds: number[]
-  onPick: (product: AdminProductItem) => void
+  onPick: (product: AdminProductItem, quantity: string) => void
   onClose: () => void
 }
 
@@ -19,6 +19,20 @@ export default function ProductPickerDialog({ addedIds, onPick, onClose }: Produ
   const [results, setResults] = useState<AdminProductItem[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
+
+  const [quantities, setQuantities] = useState<Record<number, string>>({})
+
+  function getQuantity(productId: number): string {
+    const value = quantities[productId]
+    if (value === undefined) {
+      return '1'
+    }
+    return value
+  }
+
+  function changeQuantity(productId: number, value: string) {
+    setQuantities({ ...quantities, [productId]: value })
+  }
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -91,6 +105,8 @@ export default function ProductPickerDialog({ addedIds, onPick, onClose }: Produ
           {!loading &&
             results.map((product) => {
               const added = addedIds.includes(product.id)
+              const quantity = getQuantity(product.id)
+              const quantityValid = Number.isInteger(Number(quantity)) && Number(quantity) >= 1
               return (
                 <div key={product.id} className="flex items-center gap-3 border-b border-line px-3 py-2 text-sm">
                   <ProductThumb url={product.thumbnail} alt={product.name} size={64} />
@@ -106,7 +122,16 @@ export default function ProductPickerDialog({ addedIds, onPick, onClose }: Produ
                     {product.quantity > 0 && <p className="font-mono text-xs text-success">Tồn: {product.quantity}</p>}
                     {product.quantity <= 0 && <p className="font-mono text-xs text-warning">Hết hàng, đặt NCC</p>}
                   </div>
-                  <Button type="button" className="w-24 shrink-0" onClick={() => onPick(product)} disabled={added}>
+                  <input
+                    type="number"
+                    min="1"
+                    className="input-field h-11 w-20 shrink-0 font-mono"
+                    aria-label={'Số lượng ' + product.name}
+                    value={quantity}
+                    disabled={added}
+                    onChange={(event) => changeQuantity(product.id, event.target.value)}
+                  />
+                  <Button type="button" className="h-11 w-24 shrink-0" onClick={() => onPick(product, quantity)} disabled={added || !quantityValid}>
                     {added ? 'Đã thêm' : 'Thêm'}
                   </Button>
                 </div>
@@ -114,7 +139,7 @@ export default function ProductPickerDialog({ addedIds, onPick, onClose }: Produ
             })}
         </div>
         <div className="mt-3 flex items-center justify-between gap-2">
-          <p className="text-xs text-muted">Số lượng và đơn giá sửa ở bảng bên ngoài.</p>
+          <p className="text-xs text-muted">Chọn số lượng rồi bấm Thêm. Đơn giá sửa ở bảng bên ngoài.</p>
           <Button type="button" variant="primary" onClick={onClose}>
             Xong
           </Button>
