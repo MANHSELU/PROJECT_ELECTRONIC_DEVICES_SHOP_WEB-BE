@@ -1,5 +1,5 @@
 import type { AdminRole } from '../types/staff'
-import { hasRole } from '../utils/roles'
+import { hasRole, isStaffRole } from '../utils/roles'
 
 export interface AdminMenuItem {
   to: string
@@ -45,7 +45,7 @@ export function getMenuForRole(role: string): AdminMenuItem[] {
 }
 
 export function isStoreBlockedRole(role: string): boolean {
-  return role === 'SALE' || role === 'TECHNICIAN'
+  return isStaffRole(role)
 }
 
 export function getLandingPath(role: string): string {
