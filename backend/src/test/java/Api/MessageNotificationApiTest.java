@@ -82,6 +82,17 @@ class MessageNotificationApiTest extends ApiTestBase {
     }
 
     @Test
+    void replyFromAnotherStaffStaysOnShopSide() throws Exception {
+        Users sale = createUser("sale@test.com", Users.Role.SALE);
+        post("/api/messages", member, contentJson("Can ho tro"));
+        post("/api/admin/conversations/" + member.getUser_id() + "/messages", admin, contentJson("Da nhan"))
+                .andExpect(status().isCreated());
+        get("/api/admin/conversations/" + member.getUser_id() + "/messages", sale)
+                .andExpect(jsonPath("$[0].fromMe").value(false))
+                .andExpect(jsonPath("$[1].fromMe").value(true));
+    }
+
+    @Test
     void adminCannotReplyToUnknownMember() throws Exception {
         post("/api/admin/conversations/99999/messages", admin, contentJson("Hi")).andExpect(status().isBadRequest());
     }
