@@ -10,7 +10,7 @@ import Skeleton from '../components/Skeleton'
 import type { CategoryFilters, CategoryNode, ProductPage } from '../types/product'
 import { getErrorText } from '../utils/errors'
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 9
 
 function readAttributes(params: URLSearchParams): Record<string, string[]> {
   const result: Record<string, string[]> = {}
