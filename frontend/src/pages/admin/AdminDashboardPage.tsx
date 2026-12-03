@@ -105,41 +105,42 @@ export default function AdminDashboardPage() {
             <RevenueChart data={data.revenueByDay} />
           </section>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="notch border border-line bg-card p-4">
-              <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Đơn hàng theo trạng thái</h2>
-              <OrderStatusDonut data={data.ordersByStatus} />
-            </section>
-
-            <section className="notch border border-line bg-card p-4">
-              <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm sắp hết hàng</h2>
-              {data.lowStockProducts.length === 0 && <p className="text-muted">Không có sản phẩm nào.</p>}
-              {data.lowStockProducts.length > 0 && (
-                <table className="w-full text-left text-sm">
-                  <thead className="sticky top-0 z-10 bg-soft">
-                    <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
-                      <th className="px-2 py-2">Sản phẩm</th>
-                      <th className="px-2 py-2">SKU</th>
-                      <th className="px-2 py-2 text-right">Tồn</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.lowStockProducts.map((item) => (
-                      <tr key={item.productId} className="row-glow border-b border-line even:bg-soft/40">
-                        <td className="px-2 py-2 text-heading">{item.name}</td>
-                        <td className="px-2 py-2 font-mono">{item.sku}</td>
-                        <td className="px-2 py-2 text-right font-mono">{item.quantity}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
-          </div>
+          <section className="mt-6 notch border border-line bg-card p-4">
+            <div className="grid gap-8 lg:grid-cols-2">
+              <div>
+                <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Đơn hàng theo trạng thái</h2>
+                <OrderStatusDonut data={data.ordersByStatus} />
+              </div>
+              <div className="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm bán chạy</h2>
+                <TopProductsChart data={data.topProducts} />
+              </div>
+            </div>
+          </section>
 
           <section className="mt-6 notch border border-line bg-card p-4">
-            <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm bán chạy</h2>
-            <TopProductsChart data={data.topProducts} />
+            <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm sắp hết hàng</h2>
+            {data.lowStockProducts.length === 0 && <p className="text-muted">Không có sản phẩm nào.</p>}
+            {data.lowStockProducts.length > 0 && (
+              <table className="w-full text-left text-sm">
+                <thead className="sticky top-0 z-10 bg-soft">
+                  <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
+                    <th className="px-2 py-2">Sản phẩm</th>
+                    <th className="px-2 py-2">SKU</th>
+                    <th className="px-2 py-2 text-right">Tồn</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.lowStockProducts.map((item) => (
+                    <tr key={item.productId} className="row-glow border-b border-line even:bg-soft/40">
+                      <td className="px-2 py-2 text-heading">{item.name}</td>
+                      <td className="px-2 py-2 font-mono">{item.sku}</td>
+                      <td className="px-2 py-2 text-right font-mono">{item.quantity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </section>
         </>
       )}
