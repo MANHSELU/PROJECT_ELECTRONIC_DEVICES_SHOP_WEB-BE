@@ -107,9 +107,9 @@ export default function AdminDashboardPage() {
 
           <section className="mt-6 notch border border-line bg-card p-4">
             <div className="grid gap-8 lg:grid-cols-2">
-              <div>
+              <div className="flex flex-col">
                 <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Đơn hàng theo trạng thái</h2>
-                <OrderStatusDonut data={data.ordersByStatus} />
+                <OrderStatusDonut data={data.ordersByStatus} stacked={true} />
               </div>
               <div className="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                 <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm bán chạy</h2>
