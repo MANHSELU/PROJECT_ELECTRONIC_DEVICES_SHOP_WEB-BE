@@ -11,7 +11,7 @@ import { useToast } from '../../context/ToastContext'
 import type { AdminUser, AdminUserPage } from '../../types/admin'
 import { getRoleLabel } from '../../utils/roles'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 12
 
 function isChangeableRole(role: string): boolean {
   return role === 'MEMBER' || role === 'SALE' || role === 'TECHNICIAN'

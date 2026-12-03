@@ -116,7 +116,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     // Tối đa 10 sản phẩm có tồn kho <= ngưỡng cấu hình
     private List<DashboardDTO.LowStockProduct> buildLowStockProducts() {
-        List<Products> products = dashboardRepository.findLowStock(settingsService.getLowStockThreshold(), PageRequest.of(0, 10));
+        List<Products> products = dashboardRepository.findLowStock(settingsService.getLowStockThreshold(), PageRequest.of(0, 12));
         List<DashboardDTO.LowStockProduct> result = new ArrayList<>();
         for (Products p : products) {
             result.add(new DashboardDTO.LowStockProduct(

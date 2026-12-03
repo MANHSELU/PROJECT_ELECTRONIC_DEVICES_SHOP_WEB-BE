@@ -11,7 +11,7 @@ import type { Procurement, ProcurementPage, ProcurementUpdateRequest } from '../
 import type { Supplier } from '../../types/supplier'
 import { getErrorText } from '../../utils/errors'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 interface ArriveResult {
   orderCode: string

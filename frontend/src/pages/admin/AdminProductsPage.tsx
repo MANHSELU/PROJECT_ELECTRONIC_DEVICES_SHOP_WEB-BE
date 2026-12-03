@@ -11,7 +11,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { AdminProductPage, CategoryNode } from '../../types/admin'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 12
 
 export function buildCategoryOptions(nodes: CategoryNode[], level: number, result: { id: number; label: string }[]) {
   for (let i = 0; i < nodes.length; i++) {

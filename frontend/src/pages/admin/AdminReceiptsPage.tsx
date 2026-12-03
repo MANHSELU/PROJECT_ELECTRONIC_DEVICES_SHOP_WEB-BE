@@ -15,7 +15,7 @@ import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 function emptyFilter(): ReceiptFilter {
   return { from: '', to: '', method: '', type: '', staffId: '', keyword: '' }

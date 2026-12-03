@@ -16,7 +16,7 @@ import { getErrorText } from '../../utils/errors'
 import { formatSignedPrice } from '../../utils/cashLabels'
 import { canDoSales } from '../../utils/roles'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 function getDifferenceClass(shift: CashShift): string {
   if (shift.difference === null || shift.difference === 0) {

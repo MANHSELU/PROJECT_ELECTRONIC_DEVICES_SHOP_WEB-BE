@@ -13,7 +13,7 @@ import { formatDay } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 export default function AdminStockReceiptsPage() {
   const [receipts, setReceipts] = useState<StockReceiptSummary[]>([])

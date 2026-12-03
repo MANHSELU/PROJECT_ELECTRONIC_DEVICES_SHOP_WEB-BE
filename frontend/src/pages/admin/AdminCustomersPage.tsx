@@ -10,7 +10,7 @@ import { getErrorText } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 export default function AdminCustomersPage() {
   const navigate = useNavigate()
