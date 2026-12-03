@@ -23,6 +23,7 @@ public class AdminCounterOrderController {
     private CounterOrderService counterOrderService;
 
     @PostMapping
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<OrderDTO> createCounterOrder(Authentication authentication,
                                                        @RequestBody CounterOrderRequestDTO request) {
         String email = (String) authentication.getPrincipal();
@@ -30,6 +31,7 @@ public class AdminCounterOrderController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<OrderDTO> updateCounterOrder(Authentication authentication, @PathVariable int id,
                                                        @RequestBody UpdateCounterOrderDTO request) {
         String email = (String) authentication.getPrincipal();

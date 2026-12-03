@@ -35,6 +35,7 @@ public class AdminPaymentReceiptController {
     }
 
     @PostMapping("/orders/{id}/receipts")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<PaymentReceiptDTO> createReceipt(Authentication authentication, @PathVariable int id,
                                                            @RequestBody(required = false) ReceiptRequestDTO request) {
         String email = (String) authentication.getPrincipal();
