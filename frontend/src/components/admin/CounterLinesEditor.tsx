@@ -63,28 +63,30 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
           const showDetail = openKeys.includes(line.key) || line.spec !== ''
           return (
             <tr key={line.key} className="border-t border-line align-top">
-              <td className="p-3 font-mono">{index + 1}</td>
+              <td className="p-3 font-mono">
+                <div className="flex h-11 items-center">{index + 1}</div>
+              </td>
               <td className="min-w-[20rem] p-3">
                 <div className="flex items-start gap-3">
-                  <ProductThumb url={line.imageUrl} alt={line.name} size={64} />
+                  <ProductThumb url={line.imageUrl} alt={line.name} size={44} />
                   <div className="min-w-0 flex-1">
-                    {line.lineType === 'STOCK' && <p className="mb-1 font-mono text-xs text-muted">{line.sku}</p>}
-                    {line.lineType === 'CUSTOM' && (
-                      <p className="mb-1 font-display text-xs font-semibold uppercase tracking-wide text-accent">Hàng ngoài danh mục</p>
-                    )}
                     <div className="grid gap-2">
                       <input
-                        className="input-field"
+                        className="input-field h-11"
                         placeholder="Tên món *"
                         aria-label="Tên món"
                         value={line.name}
                         onChange={(event) => changeLine(line.key, 'name', event.target.value)}
                       />
-                      {!showDetail && (
-                        <button type="button" className="justify-self-start text-xs text-brand hover:underline" onClick={() => openDetail(line.key)}>
-                          + Mô tả
-                        </button>
-                      )}
+                      <div className="flex flex-wrap items-center gap-3 text-xs">
+                        {line.lineType === 'STOCK' && <span className="font-mono text-muted">{line.sku}</span>}
+                        {line.lineType === 'CUSTOM' && <span className="font-semibold text-accent">Hàng ngoài danh mục</span>}
+                        {!showDetail && (
+                          <button type="button" className="text-brand hover:underline" onClick={() => openDetail(line.key)}>
+                            + Mô tả
+                          </button>
+                        )}
+                      </div>
                       {showDetail && (
                         <textarea
                           rows={2}
@@ -104,7 +106,7 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
                 <input
                   type="number"
                   min="1"
-                  className="input-field w-20 font-mono"
+                  className="input-field h-11 w-20 font-mono"
                   aria-label="Số lượng"
                   value={line.quantity}
                   onChange={(event) => changeLine(line.key, 'quantity', event.target.value)}
@@ -114,7 +116,7 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
                 <input
                   type="number"
                   min="0"
-                  className="input-field w-40 font-mono"
+                  className="input-field h-11 w-40 font-mono"
                   placeholder="Đơn giá *"
                   aria-label="Đơn giá"
                   value={line.unitPrice}
@@ -122,18 +124,22 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
                 />
               </td>
               <td className="p-3 text-xs">
-                {line.lineType === 'STOCK' && line.stockQuantity !== null && (
-                  <p className="font-mono text-muted">Tồn: {line.stockQuantity}</p>
-                )}
-                {line.lineType === 'STOCK' && shortage === 0 && <p className="text-success">Đủ hàng</p>}
-                {shortage > 0 && <p className="text-warning">Thiếu {shortage}, sẽ đặt NCC</p>}
-                {line.lineType === 'CUSTOM' && <p className="text-warning">Sẽ đặt NCC</p>}
+                <div className="flex h-11 items-center">
+                  {line.lineType === 'STOCK' && shortage === 0 && <p className="text-success">Đủ hàng</p>}
+                  {shortage > 0 && <p className="text-warning">Thiếu {shortage}, sẽ đặt NCC</p>}
+                  {line.lineType === 'CUSTOM' && <p className="text-warning">Sẽ đặt NCC</p>}
+                </div>
+                {line.lineType === 'STOCK' && line.stockQuantity !== null && <p className="font-mono text-muted">Tồn: {line.stockQuantity}</p>}
               </td>
-              <td className="p-3 text-right font-mono">{formatPrice(getCounterLineTotal(line))}</td>
+              <td className="p-3 font-mono">
+                <div className="flex h-11 items-center justify-end whitespace-nowrap">{formatPrice(getCounterLineTotal(line))}</div>
+              </td>
               <td className="whitespace-nowrap p-3">
+                <div className="flex h-11 items-center">
                 <button type="button" onClick={() => removeLine(line.key)} className="notch-sm px-2 py-1 font-semibold text-danger hover:bg-danger/10">
                   Xóa
                 </button>
+                </div>
               </td>
             </tr>
           )

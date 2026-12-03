@@ -212,7 +212,7 @@ export default function AdminQuoteFormPage() {
     setDirty(true)
   }
 
-  function addProductLine(product: AdminProductItem) {
+  function addProductLine(product: AdminProductItem, quantity: string) {
     const newLine: QuoteFormLine = {
       key: nextKey,
       lineType: 'STOCK',
@@ -220,7 +220,7 @@ export default function AdminQuoteFormPage() {
       sku: product.sku,
       name: product.name,
       spec: '',
-      quantity: '1',
+      quantity: quantity,
       unitPrice: '',
       basePrice: product.price,
       warrantyMonths: '',
