@@ -73,22 +73,41 @@ function findMenuItem(items: AdminMenuItem[], path: string): AdminMenuItem | nul
   return null
 }
 
+const SALE_GROUPS: GroupDefinition[] = [
+  { title: 'Tổng quan', paths: ['/admin/todo'] },
+  { title: 'Bán hàng', paths: ['/admin/orders/new', '/admin/orders', '/admin/quotes', '/admin/pc-builder', '/admin/vouchers'] },
+  { title: 'Khách hàng', paths: ['/admin/customers', '/admin/messages', '/admin/reviews', '/admin/warranties'] },
+  { title: 'Thu chi', paths: ['/admin/receipts', '/admin/shifts'] },
+  { title: 'Kho hàng', paths: ['/admin/products', '/admin/stock-receipts', '/admin/procurements', '/admin/suppliers'] },
+  { title: 'Kỹ thuật', paths: ['/admin/assembly'] },
+]
+
+const TECHNICIAN_GROUPS: GroupDefinition[] = [{ title: 'Kỹ thuật', paths: ['/admin/assembly', '/admin/warranties'] }]
+
+function getGroupDefinitions(role: string): GroupDefinition[] {
+  if (role === 'SALE') {
+    return SALE_GROUPS
+  }
+  if (role === 'TECHNICIAN') {
+    return TECHNICIAN_GROUPS
+  }
+  return ADMIN_GROUPS
+}
+
 export function getMenuGroupsForRole(role: string): AdminMenuGroup[] {
   const items = getMenuForRole(role)
-  if (role !== 'ADMIN') {
-    return [{ title: '', items: items }]
-  }
+  const definitions = getGroupDefinitions(role)
   const groups: AdminMenuGroup[] = []
-  for (let i = 0; i < ADMIN_GROUPS.length; i++) {
+  for (let i = 0; i < definitions.length; i++) {
     const groupItems: AdminMenuItem[] = []
-    for (let j = 0; j < ADMIN_GROUPS[i].paths.length; j++) {
-      const item = findMenuItem(items, ADMIN_GROUPS[i].paths[j])
+    for (let j = 0; j < definitions[i].paths.length; j++) {
+      const item = findMenuItem(items, definitions[i].paths[j])
       if (item !== null) {
         groupItems.push(item)
       }
     }
     if (groupItems.length > 0) {
-      groups.push({ title: ADMIN_GROUPS[i].title, items: groupItems })
+      groups.push({ title: definitions[i].title, items: groupItems })
     }
   }
   return groups
