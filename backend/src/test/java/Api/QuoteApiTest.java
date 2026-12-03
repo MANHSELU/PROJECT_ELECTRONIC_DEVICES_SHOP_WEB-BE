@@ -122,14 +122,15 @@ class QuoteApiTest extends ApiTestBase {
 
         assertEquals(0, quote.get("subtotal").decimalValue().compareTo(new java.math.BigDecimal("30585000")));
 
-        JsonNode second = createQuote(admin, quoteJson(null, customLine()));
+        Users otherSale = createUser("sale2@test.com", Users.Role.SALE);
+        JsonNode second = createQuote(otherSale, quoteJson(null, customLine()));
         assertEquals("BG" + today + "-0002", second.get("quoteCode").asText());
 
         get("/api/admin/quotes?status=DRAFT&keyword=0987654321&page=0&size=10", sale)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.items[0].quoteCode").value("BG" + today + "-0002"))
-                .andExpect(jsonPath("$.items[0].createdBy").value("User admin@test.com"))
+                .andExpect(jsonPath("$.items[0].createdBy").value("User sale2@test.com"))
                 .andExpect(jsonPath("$.items[1].customerName").value("Tran Van B"));
 
         get("/api/admin/quotes/" + quote.get("id").asInt(), admin)

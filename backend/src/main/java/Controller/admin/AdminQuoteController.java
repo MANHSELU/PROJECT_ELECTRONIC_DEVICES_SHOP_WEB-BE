@@ -31,22 +31,26 @@ public class AdminQuoteController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<QuoteDTO> createQuote(Authentication authentication, @RequestBody QuoteRequestDTO request) {
         String email = (String) authentication.getPrincipal();
         return ResponseEntity.status(201).body(quoteService.createQuote(email, request));
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<QuoteDTO> updateQuote(@PathVariable int id, @RequestBody QuoteRequestDTO request) {
         return ResponseEntity.ok(quoteService.updateQuote(id, request));
     }
 
     @PostMapping("/{id}/send")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<QuoteDTO> sendQuote(@PathVariable int id) {
         return ResponseEntity.ok(quoteService.sendQuote(id));
     }
 
     @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<QuoteDTO> cancelQuote(@PathVariable int id) {
         return ResponseEntity.ok(quoteService.cancelQuote(id));
     }
