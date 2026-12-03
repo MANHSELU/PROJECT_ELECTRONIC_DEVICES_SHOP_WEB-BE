@@ -7,6 +7,7 @@ import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import ButtonLink from '../../components/ButtonLink'
 import Price from '../../components/Price'
+import ProductThumb from '../../components/ProductThumb'
 import StaffOrderEditForm from '../../components/admin/StaffOrderEditForm'
 import StatusBadge, { getStatusLabel } from '../../components/admin/StatusBadge'
 import { useAuth } from '../../context/AuthContext'
@@ -383,11 +384,16 @@ export default function AdminOrderDetailPage() {
                 return (
                   <tr key={item.orderDetailId ? item.orderDetailId : index} className="row-glow border-b border-line even:bg-soft/40">
                     <td className="px-2 py-2">
-                      {itemName}
-                      {item.lineType === 'CUSTOM' && (
-                        <span className="notch-sm ml-2 border border-line-strong bg-soft px-1.5 py-0.5 text-xs text-accent">Gõ tay</span>
-                      )}
-                      {item.spec && <p className="whitespace-pre-line text-xs text-muted">{item.spec}</p>}
+                      <div className="flex items-center gap-3">
+                        <ProductThumb url={item.imageUrl} alt="" size={48} />
+                        <div className="min-w-0">
+                          {itemName}
+                          {item.lineType === 'CUSTOM' && (
+                            <span className="notch-sm ml-2 border border-line-strong bg-soft px-1.5 py-0.5 text-xs text-accent">Gõ tay</span>
+                          )}
+                          {item.spec && <p className="whitespace-pre-line text-xs text-muted">{item.spec}</p>}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-2 py-2">
                       {fulfillmentLabel(item.fulfillment) !== '' && (

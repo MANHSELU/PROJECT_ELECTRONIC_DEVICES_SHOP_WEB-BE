@@ -15,6 +15,7 @@ export interface OrderItem {
   fulfillment?: 'RESERVED' | 'TO_ORDER' | 'ARRIVED' | null
   name?: string | null
   spec?: string | null
+  imageUrl?: string | null
 }
 
 export interface OrderHistory {

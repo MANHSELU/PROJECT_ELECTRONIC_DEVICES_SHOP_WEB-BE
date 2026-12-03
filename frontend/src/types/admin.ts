@@ -172,6 +172,7 @@ export interface OrderItem {
   fulfillment: OrderFulfillment | null
   name: string | null
   spec: string | null
+  imageUrl: string | null
 }
 
 export interface OrderHistory {

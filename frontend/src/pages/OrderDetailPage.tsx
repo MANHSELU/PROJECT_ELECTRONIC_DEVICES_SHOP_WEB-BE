@@ -7,6 +7,7 @@ import OrderSteps from '../components/OrderSteps'
 import OrderTimeline from '../components/OrderTimeline'
 import OrderWarrantySection from '../components/OrderWarrantySection'
 import Price from '../components/Price'
+import ProductThumb from '../components/ProductThumb'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
 import type { Order, PaymentInfo } from '../types/order'
@@ -135,16 +136,17 @@ export default function OrderDetailPage() {
 
       <section className="mt-6 notch border border-line bg-card p-4">
         <h2 className="mb-2 font-display font-bold uppercase tracking-wide text-heading">Sản phẩm</h2>
-        <ul className="space-y-1 text-sm text-ink">
+        <ul className="space-y-2 text-sm text-ink">
           {order.items.map((item, index) => (
-            <li key={index} className="flex justify-between gap-2">
+            <li key={index} className="flex items-center gap-3">
+              <ProductThumb url={item.imageUrl} alt="" size={48} />
               {item.productId !== null && (
-                <Link to={'/products/' + item.productId} className="hover:text-accent">
+                <Link to={'/products/' + item.productId} className="min-w-0 flex-1 hover:text-accent">
                   {item.name ? item.name : item.productName} <span className="font-mono text-muted">x{item.quantity}</span>
                 </Link>
               )}
               {item.productId === null && (
-                <span>
+                <span className="min-w-0 flex-1">
                   {item.name ? item.name : item.productName} <span className="font-mono text-muted">x{item.quantity}</span>
                 </span>
               )}
