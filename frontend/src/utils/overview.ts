@@ -10,6 +10,8 @@ export const PERIOD_OPTIONS: PeriodOption[] = [
   { value: '30d', label: '30 ngày' },
   { value: 'this_month', label: 'Tháng này' },
   { value: 'last_month', label: 'Tháng trước' },
+  { value: '1y', label: '1 năm' },
+  { value: '5y', label: '5 năm' },
 ]
 
 export function getChangePercent(current: number, previous: number): number | null {

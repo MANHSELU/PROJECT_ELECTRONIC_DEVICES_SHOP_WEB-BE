@@ -44,6 +44,10 @@ function formatShortMoney(value: number): string {
   return String(value)
 }
 
+function formatPointerDate(params: { value: unknown }): string {
+  return new Date(Number(params.value)).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
 function buildOption(data: RevenueByDay[]) {
   const points: [string, number][] = []
   for (let i = 0; i < data.length; i++) {
@@ -83,7 +87,8 @@ function buildOption(data: RevenueByDay[]) {
       type: 'time' as const,
       minInterval: ONE_DAY,
       axisLine: { lineStyle: { color: lineColor } },
-      axisLabel: { hideOverlap: true, color: textColor },
+      axisLabel: { hideOverlap: true, color: textColor, formatter: { year: '{yyyy}', month: 'T{M}', day: '{dd}/{MM}' } },
+      axisPointer: { label: { formatter: formatPointerDate } },
     },
     yAxis: {
       type: 'value' as const,

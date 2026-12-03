@@ -1,6 +1,6 @@
 import type { RevenueByDay, TopProduct } from './admin'
 
-export type OverviewPeriod = '7d' | '30d' | 'this_month' | 'last_month'
+export type OverviewPeriod = '7d' | '30d' | 'this_month' | 'last_month' | '1y' | '5y'
 
 export interface OverviewKpis {
   revenue: number
