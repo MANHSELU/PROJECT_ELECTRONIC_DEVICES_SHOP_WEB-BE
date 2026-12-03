@@ -97,12 +97,10 @@ function buildOption(data: RevenueByDay[]) {
       {
         name: 'Doanh thu',
         type: 'line' as const,
-        smooth: true,
-        smoothMonotone: 'x' as const,
         symbol: 'none',
         lineStyle: { color: accentColor, width: 2 },
         itemStyle: { color: accentColor },
-        areaStyle: { color: readColor('--color-accent', 0.28) },
+        areaStyle: { color: readColor('--color-accent', 0.55) },
         data: points,
       },
     ],
