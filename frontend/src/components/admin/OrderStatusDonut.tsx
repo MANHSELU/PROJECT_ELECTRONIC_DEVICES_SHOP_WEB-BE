@@ -36,7 +36,12 @@ function buildSlices(data: Record<string, number>): DonutSlice[] {
   return slices
 }
 
-export default function OrderStatusDonut({ data }: { data: Record<string, number> }) {
+interface OrderStatusDonutProps {
+  data: Record<string, number>
+  stacked?: boolean
+}
+
+export default function OrderStatusDonut({ data, stacked = false }: OrderStatusDonutProps) {
   const [hovered, setHovered] = useState<number>(-1)
   const slices = buildSlices(data)
 
@@ -100,9 +105,16 @@ export default function OrderStatusDonut({ data }: { data: Record<string, number
     centerSubtitle = slice.label + ' · ' + formatPercent((slice.count / total) * 100)
   }
 
+  let boxClass = 'flex flex-col items-center gap-4 sm:flex-row sm:items-start'
+  let chartClass = 'h-48 w-48 shrink-0'
+  if (stacked) {
+    boxClass = 'flex flex-1 flex-col items-center justify-center gap-6'
+    chartClass = 'aspect-square w-full max-w-sm'
+  }
+
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-      <svg viewBox={'0 0 ' + size + ' ' + size} className="h-48 w-48 shrink-0" role="img" aria-label={'Đơn hàng theo trạng thái, tổng ' + total + ' đơn'}>
+    <div className={boxClass}>
+      <svg viewBox={'0 0 ' + size + ' ' + size} className={chartClass} role="img" aria-label={'Đơn hàng theo trạng thái, tổng ' + total + ' đơn'}>
         {arcs}
         <text x={center} y={center - 2} textAnchor="middle" fontSize="26" fontWeight="bold" className="fill-heading font-mono">
           {centerTitle}
