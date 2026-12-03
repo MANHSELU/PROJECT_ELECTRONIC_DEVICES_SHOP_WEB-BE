@@ -6,7 +6,7 @@ import UnreadMessagesBadge from '../UnreadMessagesBadge'
 import ThemeToggle from '../ThemeToggle'
 import { getMenuGroupsForRole, isMenuItemActive } from '../../config/adminMenu'
 import type { AdminMenuGroup } from '../../config/adminMenu'
-import { getRoleLabel } from '../../utils/roles'
+import { canDoSales, getRoleLabel } from '../../utils/roles'
 import ShiftStatusChip from './ShiftStatusChip'
 
 function getLinkClass(isActive: boolean): string {
@@ -27,7 +27,7 @@ export default function AdminLayout() {
   let roleLabel = ''
   let showShiftChip = false
   if (user !== null) {
-    showShiftChip = user.role === 'ADMIN' || user.role === 'SALE'
+    showShiftChip = canDoSales(user.role)
     groups = getMenuGroupsForRole(user.role)
     roleLabel = getRoleLabel(user.role)
   }

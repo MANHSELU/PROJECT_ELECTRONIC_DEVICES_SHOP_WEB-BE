@@ -13,6 +13,10 @@ export function hasRole(role: string, allowed: string[]): boolean {
   return false
 }
 
+export function canDoSales(role: string): boolean {
+  return role === 'SALE'
+}
+
 export function getRoleLabel(role: string): string {
   if (role === 'ADMIN') {
     return 'Quản trị viên'

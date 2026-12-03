@@ -16,9 +16,9 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin/customers', label: 'Khách hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/receipts', label: 'Phiếu thu', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/shifts', label: 'Chốt ca', roles: ['ADMIN', 'SALE'], ready: true, end: false },
-  { to: '/admin/orders/new', label: 'Lên đơn tại quầy', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/orders/new', label: 'Lên đơn tại quầy', roles: ['SALE'], ready: true, end: false },
   { to: '/admin/quotes', label: 'Báo giá', roles: ['ADMIN', 'SALE'], ready: true, end: false },
-  { to: '/admin/pc-builder', label: 'Build PC', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/pc-builder', label: 'Build PC', roles: ['SALE'], ready: true, end: false },
   { to: '/admin/procurements', label: 'Đặt hàng nhà cung cấp', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/assembly', label: 'Lắp ráp máy', roles: ['ADMIN', 'SALE', 'TECHNICIAN'], ready: true, end: false },
   { to: '/admin/warranties', label: 'Bảo hành', roles: ['ADMIN', 'SALE', 'TECHNICIAN'], ready: true, end: false },
@@ -56,7 +56,7 @@ interface GroupDefinition {
 
 const ADMIN_GROUPS: GroupDefinition[] = [
   { title: 'Tổng quan', paths: ['/admin', '/admin/todo'] },
-  { title: 'Bán hàng', paths: ['/admin/orders/new', '/admin/orders', '/admin/quotes', '/admin/pc-builder', '/admin/vouchers'] },
+  { title: 'Bán hàng', paths: ['/admin/orders', '/admin/quotes', '/admin/vouchers'] },
   { title: 'Khách hàng', paths: ['/admin/customers', '/admin/messages', '/admin/reviews', '/admin/warranties'] },
   { title: 'Thu chi', paths: ['/admin/receipts', '/admin/shifts'] },
   { title: 'Kho hàng', paths: ['/admin/products', '/admin/categories', '/admin/stock-receipts', '/admin/procurements', '/admin/suppliers'] },

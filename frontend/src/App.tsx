@@ -128,7 +128,7 @@ export default function App() {
         <Route path="products/:id/edit" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminProductFormPage /></RequireRole>} />
         <Route path="categories" element={<RequireRole roles={['ADMIN']}><AdminCategoriesPage /></RequireRole>} />
         <Route path="orders" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminOrdersPage /></RequireRole>} />
-        <Route path="orders/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminCounterOrderFormPage /></RequireRole>} />
+        <Route path="orders/new" element={<RequireRole roles={['SALE']}><AdminCounterOrderFormPage /></RequireRole>} />
         <Route path="orders/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminOrderDetailPage /></RequireRole>} />
         <Route path="customers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminCustomersPage /></RequireRole>} />
         <Route path="customers/:key" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminCustomerProfilePage /></RequireRole>} />
@@ -142,9 +142,9 @@ export default function App() {
         <Route path="settings" element={<RequireRole roles={['ADMIN']}><AdminSettingsPage /></RequireRole>} />
         <Route path="suppliers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminSuppliersPage /></RequireRole>} />
         <Route path="quotes" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuotesPage /></RequireRole>} />
-        <Route path="quotes/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuoteFormPage /></RequireRole>} />
+        <Route path="quotes/new" element={<RequireRole roles={['SALE']}><AdminQuoteFormPage /></RequireRole>} />
         <Route path="quotes/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminQuoteFormPage /></RequireRole>} />
-        <Route path="pc-builder" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminPcBuilderPage /></RequireRole>} />
+        <Route path="pc-builder" element={<RequireRole roles={['SALE']}><AdminPcBuilderPage /></RequireRole>} />
         <Route path="stock-receipts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptsPage /></RequireRole>} />
         <Route path="stock-receipts/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
         <Route path="stock-receipts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminStockReceiptFormPage /></RequireRole>} />
@@ -152,7 +152,7 @@ export default function App() {
         <Route path="shifts" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminShiftsPage /></RequireRole>} />
         <Route path="shifts/:id" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminShiftDetailPage /></RequireRole>} />
         <Route path="warranties" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminWarrantiesPage /></RequireRole>} />
-        <Route path="warranties/new" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminWarrantyFormPage /></RequireRole>} />
+        <Route path="warranties/new" element={<RequireRole roles={['SALE']}><AdminWarrantyFormPage /></RequireRole>} />
         <Route path="warranties/:id" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminWarrantyDetailPage /></RequireRole>} />
       </Route>
       <Route path="/admin/orders/:id/invoice" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><OrderInvoicePage /></RequireRole></RequireAdmin>} />
