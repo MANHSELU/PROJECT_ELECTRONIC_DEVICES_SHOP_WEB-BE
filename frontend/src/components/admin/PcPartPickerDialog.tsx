@@ -3,6 +3,7 @@ import { getPcParts } from '../../api/pcBuilder'
 import type { PcPart } from '../../types/pcBuilder'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
+import ProductThumb from '../ProductThumb'
 
 interface PcPartPickerDialogProps {
   slot: string
@@ -124,9 +125,10 @@ export default function PcPartPickerDialog({ slot, slotLabel, selectedIds, onPic
                 key={part.productId}
                 type="button"
                 onClick={() => onPick(part)}
-                className="flex w-full items-start justify-between gap-3 border-b border-line px-3 py-2 text-left text-sm hover:bg-soft"
+                className="flex w-full items-start gap-3 border-b border-line px-3 py-2 text-left text-sm hover:bg-soft"
               >
-                <span className="min-w-0">
+                <ProductThumb url={part.imageUrl} alt={part.name} size={80} />
+                <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-heading">{part.name}</span>
                   <span className="block font-mono text-xs text-muted">{part.sku}</span>
                   <span className="block text-xs text-muted">{getAttributeText(part)}</span>
