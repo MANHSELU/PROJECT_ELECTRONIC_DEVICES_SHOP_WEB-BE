@@ -4,6 +4,7 @@ import { getAdminOrder } from '../../api/admin'
 import { createOrderReceipt, getOrderReceipts, markOrderPaid } from '../../api/cashReceipts'
 import Button from '../Button'
 import Price from '../Price'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import type { OrderDetail } from '../../types/admin'
 import type { PaymentReceipt, ReceiptRequest } from '../../types/cash'
@@ -11,6 +12,7 @@ import { getReceiptAmountClass, getReceiptMethodLabel, getReceiptTypeLabel, getS
 import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
+import { canDoSales } from '../../utils/roles'
 import ReceiptDialog from './ReceiptDialog'
 import type { ReceiptDialogMode } from './ReceiptDialog'
 
@@ -32,6 +34,8 @@ function sumReceiptPaid(receipts: PaymentReceipt[]): number {
 
 export default function OrderPaymentSection({ order, onOrderChanged, onReceiptsLoaded }: OrderPaymentSectionProps) {
   const { showToast } = useToast()
+  const { user } = useAuth()
+  const canSell = user !== null && canDoSales(user.role)
   const [receipts, setReceipts] = useState<PaymentReceipt[]>([])
   const [dialogMode, setDialogMode] = useState<ReceiptDialogMode | null>(null)
   const [saving, setSaving] = useState<boolean>(false)
@@ -103,9 +107,9 @@ export default function OrderPaymentSection({ order, onOrderChanged, onReceiptsL
   }
   const receiptPaid = sumReceiptPaid(receipts)
   const isCancelled = order.status === 'CANCELLED'
-  const canCollect = !isCancelled && remaining > 0
-  const canRefund = receiptPaid > 0
-  const canMarkPaid = !isCancelled && order.paymentStatus !== 'PAID'
+  const canCollect = canSell && !isCancelled && remaining > 0
+  const canRefund = canSell && receiptPaid > 0
+  const canMarkPaid = canSell && !isCancelled && order.paymentStatus !== 'PAID'
 
   let dialogDefault = remaining
   let dialogMax = remaining
