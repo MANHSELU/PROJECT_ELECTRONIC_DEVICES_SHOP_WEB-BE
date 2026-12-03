@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 import type { WarrantySummary } from '../../types/warranty'
 import { formatDateTime, formatDay } from '../../utils/formatDate'
 import { getErrorText } from '../../utils/errors'
+import { canDoSales } from '../../utils/roles'
 import {
   WARRANTY_STATUSES,
   getWarrantyBadgeClass,
@@ -51,7 +52,7 @@ export default function AdminWarrantiesPage() {
   const [filterVersion, setFilterVersion] = useState<number>(0)
 
   let canCreate = false
-  if (user !== null && (user.role === 'ADMIN' || user.role === 'SALE')) {
+  if (user !== null && canDoSales(user.role)) {
     canCreate = true
   }
 

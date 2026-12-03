@@ -75,6 +75,9 @@ export function getWarrantyBadgeClass(inWarranty: boolean | null): string {
 }
 
 export function getNextWarrantyStatuses(status: string, role: string): string[] {
+  if (role === 'ADMIN') {
+    return []
+  }
   const isTechnician = role === 'TECHNICIAN'
   if (status === 'RECEIVED') {
     if (isTechnician) {

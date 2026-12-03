@@ -14,6 +14,7 @@ import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 import { formatSignedPrice } from '../../utils/cashLabels'
+import { canDoSales } from '../../utils/roles'
 
 const PAGE_SIZE = 20
 
@@ -30,6 +31,7 @@ function getDifferenceClass(shift: CashShift): string {
 export default function AdminShiftsPage() {
   const { user } = useAuth()
   const isAdmin = user !== null && user.role === 'ADMIN'
+  const canSell = user !== null && canDoSales(user.role)
   const [shifts, setShifts] = useState<CashShift[]>([])
   const [staffOptions, setStaffOptions] = useState<StaffOption[]>([])
   const [page, setPage] = useState<number>(0)
@@ -82,7 +84,7 @@ export default function AdminShiftsPage() {
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Chốt ca</h1>
 
-      <CurrentShiftCard onChanged={() => setVersion(version + 1)} />
+      {canSell && <CurrentShiftCard onChanged={() => setVersion(version + 1)} />}
 
       <section className="notch border border-line bg-card p-4">
         <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Lịch sử ca</h2>
