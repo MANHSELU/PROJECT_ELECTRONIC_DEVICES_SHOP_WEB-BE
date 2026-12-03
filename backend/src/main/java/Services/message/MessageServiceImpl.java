@@ -135,7 +135,11 @@ public class MessageServiceImpl implements MessageService {
         List<Messages> messages = messagesRepository.findConversation(memberId);
         List<MessageDTO> result = new ArrayList<>();
         for (Messages message : messages) {
-            result.add(messageMapper.toDTO(message, viewerId));
+            MessageDTO dto = messageMapper.toDTO(message, viewerId);
+            boolean sentByMember = message.getSender().getUser_id() == memberId;
+            boolean viewedByMember = viewerId == memberId;
+            dto.setFromMe(sentByMember == viewedByMember);
+            result.add(dto);
         }
         return result;
     }
