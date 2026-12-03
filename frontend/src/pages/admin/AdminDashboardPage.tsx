@@ -10,7 +10,7 @@ import TopProductsChart from '../../components/admin/TopProductsChart'
 import type { Dashboard } from '../../types/admin'
 import { formatPrice } from '../../utils/formatPrice'
 
-const RANGES: number[] = [7, 30, 90, 365]
+const RANGES: number[] = [7, 30, 90, 365, 1825]
 
 interface KpiCardProps {
   label: string
@@ -34,8 +34,15 @@ function KpiCard({ label, value, isPrice }: KpiCardProps) {
   )
 }
 
+function getRangeLabel(days: number): string {
+  if (days === 1825) {
+    return '5 năm'
+  }
+  return days + ' ngày'
+}
+
 export default function AdminDashboardPage() {
-  const [days, setDays] = useState<number>(30)
+  const [days, setDays] = useState<number>(1825)
   const [data, setData] = useState<Dashboard | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
@@ -68,7 +75,7 @@ export default function AdminDashboardPage() {
               className={days === value ? '!bg-accent !text-on-fill' : ''}
               onClick={() => setDays(value)}
             >
-              {value} ngày
+              {getRangeLabel(value)}
             </Button>
           ))}
         </div>
@@ -91,11 +98,10 @@ export default function AdminDashboardPage() {
             <KpiCard label="Tổng doanh thu" value={data.totals.totalRevenue} isPrice={true} />
             <KpiCard label="Tổng số đơn" value={data.totals.totalOrders} isPrice={false} />
             <KpiCard label="Tổng khách hàng" value={data.totals.totalCustomers} isPrice={false} />
-            <KpiCard label={'Khách mới (' + days + ' ngày)'} value={data.totals.newCustomersInRange} isPrice={false} />
+            <KpiCard label={'Khách mới (' + getRangeLabel(days) + ')'} value={data.totals.newCustomersInRange} isPrice={false} />
           </div>
 
           <section className="mt-6 notch border border-line bg-card p-4">
-            <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Doanh thu theo ngày</h2>
             <RevenueChart data={data.revenueByDay} />
           </section>
 
