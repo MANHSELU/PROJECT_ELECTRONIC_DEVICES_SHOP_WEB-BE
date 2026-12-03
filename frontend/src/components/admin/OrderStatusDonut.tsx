@@ -57,7 +57,10 @@ export default function OrderStatusDonut({ data, stacked = false }: OrderStatusD
   const size = 180
   const center = size / 2
   const radius = 64
-  const strokeWidth = 26
+  let strokeWidth = 26
+  if (stacked) {
+    strokeWidth = 14
+  }
   const circumference = 2 * Math.PI * radius
 
   const arcs = []
@@ -109,21 +112,21 @@ export default function OrderStatusDonut({ data, stacked = false }: OrderStatusD
   let chartClass = 'h-48 w-48 shrink-0'
   if (stacked) {
     boxClass = 'flex flex-1 flex-col items-center justify-center gap-6'
-    chartClass = 'aspect-square w-full max-w-sm'
+    chartClass = 'h-56 w-56 shrink-0'
   }
 
   return (
     <div className={boxClass}>
       <svg viewBox={'0 0 ' + size + ' ' + size} className={chartClass} role="img" aria-label={'Đơn hàng theo trạng thái, tổng ' + total + ' đơn'}>
         {arcs}
-        <text x={center} y={center - 2} textAnchor="middle" fontSize="26" fontWeight="bold" className="fill-heading font-mono">
+        <text x={center} y={center - 2} textAnchor="middle" fontSize={stacked ? 22 : 26} fontWeight="bold" className="fill-heading font-mono">
           {centerTitle}
         </text>
         <text x={center} y={center + 18} textAnchor="middle" fontSize="10" className="fill-muted">
           {centerSubtitle}
         </text>
       </svg>
-      <ul className="w-full space-y-1 text-sm">
+      <ul className={stacked ? 'w-full max-w-xs space-y-1 text-sm' : 'w-full space-y-1 text-sm'}>
         {slices.map((slice, index) => (
           <li
             key={slice.status}
