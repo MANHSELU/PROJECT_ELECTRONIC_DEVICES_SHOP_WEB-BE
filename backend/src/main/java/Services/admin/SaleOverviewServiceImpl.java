@@ -38,6 +38,8 @@ public class SaleOverviewServiceImpl implements SaleOverviewService {
 
     private static final int TOP_PRODUCT_LIMIT = 5;
     private static final int FOLLOW_UP_LIMIT = 10;
+    private static final String PERIOD_ONE_YEAR = "1y";
+    private static final String PERIOD_FIVE_YEARS = "5y";
 
     @Autowired
     private SaleOverviewRepository saleOverviewRepository;
@@ -100,6 +102,9 @@ public class SaleOverviewServiceImpl implements SaleOverviewService {
         if (PERIOD_7_DAYS.equals(period) || PERIOD_30_DAYS.equals(period)) {
             return true;
         }
+        if (PERIOD_ONE_YEAR.equals(period) || PERIOD_FIVE_YEARS.equals(period)) {
+            return true;
+        }
         return PERIOD_THIS_MONTH.equals(period) || PERIOD_LAST_MONTH.equals(period);
     }
 
@@ -136,6 +141,12 @@ public class SaleOverviewServiceImpl implements SaleOverviewService {
         }
         if (PERIOD_30_DAYS.equals(period)) {
             return today.minusDays(29);
+        }
+        if (PERIOD_ONE_YEAR.equals(period)) {
+            return today.minusDays(364);
+        }
+        if (PERIOD_FIVE_YEARS.equals(period)) {
+            return today.minusDays(1824);
         }
         if (PERIOD_THIS_MONTH.equals(period)) {
             return today.withDayOfMonth(1);

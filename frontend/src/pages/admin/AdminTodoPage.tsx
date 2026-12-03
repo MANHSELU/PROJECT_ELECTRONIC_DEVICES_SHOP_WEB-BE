@@ -55,7 +55,7 @@ export default function AdminTodoPage() {
 
   const [counts, setCounts] = useState<TodoCounts | null>(null)
   const [todoError, setTodoError] = useState<string>('')
-  const [period, setPeriod] = useState<OverviewPeriod>('30d')
+  const [period, setPeriod] = useState<OverviewPeriod>('5y')
   const [staffId, setStaffId] = useState<number | null>(null)
   const [overview, setOverview] = useState<SaleOverview | null>(null)
   const [staffOptions, setStaffOptions] = useState<StaffOption[]>([])
