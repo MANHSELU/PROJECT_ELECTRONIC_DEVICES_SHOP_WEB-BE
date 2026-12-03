@@ -11,7 +11,7 @@ export interface AdminMenuItem {
 
 export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin', label: 'Thống kê cửa hàng', roles: ['ADMIN'], ready: true, end: true },
-  { to: '/admin/todo', label: 'Tổng quan', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/todo', label: 'Tổng quan', roles: ['SALE'], ready: true, end: false },
   { to: '/admin/orders', label: 'Đơn hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/customers', label: 'Khách hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/receipts', label: 'Phiếu thu', roles: ['ADMIN', 'SALE'], ready: true, end: false },
@@ -55,7 +55,7 @@ interface GroupDefinition {
 }
 
 const ADMIN_GROUPS: GroupDefinition[] = [
-  { title: 'Tổng quan', paths: ['/admin', '/admin/todo'] },
+  { title: 'Tổng quan', paths: ['/admin'] },
   { title: 'Bán hàng', paths: ['/admin/orders', '/admin/quotes', '/admin/vouchers'] },
   { title: 'Khách hàng', paths: ['/admin/customers', '/admin/messages', '/admin/reviews', '/admin/warranties'] },
   { title: 'Thu chi', paths: ['/admin/receipts', '/admin/shifts'] },
