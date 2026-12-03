@@ -174,12 +174,14 @@ export default function AdminAssemblyBoardPage() {
       {!loading && (
         <div className="grid gap-4 lg:grid-cols-3">
           {columns.map((column) => (
-            <section key={column.status} className="notch border border-line bg-soft/40 p-3">
+            <section key={column.status} className="notch flex min-h-[70vh] flex-col border border-line bg-soft/40 p-3">
               <h2 className="mb-3 flex items-center justify-between font-display font-semibold uppercase tracking-wide text-heading">
                 {column.title}
                 <span className="notch-sm border border-line-strong px-2 font-mono text-xs text-muted">{column.jobs.length}</span>
               </h2>
-              {column.jobs.length === 0 && <p className="text-sm text-muted">Không có việc.</p>}
+              {column.jobs.length === 0 && (
+                <p className="flex flex-1 items-center justify-center border border-dashed border-line text-sm text-muted">Không có việc.</p>
+              )}
               <div className="space-y-3">
                 {column.jobs.map((job) => (
                   <AssemblyJobCard

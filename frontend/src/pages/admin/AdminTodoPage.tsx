@@ -124,7 +124,7 @@ export default function AdminTodoPage() {
         <h2 id="todo-heading" className={SECTION_TITLE_CLASS}>Việc cần làm</h2>
         {todoError !== '' && <Alert type="error" text={todoError} />}
         {counts === null && todoError === '' && <p className="text-muted">Đang tải...</p>}
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {cards.map((card) => (
             <Link key={card.title} to={card.to} className="notch block border border-line bg-card p-5 transition-colors hover:border-cyan-400/60">
               <p className="font-display text-sm font-semibold uppercase tracking-wide text-muted">{card.title}</p>
@@ -209,16 +209,18 @@ export default function AdminTodoPage() {
               <RevenueChart data={overview.revenueByDay} hideWhenEmpty={true} />
             </section>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <section className={SECTION_CLASS}>
-                <h2 className={SECTION_TITLE_CLASS}>Đơn hàng theo trạng thái</h2>
-                <OrderStatusDonut data={overview.ordersByStatus} />
-              </section>
-              <section className={SECTION_CLASS}>
-                <h2 className={SECTION_TITLE_CLASS}>Top 5 sản phẩm bán chạy</h2>
-                <TopProductsChart data={overview.topProducts} />
-              </section>
-            </div>
+            <section className={SECTION_CLASS + ' mt-6'}>
+              <div className="grid gap-8 lg:grid-cols-2">
+                <div className="flex flex-col">
+                  <h2 className={SECTION_TITLE_CLASS}>Đơn hàng theo trạng thái</h2>
+                  <OrderStatusDonut data={overview.ordersByStatus} stacked={true} />
+                </div>
+                <div className="border-t border-line pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                  <h2 className={SECTION_TITLE_CLASS}>Top 5 sản phẩm bán chạy</h2>
+                  <TopProductsChart data={overview.topProducts} />
+                </div>
+              </div>
+            </section>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-3">
               <section className={SECTION_CLASS}>
