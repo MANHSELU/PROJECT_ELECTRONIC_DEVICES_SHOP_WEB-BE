@@ -8,6 +8,8 @@ import { getCurrentTheme } from '../../utils/theme'
 import type { Theme } from '../../utils/theme'
 import type { RevenueByDay } from '../../types/admin'
 
+const ONE_DAY = 24 * 3600 * 1000
+
 echarts.use([LineChart, DataZoomComponent, GridComponent, ToolboxComponent, TooltipComponent, CanvasRenderer])
 
 interface RevenueChartProps {
@@ -76,17 +78,20 @@ function buildOption(data: RevenueByDay[]) {
     },
     xAxis: {
       type: 'time' as const,
+      minInterval: ONE_DAY,
       axisLine: { lineStyle: { color: lineColor } },
       axisLabel: { color: textColor, hideOverlap: true, formatter: '{dd}/{MM}' },
     },
     yAxis: {
       type: 'value' as const,
+      name: 'Doanh thu (đ)',
+      nameTextStyle: { color: textColor },
       splitLine: { lineStyle: { color: lineColor } },
       axisLabel: { color: textColor, formatter: formatShortMoney },
     },
     dataZoom: [
-      { type: 'inside' as const, start: 0, end: 100 },
-      { type: 'slider' as const, start: 0, end: 100, textStyle: { color: textColor }, borderColor: lineColor },
+      { type: 'inside' as const, start: 0, end: 100, minValueSpan: 6 * ONE_DAY },
+      { type: 'slider' as const, start: 0, end: 100, minValueSpan: 6 * ONE_DAY, textStyle: { color: textColor }, borderColor: lineColor },
     ],
     series: [
       {
