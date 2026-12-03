@@ -144,6 +144,17 @@ class QuoteApiTest extends ApiTestBase {
     }
 
     @Test
+    void stockLineTakesWarrantyFromProduct() throws Exception {
+        cpu.setWarrantyMonths(24);
+        productRepository.save(cpu);
+        String line = "{\"lineType\":\"STOCK\",\"productId\":" + cpu.getProduct_id() + ",\"quantity\":1}";
+
+        JsonNode quote = createQuote(sale, quoteJson(null, line));
+
+        assertEquals(24, quote.get("lines").get(0).get("warrantyMonths").asInt());
+    }
+
+    @Test
     void quoteDoesNotTouchStock() throws Exception {
         JsonNode quote = createDefaultQuote();
         int id = quote.get("id").asInt();

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CounterFormLine } from '../../types/counterOrder'
 import { formatPrice } from '../../utils/formatPrice'
-import { getCounterLineTotal, getShortage } from '../../utils/counterLines'
+import { getCounterLineTotal, getShortage, toNumber } from '../../utils/counterLines'
 import ProductThumb from '../ProductThumb'
 
 interface CounterLinesEditorProps {
@@ -113,15 +113,18 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
                 />
               </td>
               <td className="p-3">
-                <input
-                  type="number"
-                  min="0"
-                  className="input-field h-11 w-40 font-mono"
-                  placeholder="Đơn giá *"
-                  aria-label="Đơn giá"
-                  value={line.unitPrice}
-                  onChange={(event) => changeLine(line.key, 'unitPrice', event.target.value)}
-                />
+                {line.lineType === 'STOCK' && <div className="flex h-11 items-center whitespace-nowrap font-mono">{formatPrice(toNumber(line.unitPrice))}</div>}
+                {line.lineType === 'CUSTOM' && (
+                  <input
+                    type="number"
+                    min="0"
+                    className="input-field h-11 w-40 font-mono"
+                    placeholder="Đơn giá *"
+                    aria-label="Đơn giá"
+                    value={line.unitPrice}
+                    onChange={(event) => changeLine(line.key, 'unitPrice', event.target.value)}
+                  />
+                )}
               </td>
               <td className="p-3 text-xs">
                 <div className="flex h-11 items-center">
