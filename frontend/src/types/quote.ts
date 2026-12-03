@@ -18,6 +18,7 @@ export interface QuoteLine {
   note: string | null
   stockQuantity: number | null
   availability: QuoteAvailability
+  imageUrl: string | null
 }
 
 export interface Quote {
@@ -92,6 +93,7 @@ export interface QuoteFormLine {
   warrantyMonths: string
   note: string
   stockQuantity: number | null
+  imageUrl: string | null
 }
 
 export interface PublicQuoteLine {
@@ -105,6 +107,7 @@ export interface PublicQuoteLine {
   warrantyMonths: number | null
   note: string | null
   availability: QuoteAvailability
+  imageUrl: string | null
 }
 
 export interface PublicQuote {

@@ -1,6 +1,7 @@
 import type { CounterFormLine } from '../../types/counterOrder'
 import { formatPrice } from '../../utils/formatPrice'
 import { getCounterLineTotal, getShortage } from '../../utils/counterLines'
+import ProductThumb from '../ProductThumb'
 
 interface CounterLinesEditorProps {
   lines: CounterFormLine[]
@@ -53,27 +54,32 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
           return (
             <tr key={line.key} className="border-t border-line align-top">
               <td className="p-3 font-mono">{index + 1}</td>
-              <td className="min-w-[16rem] p-3">
-                {line.lineType === 'STOCK' && <p className="mb-1 font-mono text-xs text-muted">{line.sku}</p>}
-                {line.lineType === 'CUSTOM' && (
-                  <p className="mb-1 font-display text-xs font-semibold uppercase tracking-wide text-accent">Gõ tay</p>
-                )}
-                <div className="grid gap-2">
-                  <input
-                    className="input-field"
-                    placeholder="Tên món *"
-                    aria-label="Tên món"
-                    value={line.name}
-                    onChange={(event) => changeLine(line.key, 'name', event.target.value)}
-                  />
-                  <textarea
-                    rows={2}
-                    className="input-field text-xs"
-                    placeholder="Thông số (tùy chọn)"
-                    aria-label="Thông số"
-                    value={line.spec}
-                    onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
-                  />
+              <td className="min-w-[20rem] p-3">
+                <div className="flex items-start gap-3">
+                  <ProductThumb url={line.imageUrl} alt={line.name} size={64} />
+                  <div className="min-w-0 flex-1">
+                    {line.lineType === 'STOCK' && <p className="mb-1 font-mono text-xs text-muted">{line.sku}</p>}
+                    {line.lineType === 'CUSTOM' && (
+                      <p className="mb-1 font-display text-xs font-semibold uppercase tracking-wide text-accent">Gõ tay</p>
+                    )}
+                    <div className="grid gap-2">
+                      <input
+                        className="input-field"
+                        placeholder="Tên món *"
+                        aria-label="Tên món"
+                        value={line.name}
+                        onChange={(event) => changeLine(line.key, 'name', event.target.value)}
+                      />
+                      <textarea
+                        rows={2}
+                        className="input-field text-xs"
+                        placeholder="Thông số (tùy chọn)"
+                        aria-label="Thông số"
+                        value={line.spec}
+                        onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
+                      />
+                    </div>
+                  </div>
                 </div>
               </td>
               <td className="p-3">

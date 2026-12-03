@@ -4,6 +4,7 @@ import type { PcBuild } from '../../types/pcBuilder'
 import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
+import ProductThumb from '../ProductThumb'
 
 interface SavedPcBuildsDialogProps {
   onOpen: (build: PcBuild) => void
@@ -76,6 +77,11 @@ export default function SavedPcBuildsDialog({ onOpen, onClose }: SavedPcBuildsDi
           <span className="block text-xs text-muted">
             {build.lines.length} linh kiện · {build.createdByName === null ? '' : build.createdByName + ' · '}
             {formatDateTime(build.createdAt)}
+          </span>
+          <span className="mt-1 flex flex-wrap gap-1">
+            {build.lines.map((line, index) => (
+              <ProductThumb key={index} url={line.imageUrl} alt={line.name} size={32} />
+            ))}
           </span>
         </span>
         <span className="flex items-center gap-2">

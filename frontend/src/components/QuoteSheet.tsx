@@ -3,6 +3,7 @@ import { SHOP_ADDRESS, SHOP_EMAIL, SHOP_HOTLINE, SHOP_NAME_FIRST, SHOP_NAME_SECO
 import type { PublicQuote } from '../types/quote'
 import { formatDateTime } from '../utils/formatDate'
 import { formatPrice } from '../utils/formatPrice'
+import ProductThumb from './ProductThumb'
 
 interface QuoteSheetProps {
   quote: PublicQuote
@@ -67,9 +68,14 @@ export default function QuoteSheet({ quote }: QuoteSheetProps) {
               <tr key={index} className="align-top">
                 <td className="border-b border-line p-2 font-mono">{index + 1}</td>
                 <td className="border-b border-line p-2">
-                  <p className="font-semibold text-heading">{line.name}</p>
-                  {line.spec !== null && line.spec !== '' && <p className="whitespace-pre-line text-xs text-muted">{line.spec}</p>}
-                  {line.note !== null && line.note !== '' && <p className="text-xs italic text-muted">{line.note}</p>}
+                  <div className="flex items-start gap-2">
+                    <ProductThumb url={line.imageUrl} alt={line.name} size={48} />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-heading">{line.name}</p>
+                      {line.spec !== null && line.spec !== '' && <p className="whitespace-pre-line text-xs text-muted">{line.spec}</p>}
+                      {line.note !== null && line.note !== '' && <p className="text-xs italic text-muted">{line.note}</p>}
+                    </div>
+                  </div>
                 </td>
                 <td className="border-b border-line p-2 text-right font-mono">{line.quantity}</td>
                 <td className="border-b border-line p-2 text-right font-mono">{formatPrice(line.unitPrice)}</td>

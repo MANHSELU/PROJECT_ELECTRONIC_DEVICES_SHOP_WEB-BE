@@ -15,6 +15,7 @@ public class OrderDetailDTO {
     private OrderDetail.Fulfillment fulfillment;
     private String name;
     private String spec;
+    private String imageUrl;
 
     public OrderDetailDTO() {
     }
@@ -97,5 +98,13 @@ public class OrderDetailDTO {
 
     public void setSpec(String spec) {
         this.spec = spec;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

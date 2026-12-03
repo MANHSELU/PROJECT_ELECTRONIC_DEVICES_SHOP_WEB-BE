@@ -4,6 +4,7 @@ import { checkPcBuild, createPcBuild, getPcSlots, updatePcBuild } from '../../ap
 import { isMultiSlot } from '../../utils/buildSlots'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
+import ProductThumb from '../../components/ProductThumb'
 import PcPartPickerDialog from '../../components/admin/PcPartPickerDialog'
 import SavedPcBuildsDialog from '../../components/admin/SavedPcBuildsDialog'
 import { useToast } from '../../context/ToastContext'
@@ -128,6 +129,7 @@ export default function AdminPcBuilderPage() {
         price: part.price,
         stock: part.stock,
         quantity: 1,
+        imageUrl: part.imageUrl,
       })
       setNextKey(nextKey + 1)
     }
@@ -179,6 +181,7 @@ export default function AdminPcBuilderPage() {
         price: line.price,
         stock: line.stock,
         quantity: line.quantity,
+        imageUrl: line.imageUrl,
       })
     }
     setParts(loaded)
@@ -354,9 +357,15 @@ export default function AdminPcBuilderPage() {
                 <div key={slot.slot} className="flex flex-wrap items-start gap-3 border-b border-line p-3 last:border-b-0">
                   <div className="w-28 shrink-0 pt-1 font-display text-sm font-semibold uppercase tracking-wide text-heading">{slot.label}</div>
                   <div className="min-w-0 flex-1 space-y-2">
-                    {slotParts.length === 0 && <p className="pt-1 text-sm text-muted">Chưa chọn</p>}
+                    {slotParts.length === 0 && (
+                      <div className="flex items-center gap-3">
+                        <ProductThumb url={null} alt={slot.label} size={64} />
+                        <p className="text-sm text-muted">Chưa chọn</p>
+                      </div>
+                    )}
                     {slotParts.map((part) => (
-                      <div key={part.key} className="flex flex-wrap items-center gap-2 text-sm">
+                      <div key={part.key} className="flex flex-wrap items-center gap-3 text-sm">
+                        <ProductThumb url={part.imageUrl} alt={part.name} size={64} />
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold text-heading">{part.name}</span>
                           <span className="font-mono text-xs text-muted">

@@ -9,6 +9,7 @@ import Model.Order;
 import Model.OrderDetail;
 import Model.OrderStatusHistory;
 import Util.OrderEmailTemplate;
+import Util.ProductImageUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
@@ -151,6 +152,7 @@ public class OrderMapper {
             dto.setProductName(name);
             dto.setName(name);
             dto.setSpec(detail.getSpec());
+            dto.setImageUrl(ProductImageUtil.getFirstImageUrl(detail.getProduct()));
             dto.setLineType(detail.getLineType());
             dto.setFulfillment(detail.getFulfillment());
             dto.setQuantity(detail.getQuantity());

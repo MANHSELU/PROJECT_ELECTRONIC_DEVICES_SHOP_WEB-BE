@@ -5,11 +5,11 @@ import DTO.PcBuildLineDTO;
 import DTO.PcPartDTO;
 import DTO.PcSlotDTO;
 import Model.BuildSlot;
-import Model.Images;
 import Model.PcBuild;
 import Model.PcBuildLine;
 import Model.Products;
 import Services.pcbuild.PcPartInfo;
+import Util.ProductImageUtil;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -33,7 +33,7 @@ public class PcBuildMapper {
         dto.setSku(product.getSku());
         dto.setPrice(part.getPrice());
         dto.setStock(product.getQuantity());
-        dto.setImageUrl(getFirstImageUrl(product));
+        dto.setImageUrl(ProductImageUtil.getFirstImageUrl(product));
         dto.setAttributes(part.getAttributes());
         dto.setCompatible(compatible);
         dto.setReason(reason);
@@ -53,6 +53,7 @@ public class PcBuildMapper {
         dto.setPrice(product.getProduct_price());
         dto.setStock(product.getQuantity());
         dto.setActive(product.isIs_active());
+        dto.setImageUrl(ProductImageUtil.getFirstImageUrl(product));
         return dto;
     }
 
@@ -78,13 +79,5 @@ public class PcBuildMapper {
         }
         dto.setTotal(total);
         return dto;
-    }
-
-    private String getFirstImageUrl(Products product) {
-        List<Images> images = product.getImages();
-        if (images == null || images.isEmpty()) {
-            return null;
-        }
-        return images.get(0).getImg_url();
     }
 }

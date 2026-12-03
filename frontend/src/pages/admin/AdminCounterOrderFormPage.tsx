@@ -45,6 +45,7 @@ function quoteToLines(quote: Quote): CounterFormLine[] {
       quantity: String(line.quantity),
       unitPrice: String(line.unitPrice),
       stockQuantity: line.stockQuantity,
+      imageUrl: line.imageUrl,
     })
   }
   return result
@@ -106,6 +107,7 @@ export default function AdminCounterOrderFormPage() {
             quantity: String(line.quantity),
             unitPrice: String(line.price),
             stockQuantity: line.stock,
+            imageUrl: line.imageUrl,
           })
         }
         setLines(formLines)
@@ -174,6 +176,7 @@ export default function AdminCounterOrderFormPage() {
       quantity: '1',
       unitPrice: String(product.price),
       stockQuantity: product.quantity,
+      imageUrl: product.thumbnail,
     }
     const updated: CounterFormLine[] = []
     for (let i = 0; i < lines.length; i++) {
@@ -195,6 +198,7 @@ export default function AdminCounterOrderFormPage() {
       quantity: '1',
       unitPrice: '',
       stockQuantity: null,
+      imageUrl: null,
     }
     const updated: CounterFormLine[] = []
     for (let i = 0; i < lines.length; i++) {

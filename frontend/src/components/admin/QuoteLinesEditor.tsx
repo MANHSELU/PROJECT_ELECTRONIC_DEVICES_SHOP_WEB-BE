@@ -2,6 +2,7 @@ import { getAvailabilityClass, getAvailabilityLabel } from '../../api/quotes'
 import type { QuoteFormLine } from '../../types/quote'
 import { formatPrice } from '../../utils/formatPrice'
 import { getFormLineAvailability, getFormLineTotal, getFormLineUnitPrice } from '../../utils/quoteLines'
+import ProductThumb from '../ProductThumb'
 
 interface QuoteLinesEditorProps {
   lines: QuoteFormLine[]
@@ -75,43 +76,48 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
           return (
             <tr key={line.key} className="border-t border-line align-top">
               <td className="p-3 font-mono">{index + 1}</td>
-              <td className="min-w-[16rem] p-3">
-                {line.lineType === 'STOCK' && (
-                  <p className="mb-1 font-mono text-xs text-muted">{line.sku}</p>
-                )}
-                {readOnly && (
-                  <div>
-                    <p className="font-semibold text-heading">{line.name}</p>
-                    {line.spec !== '' && <p className="whitespace-pre-line text-xs text-muted">{line.spec}</p>}
-                    {line.note !== '' && <p className="text-xs italic text-muted">{line.note}</p>}
+              <td className="min-w-[20rem] p-3">
+                <div className="flex items-start gap-3">
+                  <ProductThumb url={line.imageUrl} alt={line.name} size={64} />
+                  <div className="min-w-0 flex-1">
+                    {line.lineType === 'STOCK' && (
+                      <p className="mb-1 font-mono text-xs text-muted">{line.sku}</p>
+                    )}
+                    {readOnly && (
+                      <div>
+                        <p className="font-semibold text-heading">{line.name}</p>
+                        {line.spec !== '' && <p className="whitespace-pre-line text-xs text-muted">{line.spec}</p>}
+                        {line.note !== '' && <p className="text-xs italic text-muted">{line.note}</p>}
+                      </div>
+                    )}
+                    {!readOnly && (
+                      <div className="grid gap-2">
+                        <input
+                          className="input-field"
+                          placeholder="Tên sản phẩm *"
+                          aria-label="Tên sản phẩm"
+                          value={line.name}
+                          onChange={(event) => changeLine(line.key, 'name', event.target.value)}
+                        />
+                        <textarea
+                          rows={2}
+                          className="input-field text-xs"
+                          placeholder="Thông số (tùy chọn)"
+                          aria-label="Thông số"
+                          value={line.spec}
+                          onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
+                        />
+                        <input
+                          className="input-field text-xs"
+                          placeholder="Ghi chú dòng (tùy chọn)"
+                          aria-label="Ghi chú dòng"
+                          value={line.note}
+                          onChange={(event) => changeLine(line.key, 'note', event.target.value)}
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
-                {!readOnly && (
-                  <div className="grid gap-2">
-                    <input
-                      className="input-field"
-                      placeholder="Tên sản phẩm *"
-                      aria-label="Tên sản phẩm"
-                      value={line.name}
-                      onChange={(event) => changeLine(line.key, 'name', event.target.value)}
-                    />
-                    <textarea
-                      rows={2}
-                      className="input-field text-xs"
-                      placeholder="Thông số (tùy chọn)"
-                      aria-label="Thông số"
-                      value={line.spec}
-                      onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
-                    />
-                    <input
-                      className="input-field text-xs"
-                      placeholder="Ghi chú dòng (tùy chọn)"
-                      aria-label="Ghi chú dòng"
-                      value={line.note}
-                      onChange={(event) => changeLine(line.key, 'note', event.target.value)}
-                    />
-                  </div>
-                )}
+                </div>
               </td>
               <td className="p-3">
                 {readOnly && <span className="font-mono">{line.quantity}</span>}

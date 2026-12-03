@@ -15,6 +15,7 @@ public class PublicQuoteLineDTO {
     private Integer warrantyMonths;
     private String note;
     private String availability;
+    private String imageUrl;
 
     public PublicQuoteLineDTO() {
     }
@@ -97,5 +98,13 @@ public class PublicQuoteLineDTO {
 
     public void setAvailability(String availability) {
         this.availability = availability;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

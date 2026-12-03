@@ -18,6 +18,7 @@ public class QuoteLineDTO {
     private String note;
     private Integer stockQuantity;
     private String availability;
+    private String imageUrl;
 
     public QuoteLineDTO() {
     }
@@ -124,5 +125,13 @@ public class QuoteLineDTO {
 
     public void setAvailability(String availability) {
         this.availability = availability;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

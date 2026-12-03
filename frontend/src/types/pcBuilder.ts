@@ -45,6 +45,7 @@ export interface PcBuildLine {
   price: number
   stock: number
   active: boolean
+  imageUrl: string | null
 }
 
 export interface PcBuild {
@@ -77,4 +78,5 @@ export interface SelectedPart {
   price: number
   stock: number
   quantity: number
+  imageUrl: string | null
 }
