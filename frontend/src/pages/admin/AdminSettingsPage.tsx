@@ -4,25 +4,16 @@ import { getAdminSettings, updateAdminSettings } from '../../api/settings'
 import Alert from '../../components/Alert'
 import SaveBar from '../../components/admin/settings/SaveBar'
 import SettingsInput from '../../components/admin/settings/SettingsInput'
-import SettingsNav from '../../components/admin/settings/SettingsNav'
-import type { SettingsNavItem } from '../../components/admin/settings/SettingsNav'
 import SettingsSection from '../../components/admin/settings/SettingsSection'
 import { useToast } from '../../context/ToastContext'
 import { getErrorText } from '../../utils/errors'
 import { checkSettingsForm, EMPTY_SETTINGS_FORM, getMoneyPreview, isSameSettings, toSettingsData, toSettingsForm } from '../../utils/settingsForm'
 import type { SettingsForm } from '../../utils/settingsForm'
 
-const SECTIONS: SettingsNavItem[] = [
-  { id: 'shipping', label: 'Vận chuyển' },
-  { id: 'inventory', label: 'Kho hàng' },
-  { id: 'payment', label: 'Chuyển khoản' },
-]
-
 export default function AdminSettingsPage() {
   const { showToast } = useToast()
   const [form, setForm] = useState<SettingsForm>(EMPTY_SETTINGS_FORM)
   const [saved, setSaved] = useState<SettingsForm>(EMPTY_SETTINGS_FORM)
-  const [activeId, setActiveId] = useState<string>('shipping')
   const [loading, setLoading] = useState<boolean>(true)
   const [saving, setSaving] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
@@ -43,14 +34,6 @@ export default function AdminSettingsPage() {
 
   function changeField(field: keyof SettingsForm, value: string) {
     setForm((old) => ({ ...old, [field]: value }))
-  }
-
-  function goToSection(id: string) {
-    setActiveId(id)
-    const section = document.getElementById(id)
-    if (section !== null) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
   }
 
   async function handleSave(event: FormEvent) {
@@ -86,52 +69,44 @@ export default function AdminSettingsPage() {
     <div>
       <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Cài đặt</h1>
       <p className="mb-4 text-sm text-muted">Thiết lập phí vận chuyển, cảnh báo kho và tài khoản nhận tiền của cửa hàng.</p>
-      <div className="grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <SettingsNav items={SECTIONS} activeId={activeId} onSelect={goToSection} />
-        <form onSubmit={handleSave} noValidate className="grid items-start gap-4 xl:grid-cols-2">
-          <div className="space-y-4">
-            <SettingsSection id="shipping" title="Vận chuyển" description="Phí giao hàng tính cho đơn đặt trên website." onFocus={setActiveId}>
-              <SettingsInput
-                id="s-ship"
-                label="Phí vận chuyển"
-                helper="Cộng vào đơn hàng chưa đạt mức miễn phí."
-                type="number"
-                unit="₫"
-                value={form.shippingFee}
-                preview={getMoneyPreview(form.shippingFee)}
-                onChange={(value) => changeField('shippingFee', value)}
-              />
-              <SettingsInput
-                id="s-free"
-                label="Miễn phí vận chuyển từ"
-                helper="Đơn có tiền hàng từ mức này trở lên không mất phí giao."
-                type="number"
-                unit="₫"
-                value={form.freeShipThreshold}
-                preview={getMoneyPreview(form.freeShipThreshold)}
-                onChange={(value) => changeField('freeShipThreshold', value)}
-              />
-            </SettingsSection>
+      <form onSubmit={handleSave} noValidate className="space-y-4">
+        <div className="rounded-lg border border-line bg-card">
+          <SettingsSection title="Vận chuyển" description="Phí giao hàng tính cho đơn đặt trên website.">
+            <SettingsInput
+              id="s-ship"
+              label="Phí vận chuyển"
+              helper="Cộng vào đơn hàng chưa đạt mức miễn phí."
+              type="number"
+              unit="₫"
+              value={form.shippingFee}
+              preview={getMoneyPreview(form.shippingFee)}
+              onChange={(value) => changeField('shippingFee', value)}
+            />
+            <SettingsInput
+              id="s-free"
+              label="Miễn phí vận chuyển từ"
+              helper="Đơn có tiền hàng từ mức này trở lên không mất phí giao."
+              type="number"
+              unit="₫"
+              value={form.freeShipThreshold}
+              preview={getMoneyPreview(form.freeShipThreshold)}
+              onChange={(value) => changeField('freeShipThreshold', value)}
+            />
+          </SettingsSection>
 
-            <SettingsSection id="inventory" title="Kho hàng" description="Mức dùng để cảnh báo hàng sắp hết." onFocus={setActiveId}>
-              <SettingsInput
-                id="s-low"
-                label="Ngưỡng sắp hết hàng"
-                helper="Sản phẩm có tồn kho từ mức này trở xuống được xem là sắp hết."
-                type="number"
-                unit="sản phẩm"
-                value={form.lowStockThreshold}
-                onChange={(value) => changeField('lowStockThreshold', value)}
-              />
-            </SettingsSection>
-          </div>
+          <SettingsSection title="Kho hàng" description="Mức dùng để cảnh báo hàng sắp hết.">
+            <SettingsInput
+              id="s-low"
+              label="Ngưỡng sắp hết hàng"
+              helper="Sản phẩm có tồn kho từ mức này trở xuống được xem là sắp hết."
+              type="number"
+              unit="sản phẩm"
+              value={form.lowStockThreshold}
+              onChange={(value) => changeField('lowStockThreshold', value)}
+            />
+          </SettingsSection>
 
-          <SettingsSection
-            id="payment"
-            title="Chuyển khoản"
-            description="Tài khoản ngân hàng khách thấy khi thanh toán bằng chuyển khoản."
-            onFocus={setActiveId}
-          >
+          <SettingsSection title="Chuyển khoản" description="Tài khoản ngân hàng khách thấy khi thanh toán bằng chuyển khoản.">
             <SettingsInput
               id="s-bank-name"
               label="Ngân hàng"
@@ -154,14 +129,9 @@ export default function AdminSettingsPage() {
               onChange={(value) => changeField('bankOwner', value)}
             />
           </SettingsSection>
-
-          {changed && (
-            <div className="xl:col-span-2">
-              <SaveBar saving={saving} onReset={() => setForm(saved)} />
-            </div>
-          )}
-        </form>
-      </div>
+        </div>
+        {changed && <SaveBar saving={saving} onReset={() => setForm(saved)} />}
+      </form>
     </div>
   )
 }
