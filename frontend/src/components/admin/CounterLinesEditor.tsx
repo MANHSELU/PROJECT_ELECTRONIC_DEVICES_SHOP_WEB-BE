@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { CounterFormLine } from '../../types/counterOrder'
 import { formatPrice } from '../../utils/formatPrice'
 import { getCounterLineTotal, getShortage } from '../../utils/counterLines'
@@ -9,6 +10,14 @@ interface CounterLinesEditorProps {
 }
 
 export default function CounterLinesEditor({ lines, onChange }: CounterLinesEditorProps) {
+  const [openKeys, setOpenKeys] = useState<number[]>([])
+
+  function openDetail(key: number) {
+    if (!openKeys.includes(key)) {
+      setOpenKeys([...openKeys, key])
+    }
+  }
+
   function changeLine(key: number, field: keyof CounterFormLine, value: string) {
     const updated: CounterFormLine[] = []
     for (let i = 0; i < lines.length; i++) {
@@ -32,7 +41,7 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
   }
 
   if (lines.length === 0) {
-    return <p className="p-4 text-center text-muted">Chưa có dòng nào. Tìm sản phẩm có sẵn hoặc thêm dòng gõ tay.</p>
+    return <p className="p-4 text-center text-muted">Chưa có dòng nào. Bấm "Thêm sản phẩm" để chọn hàng.</p>
   }
 
   return (
@@ -51,6 +60,7 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
       <tbody>
         {lines.map((line, index) => {
           const shortage = getShortage(line)
+          const showDetail = openKeys.includes(line.key) || line.spec !== ''
           return (
             <tr key={line.key} className="border-t border-line align-top">
               <td className="p-3 font-mono">{index + 1}</td>
@@ -60,7 +70,7 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
                   <div className="min-w-0 flex-1">
                     {line.lineType === 'STOCK' && <p className="mb-1 font-mono text-xs text-muted">{line.sku}</p>}
                     {line.lineType === 'CUSTOM' && (
-                      <p className="mb-1 font-display text-xs font-semibold uppercase tracking-wide text-accent">Gõ tay</p>
+                      <p className="mb-1 font-display text-xs font-semibold uppercase tracking-wide text-accent">Hàng ngoài danh mục</p>
                     )}
                     <div className="grid gap-2">
                       <input
@@ -70,14 +80,22 @@ export default function CounterLinesEditor({ lines, onChange }: CounterLinesEdit
                         value={line.name}
                         onChange={(event) => changeLine(line.key, 'name', event.target.value)}
                       />
-                      <textarea
-                        rows={2}
-                        className="input-field text-xs"
-                        placeholder="Thông số (tùy chọn)"
-                        aria-label="Thông số"
-                        value={line.spec}
-                        onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
-                      />
+                      {!showDetail && (
+                        <button type="button" className="justify-self-start text-xs text-brand hover:underline" onClick={() => openDetail(line.key)}>
+                          + Mô tả
+                        </button>
+                      )}
+                      {showDetail && (
+                        <textarea
+                          rows={2}
+                          className="input-field text-xs"
+                          placeholder="Thông số (tùy chọn)"
+                          aria-label="Thông số"
+                          value={line.spec}
+                          onFocus={() => openDetail(line.key)}
+                          onChange={(event) => changeLine(line.key, 'spec', event.target.value)}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>

@@ -16,7 +16,7 @@ import Button from '../../components/Button'
 import ButtonLink from '../../components/ButtonLink'
 import FormField from '../../components/FormField'
 import CustomerSuggestField from '../../components/admin/CustomerSuggestField'
-import ProductPicker from '../../components/admin/ProductPicker'
+import ProductPickerDialog from '../../components/admin/ProductPickerDialog'
 import QuoteLinesEditor from '../../components/admin/QuoteLinesEditor'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -73,6 +73,7 @@ export default function AdminQuoteFormPage() {
   const [validUntilChanged, setValidUntilChanged] = useState<boolean>(false)
   const [lines, setLines] = useState<QuoteFormLine[]>([])
   const [nextKey, setNextKey] = useState<number>(1)
+  const [pickerOpen, setPickerOpen] = useState<boolean>(false)
   const [dirty, setDirty] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string>('')
@@ -232,6 +233,17 @@ export default function AdminQuoteFormPage() {
     setDirty(true)
   }
 
+  function getProductIds(): number[] {
+    const ids: number[] = []
+    for (let i = 0; i < lines.length; i++) {
+      const productId = lines[i].productId
+      if (productId !== null) {
+        ids.push(productId)
+      }
+    }
+    return ids
+  }
+
   function addCustomLine() {
     const newLine: QuoteFormLine = {
       key: nextKey,
@@ -290,7 +302,7 @@ export default function AdminQuoteFormPage() {
         }
       }
       if (line.lineType === 'CUSTOM' && unitPrice === null) {
-        setError('Dòng ' + (i + 1) + ': dòng gõ tay phải có đơn giá')
+        setError('Dòng ' + (i + 1) + ': hàng ngoài danh mục phải có đơn giá')
         return null
       }
       let warrantyMonths: number | null = null
@@ -601,16 +613,20 @@ export default function AdminQuoteFormPage() {
         </div>
       </div>
 
-      {!readOnly && (
-        <div className="notch mb-4 grid gap-4 border border-line bg-card p-4 md:grid-cols-[1fr_auto] md:items-end">
-          <ProductPicker onPick={addProductLine} />
-          <Button type="button" onClick={addCustomLine}>
-            + Dòng gõ tay
-          </Button>
-        </div>
-      )}
-
       <div className="notch mb-4 overflow-x-auto border border-line bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-3">
+          <h2 className="font-display font-semibold uppercase tracking-wide text-heading">Hàng trong báo giá</h2>
+          {!readOnly && (
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="primary" onClick={() => setPickerOpen(true)}>
+                + Thêm sản phẩm
+              </Button>
+              <Button type="button" onClick={addCustomLine}>
+                + Hàng ngoài danh mục
+              </Button>
+            </div>
+          )}
+        </div>
         <QuoteLinesEditor lines={lines} readOnly={readOnly} onChange={handleLinesChange} />
         <div className="flex flex-col items-end gap-1 border-t border-line p-4">
           <p className="font-display text-lg font-bold text-heading">
@@ -621,6 +637,8 @@ export default function AdminQuoteFormPage() {
           )}
         </div>
       </div>
+
+      {pickerOpen && <ProductPickerDialog addedIds={getProductIds()} onPick={addProductLine} onClose={() => setPickerOpen(false)} />}
 
       <div className="flex flex-wrap gap-2">
         {!readOnly && (
