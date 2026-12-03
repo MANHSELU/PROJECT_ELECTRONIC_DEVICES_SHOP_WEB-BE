@@ -40,9 +40,9 @@ export default function AdminLayout() {
     navigate('/')
   }
 
-  let sidebarClass = 'fixed inset-y-0 left-0 z-40 w-60 -translate-x-full transform bg-[#07080D] p-4 transition-transform md:static md:w-56 md:shrink-0 md:translate-x-0 '
+  let sidebarClass = 'fixed inset-y-0 left-0 z-40 w-60 -translate-x-full transform overflow-y-auto bg-[#07080D] p-4 transition-transform md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 md:translate-x-0 '
   if (menuOpen) {
-    sidebarClass = 'fixed inset-y-0 left-0 z-40 w-60 translate-x-0 transform bg-[#07080D] p-4 transition-transform md:static md:w-56 md:shrink-0 '
+    sidebarClass = 'fixed inset-y-0 left-0 z-40 w-60 translate-x-0 transform overflow-y-auto bg-[#07080D] p-4 transition-transform md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 '
   }
 
   return (
@@ -96,7 +96,7 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 print:hidden flex items-center justify-between gap-2 border-b border-line bg-card/80 px-4 py-3 backdrop-blur">
+        <header className="sticky top-0 z-20 print:hidden flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line bg-card/80 px-4 py-3 backdrop-blur">
           <div className="flex items-center gap-3">
             <button
               type="button"

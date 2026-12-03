@@ -57,3 +57,12 @@ export function findCategoryBuildSlot(nodes: CategoryNode[], categoryId: number,
   }
   return null
 }
+
+export function getSlotLabel(slot: string): string {
+  for (let i = 0; i < BUILD_SLOT_OPTIONS.length; i++) {
+    if (BUILD_SLOT_OPTIONS[i].value === slot) {
+      return BUILD_SLOT_OPTIONS[i].label
+    }
+  }
+  return slot
+}

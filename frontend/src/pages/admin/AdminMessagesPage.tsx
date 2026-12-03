@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getConversationMessages, getConversations, sendAdminMessage } from '../../api/messages'
 import Alert from '../../components/Alert'
-import ChatPanel from '../../components/ChatPanel'
+import ConversationList from '../../components/admin/messages/ConversationList'
+import EmptyThread from '../../components/admin/messages/EmptyThread'
+import MessageComposer from '../../components/admin/messages/MessageComposer'
+import MessageThread from '../../components/admin/messages/MessageThread'
+import ThreadHeader from '../../components/admin/messages/ThreadHeader'
 import type { ChatMessage, Conversation } from '../../types/message'
 import { getErrorText } from '../../utils/errors'
-import { formatDateTime } from '../../utils/orderLabels'
 
 const POLL_MS = 10000
 
@@ -16,6 +19,7 @@ export default function AdminMessagesPage() {
   const [chatError, setChatError] = useState<string>('')
   const [loadingList, setLoadingList] = useState<boolean>(true)
   const [loadingChat, setLoadingChat] = useState<boolean>(false)
+  const selectedRef = useRef<number | null>(null)
 
   async function loadConversations() {
     try {
@@ -31,12 +35,23 @@ export default function AdminMessagesPage() {
   async function loadMessages(userId: number) {
     try {
       const data = await getConversationMessages(userId)
+      if (selectedRef.current !== userId) {
+        return
+      }
       setMessages(data)
       setChatError('')
     } catch (err) {
+      if (selectedRef.current !== userId) {
+        return
+      }
       setChatError(getErrorText(err))
     }
     setLoadingChat(false)
+  }
+
+  async function openConversation(userId: number) {
+    await loadMessages(userId)
+    await loadConversations()
   }
 
   useEffect(() => {
@@ -46,13 +61,15 @@ export default function AdminMessagesPage() {
   }, [])
 
   useEffect(() => {
+    selectedRef.current = selectedId
     if (selectedId === null) {
       return
     }
     const userId = selectedId
     setMessages([])
+    setChatError('')
     setLoadingChat(true)
-    loadMessages(userId)
+    openConversation(userId)
     const timer = window.setInterval(() => loadMessages(userId), POLL_MS)
     return () => window.clearInterval(timer)
   }, [selectedId])
@@ -72,55 +89,36 @@ export default function AdminMessagesPage() {
     }
   }
 
-  let selectedName = ''
+  let selected: Conversation | null = null
   for (const item of conversations) {
     if (item.userId === selectedId) {
-      selectedName = item.userName
+      selected = item
     }
   }
 
-  return (
-    <div>
-      <h1 className="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-heading">Tin nhắn khách hàng</h1>
-      {listError !== '' && <Alert type="error" text={listError} />}
-      <div className="grid gap-4 md:grid-cols-[18rem_1fr]">
-        <ul className="notch max-h-[70vh] overflow-y-auto border border-line bg-card">
-          {loadingList && <li className="p-3 text-muted">Đang tải...</li>}
-          {!loadingList && conversations.length === 0 && <li className="p-3 text-muted">Chưa có cuộc trò chuyện nào.</li>}
-          {conversations.map((item) => {
-            let rowClass = 'row-glow block w-full border-b border-line p-3 text-left'
-            if (item.userId === selectedId) {
-              rowClass = 'block w-full border-b border-line border-l-2 border-l-brand bg-soft p-3 text-left'
-            }
-            return (
-              <li key={item.userId}>
-                <button type="button" onClick={() => setSelectedId(item.userId)} className={rowClass}>
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="truncate font-semibold text-heading">{item.userName}</span>
-                    {item.unreadCount > 0 && (
-                      <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-on-fill">
-                        {item.unreadCount}
-                        <span className="sr-only"> tin chưa đọc</span>
-                      </span>
-                    )}
-                  </span>
-                  <span className="block truncate text-sm text-muted">{item.lastMessage}</span>
-                  <span className="block font-mono text-xs text-muted">{formatDateTime(item.lastAt)}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+  let listClass = 'min-h-0 border-line md:block md:border-r'
+  let threadClass = 'hidden min-h-0 md:block'
+  if (selected !== null) {
+    listClass = 'hidden min-h-0 border-line md:block md:border-r'
+    threadClass = 'min-h-0'
+  }
 
-        <div className="h-[70vh]">
-          {selectedId === null ? (
-            <p className="notch border border-line bg-card p-4 text-muted">Chọn một cuộc trò chuyện để xem.</p>
+  return (
+    <div className="flex h-[calc(100dvh-6rem)] flex-col md:h-[calc(100dvh-7rem)]">
+      <h1 className="mb-3 font-display text-2xl font-bold uppercase tracking-wide text-heading">Tin nhắn khách hàng</h1>
+      {listError !== '' && <Alert type="error" text={listError} />}
+      <div className="grid min-h-0 flex-1 grid-rows-1 overflow-hidden rounded-lg border border-line bg-card md:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className={listClass}>
+          <ConversationList conversations={conversations} loading={loadingList} selectedId={selectedId} onSelect={setSelectedId} />
+        </div>
+        <div className={threadClass}>
+          {selected === null ? (
+            <EmptyThread />
           ) : (
-            <div className="flex h-full flex-col">
-              <p className="mb-2 font-display font-semibold uppercase tracking-wide text-heading">{selectedName}</p>
-              <div className="min-h-0 flex-1">
-                <ChatPanel messages={messages} loading={loadingChat} error={chatError} onSend={handleSend} />
-              </div>
+            <div className="flex h-full min-h-0 flex-col">
+              <ThreadHeader conversation={selected} onBack={() => setSelectedId(null)} />
+              <MessageThread key={'thread-' + selected.userId} messages={messages} loading={loadingChat} />
+              <MessageComposer key={'composer-' + selected.userId} error={chatError} onSend={handleSend} />
             </div>
           )}
         </div>
