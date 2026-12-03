@@ -19,7 +19,7 @@ export default function SettingsInput({ id, label, helper, value, unit, type = '
       <label htmlFor={id} className="mb-1 block text-sm font-semibold text-heading">
         {label}
       </label>
-      <div className="flex max-w-sm items-stretch gap-2">
+      <div className="flex items-stretch gap-2">
         <input
           id={id}
           type={type}
