@@ -44,12 +44,7 @@ public class PcBuildServiceImpl implements PcBuildService {
     @Transactional(readOnly = true)
     public List<PcBuildDTO> listBuilds(String email) {
         Users user = findUser(email);
-        List<PcBuild> builds;
-        if (isAdmin(user)) {
-            builds = pcBuildRepository.findAllNewestFirst();
-        } else {
-            builds = pcBuildRepository.findTemplatesOrOwnedBy(user);
-        }
+        List<PcBuild> builds = pcBuildRepository.findTemplatesOrOwnedBy(user);
         List<PcBuildDTO> result = new ArrayList<>();
         for (PcBuild build : builds) {
             result.add(toDTO(build, user));
@@ -62,7 +57,7 @@ public class PcBuildServiceImpl implements PcBuildService {
     public PcBuildDTO getBuild(String email, int id) {
         Users user = findUser(email);
         PcBuild build = findBuildOrThrow(id);
-        if (!canView(build, user)) {
+        if (!canAccess(build, user)) {
             throw new AppException(ErrorCode.PC_BUILD_FORBIDDEN);
         }
         return toDTO(build, user);
@@ -72,7 +67,7 @@ public class PcBuildServiceImpl implements PcBuildService {
     @Transactional
     public PcBuildDTO createBuild(String email, PcBuildRequestDTO request) {
         Users user = findUser(email);
-        List<Products> products = validateRequest(request, user);
+        List<Products> products = validateRequest(request);
         PcBuild build = new PcBuild();
         build.setCreatedBy(user);
         build.setCreatedAt(LocalDateTime.now());
@@ -87,10 +82,10 @@ public class PcBuildServiceImpl implements PcBuildService {
     public PcBuildDTO updateBuild(String email, int id, PcBuildRequestDTO request) {
         Users user = findUser(email);
         PcBuild build = findBuildOrThrow(id);
-        if (!canEdit(build, user)) {
+        if (!canAccess(build, user)) {
             throw new AppException(ErrorCode.PC_BUILD_FORBIDDEN);
         }
-        List<Products> products = validateRequest(request, user);
+        List<Products> products = validateRequest(request);
         fillBuild(build, request);
         build.setUpdatedAt(LocalDateTime.now());
         pcBuildRepository.save(build);
@@ -104,22 +99,19 @@ public class PcBuildServiceImpl implements PcBuildService {
     public void deleteBuild(String email, int id) {
         Users user = findUser(email);
         PcBuild build = findBuildOrThrow(id);
-        if (!canEdit(build, user)) {
+        if (!canAccess(build, user)) {
             throw new AppException(ErrorCode.PC_BUILD_FORBIDDEN);
         }
         pcBuildLineRepository.deleteLinesOfBuild(build);
         pcBuildRepository.delete(build);
     }
 
-    private List<Products> validateRequest(PcBuildRequestDTO request, Users user) {
+    private List<Products> validateRequest(PcBuildRequestDTO request) {
         if (request == null || request.getName() == null || request.getName().trim().isEmpty()) {
             throw new AppException(ErrorCode.PC_BUILD_NAME_REQUIRED);
         }
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new AppException(ErrorCode.PC_BUILD_NAME_REQUIRED);
-        }
-        if (Boolean.TRUE.equals(request.getTemplate()) && !isAdmin(user)) {
-            throw new AppException(ErrorCode.PC_BUILD_TEMPLATE_FORBIDDEN);
         }
         List<Products> products = new ArrayList<>();
         for (PcBuildItemDTO item : request.getItems()) {
@@ -159,7 +151,7 @@ public class PcBuildServiceImpl implements PcBuildService {
             BuildSlot slot = pcPartLoader.findSlotOfCategory(line.getProduct().getCategory());
             lineDTOs.add(pcBuildMapper.toLineDTO(line, slot));
         }
-        return pcBuildMapper.toBuildDTO(build, lineDTOs, canEdit(build, user));
+        return pcBuildMapper.toBuildDTO(build, lineDTOs, canAccess(build, user));
     }
 
     private Users findUser(String email) {
@@ -178,10 +170,6 @@ public class PcBuildServiceImpl implements PcBuildService {
         return build;
     }
 
-    private boolean isAdmin(Users user) {
-        return user.getRole() == Users.Role.ADMIN;
-    }
-
     private boolean isOwner(PcBuild build, Users user) {
         if (build.getCreatedBy() == null) {
             return false;
@@ -189,11 +177,7 @@ public class PcBuildServiceImpl implements PcBuildService {
         return build.getCreatedBy().getUser_id() == user.getUser_id();
     }
 
-    private boolean canView(PcBuild build, Users user) {
-        return isAdmin(user) || build.isTemplateBuild() || isOwner(build, user);
-    }
-
-    private boolean canEdit(PcBuild build, Users user) {
-        return isAdmin(user) || isOwner(build, user);
+    private boolean canAccess(PcBuild build, Users user) {
+        return build.isTemplateBuild() || isOwner(build, user);
     }
 }
