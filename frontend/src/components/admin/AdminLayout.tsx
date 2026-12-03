@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import NotificationBell from '../NotificationBell'
 import UnreadMessagesBadge from '../UnreadMessagesBadge'
 import ThemeToggle from '../ThemeToggle'
-import { getMenuForRole, isMenuItemActive, isStoreBlockedRole } from '../../config/adminMenu'
+import { getMenuForRole, isMenuItemActive } from '../../config/adminMenu'
 import type { AdminMenuItem } from '../../config/adminMenu'
 import { getRoleLabel } from '../../utils/roles'
 import ShiftStatusChip from './ShiftStatusChip'
@@ -25,15 +25,11 @@ export default function AdminLayout() {
 
   let menu: AdminMenuItem[] = []
   let roleLabel = ''
-  let showStoreLink = true
   let showShiftChip = false
   if (user !== null) {
     showShiftChip = user.role === 'ADMIN' || user.role === 'SALE'
     menu = getMenuForRole(user.role)
     roleLabel = getRoleLabel(user.role)
-    if (isStoreBlockedRole(user.role)) {
-      showStoreLink = false
-    }
   }
   if (menu.length === 0) {
     menu = [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }]
@@ -106,11 +102,6 @@ export default function AdminLayout() {
                 <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            {showStoreLink && (
-              <Link to="/" className="text-sm font-semibold text-brand hover:underline">
-                Về cửa hàng
-              </Link>
-            )}
           </div>
           <div className="flex items-center gap-3 text-sm">
             {showShiftChip && <ShiftStatusChip />}

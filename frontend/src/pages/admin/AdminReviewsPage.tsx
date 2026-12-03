@@ -108,7 +108,7 @@ export default function AdminReviewsPage() {
               {data.items.map((item) => (
                 <tr key={item.reviewId} className="row-glow border-b border-line align-top even:bg-soft/40">
                   <td className="p-3">
-                    <Link to={'/products/' + item.productId} className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10">
+                    <Link to={'/admin/products/' + item.productId + '/edit'} className="notch-sm px-2 py-1 font-semibold text-brand hover:bg-glow/10">
                       {item.productName}
                     </Link>
                     <p className="font-mono text-xs text-muted">#{item.productId}</p>
