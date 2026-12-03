@@ -182,9 +182,6 @@ public class CustomerProfileServiceImpl implements CustomerProfileService {
     }
 
     private boolean canEditNote(Users currentUser, CustomerNote note) {
-        if (currentUser.getRole() == Users.Role.ADMIN) {
-            return true;
-        }
         if (note.getCreatedBy() == null) {
             return false;
         }

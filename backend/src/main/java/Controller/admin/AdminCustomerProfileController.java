@@ -43,6 +43,7 @@ public class AdminCustomerProfileController {
     }
 
     @PostMapping("/customer-profiles/{key}/notes")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<CustomerNoteDTO> addNote(Authentication authentication, @PathVariable String key,
                                                    @RequestBody CustomerNoteRequestDTO request) {
         String email = (String) authentication.getPrincipal();
@@ -50,6 +51,7 @@ public class AdminCustomerProfileController {
     }
 
     @PatchMapping("/customer-notes/{id}")
+    @PreAuthorize("hasRole('SALE')")
     public ResponseEntity<CustomerNoteDTO> updateNote(Authentication authentication, @PathVariable int id,
                                                       @RequestBody CustomerNoteUpdateDTO request) {
         String email = (String) authentication.getPrincipal();
