@@ -315,7 +315,7 @@ class AdminApiTest extends ApiTestBase {
     @Test
     void dashboardDaysMustBeBetweenOneAndThreeSixtyFive() throws Exception {
         get("/api/admin/dashboard?days=0", admin).andExpect(status().isBadRequest());
-        get("/api/admin/dashboard?days=366", admin).andExpect(status().isBadRequest());
+        get("/api/admin/dashboard?days=1826", admin).andExpect(status().isBadRequest());
         get("/api/admin/dashboard?days=7", admin)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.revenueByDay.length()").value(7));

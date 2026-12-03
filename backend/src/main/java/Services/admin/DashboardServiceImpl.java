@@ -32,7 +32,7 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     public DashboardDTO getDashboard(int days) {
         // Kiểm tra số ngày hợp lệ
-        if (days < 1 || days > 365) {
+        if (days < 1 || days > 1825) {
             throw new AppException(ErrorCode.INVALID_DASHBOARD_DAYS);
         }
         LocalDate today = LocalDate.now();
