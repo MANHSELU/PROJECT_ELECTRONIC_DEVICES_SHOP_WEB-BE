@@ -3,8 +3,10 @@ package Api;
 import Exceptions.AppException;
 import Interface.QuoteService;
 import Model.Category;
+import Model.Images;
 import Model.Products;
 import Model.Users;
+import Repository.product.ImgRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +31,9 @@ class QuoteApiTest extends ApiTestBase {
 
     @Autowired
     private QuoteService quoteService;
+
+    @Autowired
+    private ImgRepository imgRepository;
 
     private Users admin;
     private Users sale;
@@ -242,6 +247,29 @@ class QuoteApiTest extends ApiTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.expired").value(true))
                 .andExpect(jsonPath("$.status").value("EXPIRED"));
+    }
+
+    @Test
+    void quoteLinesReturnProductImageUrl() throws Exception {
+        Images image = new Images();
+        image.setProducts(cpu);
+        image.setImg_url("/demo/cpu.svg");
+        imgRepository.save(image);
+
+        JsonNode quote = createQuote(sale, quoteJson(null, stockLine(cpu, 1, null) + "," + customLine()));
+        assertEquals("/demo/cpu.svg", quote.get("lines").get(0).get("imageUrl").asText());
+        assertTrue(quote.get("lines").get(1).get("imageUrl").isNull());
+
+        int id = quote.get("id").asInt();
+        get("/api/admin/quotes/" + id, sale)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines[0].imageUrl").value("/demo/cpu.svg"));
+
+        post("/api/admin/quotes/" + id + "/send", sale, null).andExpect(status().isOk());
+        ResultActions result = get("/api/quotes/view/" + quote.get("shareToken").asText(), null);
+        JsonNode view = readJson(result.andExpect(status().isOk()));
+        assertEquals("/demo/cpu.svg", view.get("lines").get(0).get("imageUrl").asText());
+        assertTrue(view.get("lines").get(1).get("imageUrl").isNull());
     }
 
     @Test

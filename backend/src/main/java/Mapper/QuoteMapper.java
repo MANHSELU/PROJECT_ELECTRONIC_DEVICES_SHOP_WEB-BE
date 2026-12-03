@@ -8,6 +8,7 @@ import DTO.QuotePageDTO;
 import DTO.QuoteSummaryDTO;
 import Model.Quote;
 import Model.QuoteLine;
+import Util.ProductImageUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
@@ -66,6 +67,7 @@ public class QuoteMapper {
         dto.setWarrantyMonths(line.getWarrantyMonths());
         dto.setNote(line.getNote());
         dto.setAvailability(getAvailability(line));
+        dto.setImageUrl(ProductImageUtil.getFirstImageUrl(line.getProduct()));
         return dto;
     }
 
@@ -124,6 +126,7 @@ public class QuoteMapper {
             lineDTO.setWarrantyMonths(line.getWarrantyMonths());
             lineDTO.setNote(line.getNote());
             lineDTO.setAvailability(getAvailability(line));
+            lineDTO.setImageUrl(ProductImageUtil.getFirstImageUrl(line.getProduct()));
             lineDTOs.add(lineDTO);
         }
         dto.setLines(lineDTOs);
