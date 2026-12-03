@@ -27,7 +27,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin/suppliers', label: 'Nhà cung cấp', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/categories', label: 'Danh mục sản phẩm', roles: ['ADMIN'], ready: true, end: false },
   { to: '/admin/users', label: 'Tài khoản & phân quyền', roles: ['ADMIN'], ready: true, end: false },
-  { to: '/admin/messages', label: 'Tin nhắn khách hàng', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/messages', label: 'Tin nhắn', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/reviews', label: 'Đánh giá sản phẩm', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/vouchers', label: 'Mã giảm giá', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/settings', label: 'Cài đặt', roles: ['ADMIN'], ready: true, end: false },
