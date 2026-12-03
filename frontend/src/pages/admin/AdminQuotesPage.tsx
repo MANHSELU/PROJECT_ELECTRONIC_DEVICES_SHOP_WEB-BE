@@ -13,7 +13,7 @@ import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 import { canDoSales } from '../../utils/roles'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 export default function AdminQuotesPage() {
   const { user } = useAuth()

@@ -13,7 +13,7 @@ import { formatDateTime } from '../../utils/formatDate'
 import { sourceLabel } from '../../utils/orderLabels'
 import { canDoSales } from '../../utils/roles'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 12
 const STATUSES: string[] = ['PENDING', 'WAITING_STOCK', 'WAITING_ASSEMBLY', 'ASSEMBLING', 'READY', 'SHIPPING', 'DELIVERED', 'CANCELLED']
 
 function readParam(value: string | null): string {

@@ -9,7 +9,7 @@ import { useToast } from '../../context/ToastContext'
 import type { AdminReviewPage } from '../../types/adminReview'
 import { formatDateTime } from '../../utils/formatDate'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 export default function AdminReviewsPage() {
   const { showToast } = useToast()

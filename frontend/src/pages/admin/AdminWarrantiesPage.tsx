@@ -19,7 +19,7 @@ import {
   getWarrantyStatusLabel,
 } from '../../utils/warrantyLabels'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 function getTabClass(active: boolean): string {
   if (active) {

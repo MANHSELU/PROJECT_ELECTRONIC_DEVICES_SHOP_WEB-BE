@@ -11,7 +11,7 @@ import type { Voucher, VoucherType } from '../../types/extras'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 12
 
 function toInputDate(value: string): string {
   if (!value) {
