@@ -15,12 +15,14 @@ import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import ButtonLink from '../../components/ButtonLink'
 import FormField from '../../components/FormField'
+import CustomerSuggestField from '../../components/admin/CustomerSuggestField'
 import ProductPicker from '../../components/admin/ProductPicker'
 import QuoteLinesEditor from '../../components/admin/QuoteLinesEditor'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useCustomerPrefill } from '../../hooks/useCustomerPrefill'
 import type { AdminProductItem } from '../../types/admin'
+import type { CustomerLookup } from '../../types/counterOrder'
 import type { Quote, QuoteFormLine, QuoteLineRequest, QuoteRequest } from '../../types/quote'
 import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
@@ -62,6 +64,7 @@ export default function AdminQuoteFormPage() {
   }
 
   const [quote, setQuote] = useState<Quote | null>(null)
+  const [customerId, setCustomerId] = useState<number | null>(null)
   const [customerName, setCustomerName] = useState<string>('')
   const [customerPhone, setCustomerPhone] = useState<string>('')
   const [customerNote, setCustomerNote] = useState<string>('')
@@ -77,6 +80,7 @@ export default function AdminQuoteFormPage() {
 
   useCustomerPrefill((info) => {
     if (quoteId === null) {
+      setCustomerId(info.userId)
       setCustomerName(textOrEmpty(info.name))
       setCustomerPhone(textOrEmpty(info.phone))
     }
@@ -84,6 +88,7 @@ export default function AdminQuoteFormPage() {
 
   function fillForm(data: Quote) {
     setQuote(data)
+    setCustomerId(data.customerId)
     setCustomerName(data.customerName)
     setCustomerPhone(textOrEmpty(data.customerPhone))
     setCustomerNote(textOrEmpty(data.customerNote))
@@ -248,6 +253,13 @@ export default function AdminQuoteFormPage() {
     setDirty(true)
   }
 
+  function handlePickCustomer(customer: CustomerLookup) {
+    setCustomerId(customer.id)
+    setCustomerName(customer.name)
+    setCustomerPhone(textOrEmpty(customer.phone))
+    setDirty(true)
+  }
+
   function buildRequest(): QuoteRequest | null {
     if (customerName.trim() === '') {
       setError('Hãy nhập tên khách hàng')
@@ -313,6 +325,7 @@ export default function AdminQuoteFormPage() {
       return null
     }
     return {
+      customerId: customerId,
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       customerNote: customerNote,
@@ -414,6 +427,9 @@ export default function AdminQuoteFormPage() {
     navigate('/admin/orders/new?quoteId=' + quote.id)
   }
 
+  const savedCustomer = quote !== null && quote.customerId !== null
+  const canSuggest = !readOnly && (customerId === null || savedCustomer)
+
   let total = 0
   for (let i = 0; i < lines.length; i++) {
     total = total + getFormLineTotal(lines[i])
@@ -508,26 +524,40 @@ export default function AdminQuoteFormPage() {
       )}
 
       <div className="notch mb-4 grid gap-4 border border-line bg-card p-4 md:grid-cols-2">
-        <FormField
+        <CustomerSuggestField
           id="quote-customer-name"
           label="Tên khách hàng *"
           value={customerName}
+          enabled={canSuggest}
           disabled={readOnly}
-          onChange={(event) => {
-            setCustomerName(event.target.value)
+          onChange={(value) => {
+            setCustomerName(value)
             setDirty(true)
           }}
+          onPick={handlePickCustomer}
         />
-        <FormField
+        <CustomerSuggestField
           id="quote-customer-phone"
           label="Số điện thoại"
           value={customerPhone}
+          enabled={canSuggest}
           disabled={readOnly}
-          onChange={(event) => {
-            setCustomerPhone(event.target.value)
+          onChange={(value) => {
+            setCustomerPhone(value)
             setDirty(true)
           }}
+          onPick={handlePickCustomer}
         />
+        {customerId !== null && (
+          <p className="text-sm md:col-span-2">
+            <span className="notch-sm mr-2 inline-block border border-success bg-soft px-2 py-0.5 font-display text-xs font-semibold text-success">Có tài khoản</span>
+            {!readOnly && !savedCustomer && (
+              <button type="button" className="text-sm text-danger hover:underline" onClick={() => setCustomerId(null)}>
+                Bỏ chọn (khách vãng lai)
+              </button>
+            )}
+          </p>
+        )}
         <FormField
           id="quote-customer-note"
           label="Nhu cầu / ghi chú của khách"
@@ -594,7 +624,7 @@ export default function AdminQuoteFormPage() {
 
       <div className="flex flex-wrap gap-2">
         {!readOnly && (
-          <Button type="button" variant="primary" onClick={handleSave} disabled={busy}>
+          <Button type="button" variant={canOrder ? 'secondary' : 'primary'} onClick={handleSave} disabled={busy}>
             {busy ? 'Đang xử lý...' : 'Lưu'}
           </Button>
         )}
@@ -610,7 +640,7 @@ export default function AdminQuoteFormPage() {
         )}
         {quote !== null && <ButtonLink to={'/admin/quotes/' + quote.id + '/print'}>In</ButtonLink>}
         {canOrder && (
-          <Button type="button" onClick={handleOrder} disabled={busy}>
+          <Button type="button" variant="primary" onClick={handleOrder} disabled={busy}>
             Lên đơn
           </Button>
         )}

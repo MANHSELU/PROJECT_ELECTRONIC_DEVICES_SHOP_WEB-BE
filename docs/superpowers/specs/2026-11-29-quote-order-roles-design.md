@@ -17,7 +17,7 @@ Hệ thống hiện tại chỉ có đơn **khách tự đặt trên web**, bắ
 
 **Mục tiêu**
 1. **Báo giá** (tách biệt với đơn): lập, sửa, gửi link/in, lưu lịch sử; dòng có thể là hàng có sẵn, hàng hết, hoặc món gõ tay.
-2. **Lên đơn tại quầy** bởi sale: tạo trực tiếp hoặc từ báo giá; khách có thể có tài khoản hoặc khách vãng lai.
+2. **Lên đơn tại quầy** bởi sale: trên giao diện chỉ lên đơn từ báo giá; khách có thể có tài khoản hoặc khách vãng lai.
 3. **Đặt hàng nhà cung cấp**: món thiếu sinh "việc cần đặt", ghi nhà cung cấp, giá nhập, ngày hẹn, đã về; hàng về thì nhập kho và giữ cho đúng đơn.
 4. **Lắp ráp**: đơn "cần lắp" và đủ hàng thì vào hàng chờ; thợ tự nhận, lắp, ghi chú, báo lỗi linh kiện.
 5. **Vai trò**: thêm **SALE** và **TECHNICIAN** (thợ); admin tạo và đổi vai trò nhân viên.
@@ -48,7 +48,7 @@ Hệ thống hiện tại chỉ có đơn **khách tự đặt trên web**, bắ
 | Trang "Tổng quan" | ✅ (xem, lọc theo nhân viên) | ✅ (số liệu của mình) | ❌ | ❌ |
 | **Báo giá**: xem danh sách, chi tiết, in, sao chép link | ✅ | ✅ | ❌ | xem báo giá qua link |
 | **Báo giá**: lập, sửa, gửi, hủy | ❌ | ✅ | ❌ | ❌ |
-| **Lên đơn tại quầy** (trực tiếp hoặc từ báo giá), sửa đơn tại quầy | ❌ | ✅ | ❌ | ❌ |
+| **Lên đơn tại quầy** (từ báo giá), sửa đơn tại quầy | ❌ | ✅ | ❌ | ❌ |
 | **Build PC**: lắp cấu hình, lưu cấu hình mẫu, sửa/xóa cấu hình mẫu và cấu hình của mình | ❌ | ✅ | ❌ | ❌ |
 | Đơn hàng: xem tất cả, hủy | ✅ | ✅ | ❌ | chỉ đơn của mình |
 | Đơn hàng: xác nhận, đổi trạng thái, ghi tiền cọc, thu tiền, hoàn tiền, xác nhận đã thu đủ, lập phiếu thu | ❌ | ✅ | ❌ | ❌ |
