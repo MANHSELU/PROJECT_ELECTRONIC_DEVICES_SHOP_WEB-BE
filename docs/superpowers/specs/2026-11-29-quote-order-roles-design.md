@@ -45,17 +45,31 @@ Hệ thống hiện tại chỉ có đơn **khách tự đặt trên web**, bắ
 | Sản phẩm: thêm, sửa giá, ẩn/hiện | ✅ | ❌ | ❌ | ❌ |
 | Sản phẩm: xem, sửa tồn kho, mô tả, thông số, ảnh | ✅ | ✅ | ❌ | ❌ |
 | Nhà cung cấp: xem, thêm, sửa | ✅ | ✅ | ❌ | ❌ |
-| **Báo giá**: lập, sửa, gửi link, in, hủy, xem lịch sử | ✅ | ✅ | ❌ | xem báo giá qua link |
-| **Lên đơn tại quầy** (trực tiếp hoặc từ báo giá) | ✅ | ✅ | ❌ | ❌ |
-| Đơn hàng: xem tất cả, đổi trạng thái, hủy, ghi tiền cọc, xác nhận đã thu đủ | ✅ | ✅ | ❌ | chỉ đơn của mình |
+| Trang "Tổng quan" | ✅ (xem, lọc theo nhân viên) | ✅ (số liệu của mình) | ❌ | ❌ |
+| **Báo giá**: xem danh sách, chi tiết, in, sao chép link | ✅ | ✅ | ❌ | xem báo giá qua link |
+| **Báo giá**: lập, sửa, gửi, hủy | ❌ | ✅ | ❌ | ❌ |
+| **Lên đơn tại quầy** (trực tiếp hoặc từ báo giá), sửa đơn tại quầy | ❌ | ✅ | ❌ | ❌ |
+| **Build PC**: lắp cấu hình, lưu cấu hình mẫu, sửa/xóa cấu hình mẫu và cấu hình của mình | ❌ | ✅ | ❌ | ❌ |
+| Đơn hàng: xem tất cả, hủy | ✅ | ✅ | ❌ | chỉ đơn của mình |
+| Đơn hàng: xác nhận, đổi trạng thái, ghi tiền cọc, thu tiền, hoàn tiền, xác nhận đã thu đủ, lập phiếu thu | ❌ | ✅ | ❌ | ❌ |
+| Phiếu thu: xem | ✅ | ✅ | ❌ | ❌ |
+| Phiếu thu: hủy | ✅ | ❌ | ❌ | ❌ |
+| Chốt ca: xem | ✅ (mọi ca) | ✅ (ca của mình) | ❌ | ❌ |
+| Chốt ca: mở ca, đóng ca | ❌ | ✅ | ❌ | ❌ |
+| Khách hàng: xem hồ sơ | ✅ | ✅ | ❌ | ❌ |
+| Khách hàng: thêm và đánh dấu ghi chú chăm sóc (của mình), lập báo giá/lên đơn từ hồ sơ | ❌ | ✅ | ❌ | ❌ |
 | **Đặt hàng NCC**: ghi đã hỏi/đặt, giá nhập, ngày hẹn, đánh dấu đã về (nhập kho) | ✅ | ✅ | ❌ | ❌ |
-| **Hàng chờ lắp ráp**: nhận việc, bắt đầu, xong & test, ghi chú, báo lỗi linh kiện | ✅ (xem + làm) | ✅ (xem) | ✅ | ❌ |
+| **Hàng chờ lắp ráp**: xem | ✅ | ✅ | ✅ | ❌ |
+| **Hàng chờ lắp ráp**: nhận việc, bắt đầu, xong & test, ghi chú, báo lỗi linh kiện | ❌ | ❌ | ✅ | ❌ |
+| Bảo hành: xem phiếu | ✅ | ✅ | ✅ | phiếu của đơn mình |
+| Bảo hành: tiếp nhận phiếu mới | ❌ | ✅ | ❌ | ❌ |
+| Bảo hành: đổi trạng thái | ❌ | ✅ | ✅ (kiểm tra, kết luận) | ❌ |
 | Xem cấu hình đơn cần lắp (tên, số lượng, ghi chú; **không giá**) | ✅ | ✅ | ✅ | ❌ |
 | Tin nhắn với khách | ✅ | ✅ | ❌ | ✅ (với shop) |
 | Đánh giá: xem, xóa vi phạm | ✅ | ✅ | ❌ | viết đánh giá |
 | Mua hàng trên web (giỏ, đặt hàng, VNPay...) | — | — | — | ✅ |
 
-Ghi chú: ADMIN làm được mọi việc của SALE và TECHNICIAN.
+Ghi chú: ADMIN chỉ quản lý và quản trị, **không** làm việc bán hàng của SALE và không làm việc kỹ thuật của TECHNICIAN.
 
 ## 4. Cách làm (approaches)
 
@@ -82,7 +96,7 @@ Entity `Quote`: quoteCode (`BG` + yyyyMMdd + `-` + số thứ tự), customer (U
 Entity `QuoteLine`: quote, lineType (`STOCK`: sản phẩm có trên web; `CUSTOM`: gõ tay), product (null nếu CUSTOM), name, spec (text), quantity, unitPrice, warrantyMonths (tùy chọn), note, sortOrder.
 - Dòng `STOCK`: sale chọn sản phẩm, giá mặc định là giá áp dụng hiện tại (đã tính giá theo bậc), **sửa được**; hiển thị tồn kho hiện tại và nhãn "Có sẵn" hoặc "Cần đặt hàng" (chỉ để tham khảo, không giữ hàng).
 - Dòng `CUSTOM`: sale nhập tên, thông số, giá báo.
-- API (ADMIN, SALE): `GET /api/admin/quotes` (lọc status, từ khóa mã/tên/SĐT, phân trang), `GET/POST/PATCH /api/admin/quotes/{id}`, `POST /api/admin/quotes/{id}/send` (DRAFT → SENT), `POST /api/admin/quotes/{id}/cancel`.
+- API (xem: ADMIN, SALE; lập, sửa, gửi, hủy: chỉ SALE): `GET /api/admin/quotes` (lọc status, từ khóa mã/tên/SĐT, phân trang), `GET/POST/PATCH /api/admin/quotes/{id}`, `POST /api/admin/quotes/{id}/send` (DRAFT → SENT), `POST /api/admin/quotes/{id}/cancel`.
 - Công khai: `GET /api/quotes/view/{shareToken}` (không lộ người lập, giá nhập; báo giá hết hạn vẫn xem được nhưng hiện "Đã hết hạn").
 - Hết hạn: báo giá `SENT` quá `validUntil` hiện là `EXPIRED` (cập nhật bằng job định kỳ có sẵn kiểu `OrderExpirationService`, hoặc tính khi đọc).
 - FE: trang danh sách, trang lập/sửa (thêm dòng có sẵn bằng ô tìm sản phẩm theo tên/mã; thêm dòng gõ tay; tổng tiền tự tính), nút "Sao chép link", nút "In" (trang in sạch, khổ A4, có logo NeonRig, thông tin cửa hàng từ `config/shopInfo.ts`), nút **"Lên đơn"**. Trang công khai `/bao-gia/:token`.
@@ -90,7 +104,7 @@ Entity `QuoteLine`: quote, lineType (`STOCK`: sản phẩm có trên web; `CUSTO
 ### 5.4 Lên đơn tại quầy (mở rộng `Order`)
 `Order` thêm: source (`WEB`, `STAFF`), createdBy (Users, null với đơn web), customer có thể null với khách vãng lai, customerName, customerPhone (đơn web lấy từ người nhận), needsAssembly (boolean), depositAmount (mặc định 0), quote (tham chiếu báo giá gốc, tùy chọn), assignedTechnician (Users, null), assemblyNote, assemblyStartedAt, assemblyFinishedAt.
 `OrderDetail` thêm: lineType (`STOCK`, `CUSTOM`), name, spec (bản sao tại thời điểm đặt; product null với CUSTOM), fulfillment (`RESERVED` = đã giữ hàng trong kho, `TO_ORDER` = cần đặt NCC, `ARRIVED` = đã về và đã giữ cho đơn).
-- `POST /api/admin/orders` (ADMIN, SALE): body gồm khách (userId hoặc tên + SĐT), dòng hàng (STOCK/CUSTOM với giá do sale nhập), phí ship, tiền cọc, cần lắp, phương thức thanh toán, địa chỉ giao (hoặc "khách nhận tại shop"), ghi chú. `POST /api/admin/quotes/{id}/order` tạo đơn từ báo giá (copy dòng, báo giá → `ORDERED`).
+- `POST /api/admin/orders` (chỉ SALE): body gồm khách (userId hoặc tên + SĐT), dòng hàng (STOCK/CUSTOM với giá do sale nhập), phí ship, tiền cọc, cần lắp, phương thức thanh toán, địa chỉ giao (hoặc "khách nhận tại shop"), ghi chú. `POST /api/admin/quotes/{id}/order` tạo đơn từ báo giá (copy dòng, báo giá → `ORDERED`).
 - Khi tạo đơn: với mỗi dòng STOCK, **giữ phần có sẵn** bằng cập nhật kho có điều kiện như luồng hiện tại; phần còn thiếu thì **tách thành dòng `TO_ORDER`** (ví dụ cần 3, kho còn 1: 1 dòng RESERVED số lượng 1 và 1 dòng TO_ORDER số lượng 2), sinh `ProcurementItem`. Dòng CUSTOM luôn `TO_ORDER`.
 - Giá trên đơn tại quầy là giá sale nhập (không áp giá theo bậc tự động; voucher không dùng cho đơn tại quầy).
 - Thanh toán: `paymentStatus` giữ nguyên; thêm hiển thị "đã cọc X, còn lại Y" từ `depositAmount`; "xác nhận đã thu đủ" chuyển `PAID` như hiện nay.
@@ -109,11 +123,11 @@ PENDING → [WAITING_STOCK] → [WAITING_ASSEMBLY → ASSEMBLING] → READY → 
 - Bước trong ngoặc chỉ có khi cần: thiếu hàng → `WAITING_STOCK`; `needsAssembly` → qua lắp ráp.
 - Đơn web hiện tại: `PENDING → READY → SHIPPING → DELIVERED`; trạng thái `CONFIRMED` cũ được đổi tên thành `READY` (dữ liệu cũ cần cập nhật, xem 5.9). `READY` nghĩa là "sẵn sàng giao / khách đến nhận".
 - Khách nhận tại shop: `READY → DELIVERED` (bỏ SHIPPING).
-- Chuyển trạng thái tự động: tạo đơn đủ hàng → bỏ qua `WAITING_STOCK`; hàng về đủ → `WAITING_ASSEMBLY` hoặc `READY`; thợ xong → `READY`. Sale/admin chuyển tay theo các bước hợp lệ (cập nhật `OrderStatusRules` và test).
+- Chuyển trạng thái tự động: tạo đơn đủ hàng → bỏ qua `WAITING_STOCK`; hàng về đủ → `WAITING_ASSEMBLY` hoặc `READY`; thợ xong → `READY`. Sale chuyển tay theo các bước hợp lệ, admin chỉ được hủy đơn (cập nhật `OrderStatusRules` và test).
 - Mọi lần đổi vẫn ghi `OrderStatusHistory`, vẫn gửi email/thông báo cho khách có tài khoản/email.
 
 ### 5.7 Lắp ráp (thợ)
-- API: `GET /api/tech/jobs` (ADMIN, SALE, TECHNICIAN: đơn `WAITING_ASSEMBLY`, `ASSEMBLING`; trả cấu hình **không có giá**), `POST /api/tech/jobs/{orderId}/claim` (gán thợ đang đăng nhập; chỉ khi chưa ai nhận), `POST /api/tech/jobs/{orderId}/start` (→ `ASSEMBLING`), `POST /api/tech/jobs/{orderId}/finish` (ghi chú bắt buộc → `READY`), `POST /api/tech/jobs/{orderId}/report-issue` (ghi chú bắt buộc; đơn về `WAITING_STOCK`, sinh việc đặt hàng cho linh kiện lỗi nếu sale chọn sau).
+- API: `GET /api/tech/jobs` (ADMIN, SALE, TECHNICIAN: đơn `WAITING_ASSEMBLY`, `ASSEMBLING`; trả cấu hình **không có giá**), `POST /api/tech/jobs/{orderId}/claim` (các thao tác từ đây chỉ TECHNICIAN; gán thợ đang đăng nhập; chỉ khi chưa ai nhận), `POST /api/tech/jobs/{orderId}/start` (→ `ASSEMBLING`), `POST /api/tech/jobs/{orderId}/finish` (ghi chú bắt buộc → `READY`), `POST /api/tech/jobs/{orderId}/report-issue` (ghi chú bắt buộc; đơn về `WAITING_STOCK`, sinh việc đặt hàng cho linh kiện lỗi nếu sale chọn sau).
 - FE: trang "Hàng chờ lắp ráp" dạng thẻ theo cột (Chờ lắp / Đang lắp / Của tôi), xem cấu hình, nút theo trạng thái.
 
 ### 5.8 Màn hình mới (FE, khu `/admin`)
