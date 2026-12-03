@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { createCounterOrder } from '../../api/counterOrders'
-import { getPcBuild } from '../../api/pcBuilder'
 import { getQuote, getQuoteStatusLabel } from '../../api/quotes'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
@@ -10,7 +9,6 @@ import CounterLinesEditor from '../../components/admin/CounterLinesEditor'
 import CustomerSuggestField from '../../components/admin/CustomerSuggestField'
 import ProductPicker from '../../components/admin/ProductPicker'
 import { useToast } from '../../context/ToastContext'
-import { useCustomerPrefill } from '../../hooks/useCustomerPrefill'
 import type { AdminProductItem } from '../../types/admin'
 import type { CounterFormLine, CounterOrderLineRequest, CounterOrderRequest, CounterPaymentMethod, CustomerLookup, DepositMethod } from '../../types/counterOrder'
 import { readReceiptMethod } from '../../utils/cashLabels'
@@ -61,12 +59,6 @@ export default function AdminCounterOrderFormPage() {
   if (quoteIdText !== null && quoteIdText !== '' && !isNaN(Number(quoteIdText))) {
     quoteId = Number(quoteIdText)
   }
-  const buildIdText = searchParams.get('buildId')
-  let buildId: number | null = null
-  if (buildIdText !== null && buildIdText !== '' && !isNaN(Number(buildIdText))) {
-    buildId = Number(buildIdText)
-  }
-
   const [quote, setQuote] = useState<Quote | null>(null)
   const [customerId, setCustomerId] = useState<number | null>(null)
   const [customerEmail, setCustomerEmail] = useState<string>('')
@@ -85,41 +77,6 @@ export default function AdminCounterOrderFormPage() {
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
   const [busy, setBusy] = useState<boolean>(false)
-
-  useEffect(() => {
-    async function loadBuild() {
-      if (quoteId !== null || buildId === null) {
-        return
-      }
-      setLoading(true)
-      try {
-        const build = await getPcBuild(buildId)
-        const formLines: CounterFormLine[] = []
-        for (let i = 0; i < build.lines.length; i++) {
-          const line = build.lines[i]
-          formLines.push({
-            key: i + 1,
-            lineType: 'STOCK',
-            productId: line.productId,
-            sku: line.sku,
-            name: line.name,
-            spec: '',
-            quantity: String(line.quantity),
-            unitPrice: String(line.price),
-            stockQuantity: line.stock,
-            imageUrl: line.imageUrl,
-          })
-        }
-        setLines(formLines)
-        setNextKey(formLines.length + 1)
-        setError('')
-      } catch (err) {
-        setError(getErrorText(err))
-      }
-      setLoading(false)
-    }
-    loadBuild()
-  }, [quoteId, buildId])
 
   useEffect(() => {
     async function loadQuote() {
@@ -145,13 +102,6 @@ export default function AdminCounterOrderFormPage() {
     }
     loadQuote()
   }, [quoteId])
-
-  useCustomerPrefill((info) => {
-    setCustomerId(info.userId)
-    setCustomerEmail(textOrEmpty(info.email))
-    setCustomerName(textOrEmpty(info.name))
-    setCustomerPhone(textOrEmpty(info.phone))
-  })
 
   function handlePickCustomer(customer: CustomerLookup) {
     setCustomerId(customer.id)
@@ -300,6 +250,10 @@ export default function AdminCounterOrderFormPage() {
     }
   }
 
+  if (quoteId === null) {
+    return <Navigate to="/admin/quotes/new" replace />
+  }
+
   if (loading) {
     return <p className="text-muted">Đang tải báo giá...</p>
   }
@@ -307,10 +261,10 @@ export default function AdminCounterOrderFormPage() {
   return (
     <div>
       <div className="mb-4">
-        <Link to="/admin/orders" className="text-sm text-brand hover:underline">
-          ← Danh sách đơn hàng
+        <Link to={'/admin/quotes/' + quoteId} className="text-sm text-brand hover:underline">
+          ← Về báo giá
         </Link>
-        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Lên đơn tại quầy</h1>
+        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Lên đơn từ báo giá</h1>
         {quote !== null && (
           <p className="mt-1 text-sm text-muted">
             Từ báo giá{' '}
@@ -486,7 +440,7 @@ export default function AdminCounterOrderFormPage() {
         <Button type="button" variant="primary" onClick={handleSubmit} disabled={busy}>
           {busy ? 'Đang lưu...' : 'Lên đơn'}
         </Button>
-        <Link to="/admin/orders" className="btn btn-secondary">
+        <Link to={'/admin/quotes/' + quoteId} className="btn btn-secondary">
           Hủy bỏ
         </Link>
       </div>

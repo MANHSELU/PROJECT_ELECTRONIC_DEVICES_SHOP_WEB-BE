@@ -9,11 +9,12 @@ interface CustomerSuggestFieldProps {
   label: string
   value: string
   enabled: boolean
+  disabled?: boolean
   onChange: (value: string) => void
   onPick: (customer: CustomerLookup) => void
 }
 
-export default function CustomerSuggestField({ id, label, value, enabled, onChange, onPick }: CustomerSuggestFieldProps) {
+export default function CustomerSuggestField({ id, label, value, enabled, disabled = false, onChange, onPick }: CustomerSuggestFieldProps) {
   const [open, setOpen] = useState<boolean>(false)
   const [results, setResults] = useState<CustomerLookup[]>([])
   const [error, setError] = useState<string>('')
@@ -71,6 +72,7 @@ export default function CustomerSuggestField({ id, label, value, enabled, onChan
         id={id}
         className="input-field"
         autoComplete="off"
+        disabled={disabled}
         value={value}
         onChange={(event) => handleChange(event.target.value)}
         onKeyDown={(event) => {

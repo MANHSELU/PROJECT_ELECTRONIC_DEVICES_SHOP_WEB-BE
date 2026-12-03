@@ -433,9 +433,6 @@ export default function AdminPcBuilderPage() {
             <Button type="button" onClick={() => goToNextStep('/admin/quotes/new')} disabled={busy}>
               Tạo báo giá
             </Button>
-            <Button type="button" onClick={() => goToNextStep('/admin/orders/new')} disabled={busy}>
-              Lên đơn tại quầy
-            </Button>
           </div>
         </aside>
       </div>

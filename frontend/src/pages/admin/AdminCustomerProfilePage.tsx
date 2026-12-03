@@ -131,9 +131,8 @@ export default function AdminCustomerProfilePage() {
         </div>
         {canSell && (
           <div className="flex flex-wrap gap-2">
-            <ButtonLink to={'/admin/quotes/new?customerKey=' + encodedKey}>Lập báo giá</ButtonLink>
-            <ButtonLink to={'/admin/orders/new?customerKey=' + encodedKey} variant="primary">
-              Lên đơn tại quầy
+            <ButtonLink to={'/admin/quotes/new?customerKey=' + encodedKey} variant="primary">
+              Lập báo giá
             </ButtonLink>
           </div>
         )}

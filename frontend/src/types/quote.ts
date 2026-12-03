@@ -72,6 +72,7 @@ export interface QuoteLineRequest {
 }
 
 export interface QuoteRequest {
+  customerId: number | null
   customerName: string
   customerPhone: string
   customerNote: string
