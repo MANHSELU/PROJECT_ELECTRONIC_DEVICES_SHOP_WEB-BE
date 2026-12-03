@@ -144,10 +144,6 @@ public class AssemblyServiceImpl implements AssemblyService {
     }
 
     private void checkCanWork(Order order, String actorEmail) {
-        Users actor = userRepository.findByEmail(actorEmail);
-        if (actor != null && actor.getRole() == Users.Role.ADMIN) {
-            return;
-        }
         Users technician = order.getAssignedTechnician();
         if (technician == null || actorEmail == null || !actorEmail.equals(technician.getEmail())) {
             throw new AppException(ErrorCode.ASSEMBLY_NOT_ASSIGNED);

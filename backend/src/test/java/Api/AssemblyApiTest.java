@@ -219,7 +219,9 @@ class AssemblyApiTest extends ApiTestBase {
         post(jobUrl(orderId, "finish"), tech, "{}").andExpect(status().isBadRequest());
         assertEquals("ASSEMBLING", orderStatusInDb(orderId));
 
-        post(jobUrl(orderId, "finish"), admin, "{\"note\":\"Admin xac nhan\"}").andExpect(status().isOk());
+        post(jobUrl(orderId, "finish"), admin, "{\"note\":\"Admin xac nhan\"}").andExpect(status().isForbidden());
+        assertEquals("ASSEMBLING", orderStatusInDb(orderId));
+        post(jobUrl(orderId, "finish"), tech, "{\"note\":\"Tho xac nhan\"}").andExpect(status().isOk());
         assertEquals("READY", orderStatusInDb(orderId));
     }
 
@@ -313,9 +315,9 @@ class AssemblyApiTest extends ApiTestBase {
         post(jobUrl(orderId, "start"), sale, null).andExpect(status().isForbidden());
         post(jobUrl(orderId, "finish"), sale, "{\"note\":\"x\"}").andExpect(status().isForbidden());
 
-        ResultActions claimed = post(jobUrl(orderId, "claim"), admin, null);
-        claimed.andExpect(status().isOk());
-        assertEquals(admin.getUser_id(), readJson(claimed).get("assignedTechnicianId").asInt());
+        assertEquals(1, listJobs(admin).size());
+        post(jobUrl(orderId, "claim"), admin, null).andExpect(status().isForbidden());
+        assertTrue(listJobs(admin).get(0).get("assignedTechnicianId").isNull());
         assertEquals("WAITING_ASSEMBLY", orderStatusInDb(orderId));
     }
 }

@@ -30,21 +30,21 @@ public class AssemblyController {
     }
 
     @PostMapping("/{orderId}/claim")
-    @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
+    @PreAuthorize("hasRole('TECHNICIAN')")
     public ResponseEntity<AssemblyJobDTO> claim(Authentication authentication, @PathVariable int orderId) {
         String email = (String) authentication.getPrincipal();
         return ResponseEntity.ok(assemblyService.claim(orderId, email));
     }
 
     @PostMapping("/{orderId}/start")
-    @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
+    @PreAuthorize("hasRole('TECHNICIAN')")
     public ResponseEntity<AssemblyJobDTO> start(Authentication authentication, @PathVariable int orderId) {
         String email = (String) authentication.getPrincipal();
         return ResponseEntity.ok(assemblyService.start(orderId, email));
     }
 
     @PostMapping("/{orderId}/finish")
-    @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
+    @PreAuthorize("hasRole('TECHNICIAN')")
     public ResponseEntity<AssemblyJobDTO> finish(Authentication authentication, @PathVariable int orderId,
                                                  @RequestBody(required = false) AssemblyFinishDTO request) {
         String email = (String) authentication.getPrincipal();
@@ -56,7 +56,7 @@ public class AssemblyController {
     }
 
     @PostMapping("/{orderId}/report-issue")
-    @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
+    @PreAuthorize("hasRole('TECHNICIAN')")
     public ResponseEntity<AssemblyJobDTO> reportIssue(Authentication authentication, @PathVariable int orderId,
                                                       @RequestBody(required = false) AssemblyIssueDTO request) {
         String email = (String) authentication.getPrincipal();
