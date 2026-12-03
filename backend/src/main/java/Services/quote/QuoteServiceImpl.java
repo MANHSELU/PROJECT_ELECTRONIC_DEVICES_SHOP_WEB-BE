@@ -316,6 +316,9 @@ public class QuoteServiceImpl implements QuoteService {
                 throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
             }
             line.setProduct(product);
+            if (request.getWarrantyMonths() == null) {
+                line.setWarrantyMonths(product.getWarrantyMonths());
+            }
             if (isBlank(request.getName())) {
                 line.setName(product.getProduct_name());
             } else {

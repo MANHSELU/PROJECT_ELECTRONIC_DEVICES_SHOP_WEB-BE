@@ -79,9 +79,10 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
         {lines.map((line, index) => {
           const availability = getFormLineAvailability(line)
           const showDetail = openKeys.includes(line.key) || line.spec !== '' || line.note !== ''
-          let pricePlaceholder = 'Đơn giá *'
-          if (line.lineType === 'STOCK' && line.basePrice !== null) {
-            pricePlaceholder = 'Tự tính (' + formatPrice(line.basePrice) + ')'
+          const fixed = readOnly || line.lineType === 'STOCK'
+          let warrantyText = line.warrantyMonths
+          if (warrantyText === '') {
+            warrantyText = '—'
           }
           return (
             <tr key={line.key} className="border-t border-line align-top">
@@ -158,13 +159,13 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                 )}
               </td>
               <td className="p-3">
-                {readOnly && <div className="flex h-11 items-center font-mono">{formatPrice(getFormLineUnitPrice(line))}</div>}
-                {!readOnly && (
+                {fixed && <div className="flex h-11 items-center whitespace-nowrap font-mono">{formatPrice(getFormLineUnitPrice(line))}</div>}
+                {!fixed && (
                   <input
                     type="number"
                     min="0"
                     className="input-field h-11 w-40 font-mono"
-                    placeholder={pricePlaceholder}
+                    placeholder="Đơn giá *"
                     aria-label="Đơn giá"
                     value={line.unitPrice}
                     onChange={(event) => changeLine(line.key, 'unitPrice', event.target.value)}
@@ -172,8 +173,8 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                 )}
               </td>
               <td className="p-3">
-                {readOnly && <div className="flex h-11 items-center font-mono">{line.warrantyMonths}</div>}
-                {!readOnly && (
+                {fixed && <div className="flex h-11 items-center font-mono">{warrantyText}</div>}
+                {!fixed && (
                   <input
                     type="number"
                     min="0"

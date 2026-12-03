@@ -98,6 +98,7 @@ export interface AdminProductItem {
   quantity: number
   isActive: boolean
   thumbnail: string | null
+  warrantyMonths: number | null
   category: { id: number; name: string } | null
 }
 

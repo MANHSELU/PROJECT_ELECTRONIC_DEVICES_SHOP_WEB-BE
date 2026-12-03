@@ -13,7 +13,6 @@ import {
 } from '../../api/quotes'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
-import ButtonLink from '../../components/ButtonLink'
 import FormField from '../../components/FormField'
 import CustomerSuggestField from '../../components/admin/CustomerSuggestField'
 import ProductPickerDialog from '../../components/admin/ProductPickerDialog'
@@ -107,6 +106,7 @@ export default function AdminQuoteFormPage() {
         name: line.name,
         spec: textOrEmpty(line.spec),
         quantity: String(line.quantity),
+        savedQuantity: String(line.quantity),
         unitPrice: String(line.unitPrice),
         basePrice: null,
         warrantyMonths: line.warrantyMonths === null ? '' : String(line.warrantyMonths),
@@ -135,6 +135,7 @@ export default function AdminQuoteFormPage() {
             name: line.name,
             spec: '',
             quantity: String(line.quantity),
+            savedQuantity: '',
             unitPrice: String(line.price),
             basePrice: line.price,
             warrantyMonths: '',
@@ -221,9 +222,10 @@ export default function AdminQuoteFormPage() {
       name: product.name,
       spec: '',
       quantity: quantity,
+      savedQuantity: '',
       unitPrice: '',
       basePrice: product.price,
-      warrantyMonths: '',
+      warrantyMonths: product.warrantyMonths === null ? '' : String(product.warrantyMonths),
       note: '',
       stockQuantity: product.quantity,
       imageUrl: product.thumbnail,
@@ -253,6 +255,7 @@ export default function AdminQuoteFormPage() {
       name: '',
       spec: '',
       quantity: '1',
+      savedQuantity: '',
       unitPrice: '',
       basePrice: null,
       warrantyMonths: '',
@@ -294,7 +297,8 @@ export default function AdminQuoteFormPage() {
         return null
       }
       let unitPrice: number | null = null
-      if (line.unitPrice.trim() !== '') {
+      const keepPrice = line.lineType === 'CUSTOM' || line.quantity === line.savedQuantity
+      if (keepPrice && line.unitPrice.trim() !== '') {
         unitPrice = Number(line.unitPrice)
         if (isNaN(unitPrice) || unitPrice < 0) {
           setError('Dòng ' + (i + 1) + ': đơn giá không hợp lệ')
@@ -433,14 +437,15 @@ export default function AdminQuoteFormPage() {
     if (quote === null) {
       return
     }
-    if (dirty && !window.confirm('Có thay đổi chưa lưu. Vẫn lên đơn theo báo giá đã lưu?')) {
-      return
-    }
     navigate('/admin/orders/new?quoteId=' + quote.id)
   }
 
   const savedCustomer = quote !== null && quote.customerId !== null
   const canSuggest = !readOnly && (customerId === null || savedCustomer)
+
+  const showOrder = canOrder && !dirty
+  const showSave = !readOnly && !showOrder
+  const linkClass = 'text-brand hover:underline disabled:opacity-50'
 
   let total = 0
   for (let i = 0; i < lines.length; i++) {
@@ -489,9 +494,24 @@ export default function AdminQuoteFormPage() {
           )}
         </div>
         {quote !== null && (
-          <span className={'notch-sm inline-block border bg-soft px-3 py-1 font-display text-sm font-semibold tracking-wide ' + getQuoteStatusClass(status)}>
-            {getQuoteStatusLabel(status)}
-          </span>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            {canSell && status === 'DRAFT' && (
+              <button type="button" className={linkClass} onClick={handleSend} disabled={busy}>
+                Gửi khách
+              </button>
+            )}
+            {canShare && (
+              <button type="button" className={linkClass} onClick={handleCopyLink}>
+                Sao chép link
+              </button>
+            )}
+            <Link to={'/admin/quotes/' + quote.id + '/print'} className={linkClass}>
+              In
+            </Link>
+            <span className={'notch-sm inline-block border bg-soft px-3 py-1 font-display text-sm font-semibold tracking-wide ' + getQuoteStatusClass(status)}>
+              {getQuoteStatusLabel(status)}
+            </span>
+          </div>
         )}
       </div>
 
@@ -564,7 +584,10 @@ export default function AdminQuoteFormPage() {
           <p className="text-sm md:col-span-2">
             <span className="notch-sm mr-2 inline-block border border-success bg-soft px-2 py-0.5 font-display text-xs font-semibold text-success">Có tài khoản</span>
             {!readOnly && !savedCustomer && (
-              <button type="button" className="text-sm text-danger hover:underline" onClick={() => setCustomerId(null)}>
+              <button type="button" className="text-sm text-danger hover:underline" onClick={() => {
+                setCustomerId(null)
+                setDirty(true)
+              }}>
                 Bỏ chọn (khách vãng lai)
               </button>
             )}
@@ -633,7 +656,7 @@ export default function AdminQuoteFormPage() {
             Tổng cộng: <span className="font-mono text-brand">{formatPrice(total)}</span>
           </p>
           {hasAutoPrice && !readOnly && (
-            <p className="text-xs text-muted">Dòng để trống đơn giá sẽ được hệ thống tính theo giá bậc khi lưu; tổng hiện tại là tạm tính.</p>
+            <p className="text-xs text-muted">Giá lấy theo giá bán của sản phẩm. Mua số lượng nhiều được tính giá bậc khi lưu, nên tổng hiện tại là tạm tính.</p>
           )}
         </div>
       </div>
@@ -641,23 +664,12 @@ export default function AdminQuoteFormPage() {
       {pickerOpen && <ProductPickerDialog addedIds={getProductIds()} onPick={addProductLine} onClose={() => setPickerOpen(false)} />}
 
       <div className="flex flex-wrap gap-2">
-        {!readOnly && (
-          <Button type="button" variant={canOrder ? 'secondary' : 'primary'} onClick={handleSave} disabled={busy}>
-            {busy ? 'Đang xử lý...' : 'Lưu'}
+        {showSave && (
+          <Button type="button" variant="primary" onClick={handleSave} disabled={busy}>
+            {busy ? 'Đang xử lý...' : 'Lưu báo giá'}
           </Button>
         )}
-        {canSell && status === 'DRAFT' && (
-          <Button type="button" onClick={handleSend} disabled={busy}>
-            Gửi khách
-          </Button>
-        )}
-        {canShare && (
-          <Button type="button" onClick={handleCopyLink}>
-            Sao chép link
-          </Button>
-        )}
-        {quote !== null && <ButtonLink to={'/admin/quotes/' + quote.id + '/print'}>In</ButtonLink>}
-        {canOrder && (
+        {showOrder && (
           <Button type="button" variant="primary" onClick={handleOrder} disabled={busy}>
             Lên đơn
           </Button>
@@ -667,9 +679,14 @@ export default function AdminQuoteFormPage() {
             Hủy báo giá
           </Button>
         )}
+        {quote === null && (
+          <Link to="/admin/quotes" className="btn btn-secondary">
+            Hủy
+          </Link>
+        )}
       </div>
       {canSell && quote !== null && status === 'DRAFT' && (
-        <p className="mt-3 text-sm text-muted">Báo giá nháp chưa có link cho khách. Bấm "Gửi khách" để lấy link.</p>
+        <p className="mt-3 text-sm text-muted">Báo giá nháp chưa có link cho khách. Bấm "Gửi khách" ở góc trên để lấy link.</p>
       )}
     </div>
   )
