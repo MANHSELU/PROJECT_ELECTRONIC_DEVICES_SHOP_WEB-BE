@@ -44,6 +44,56 @@ export function getMenuForRole(role: string): AdminMenuItem[] {
   return result
 }
 
+export interface AdminMenuGroup {
+  title: string
+  items: AdminMenuItem[]
+}
+
+interface GroupDefinition {
+  title: string
+  paths: string[]
+}
+
+const ADMIN_GROUPS: GroupDefinition[] = [
+  { title: 'Tổng quan', paths: ['/admin', '/admin/todo'] },
+  { title: 'Bán hàng', paths: ['/admin/orders/new', '/admin/orders', '/admin/quotes', '/admin/pc-builder', '/admin/vouchers'] },
+  { title: 'Khách hàng', paths: ['/admin/customers', '/admin/messages', '/admin/reviews', '/admin/warranties'] },
+  { title: 'Thu chi', paths: ['/admin/receipts', '/admin/shifts'] },
+  { title: 'Kho hàng', paths: ['/admin/products', '/admin/categories', '/admin/stock-receipts', '/admin/procurements', '/admin/suppliers'] },
+  { title: 'Kỹ thuật', paths: ['/admin/assembly'] },
+  { title: 'Hệ thống', paths: ['/admin/users', '/admin/settings'] },
+]
+
+function findMenuItem(items: AdminMenuItem[], path: string): AdminMenuItem | null {
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].to === path) {
+      return items[i]
+    }
+  }
+  return null
+}
+
+export function getMenuGroupsForRole(role: string): AdminMenuGroup[] {
+  const items = getMenuForRole(role)
+  if (role !== 'ADMIN') {
+    return [{ title: '', items: items }]
+  }
+  const groups: AdminMenuGroup[] = []
+  for (let i = 0; i < ADMIN_GROUPS.length; i++) {
+    const groupItems: AdminMenuItem[] = []
+    for (let j = 0; j < ADMIN_GROUPS[i].paths.length; j++) {
+      const item = findMenuItem(items, ADMIN_GROUPS[i].paths[j])
+      if (item !== null) {
+        groupItems.push(item)
+      }
+    }
+    if (groupItems.length > 0) {
+      groups.push({ title: ADMIN_GROUPS[i].title, items: groupItems })
+    }
+  }
+  return groups
+}
+
 export function isStoreBlockedRole(role: string): boolean {
   return isStaffRole(role)
 }

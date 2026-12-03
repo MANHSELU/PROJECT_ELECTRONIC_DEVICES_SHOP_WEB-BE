@@ -4,8 +4,8 @@ import { useAuth } from '../../context/AuthContext'
 import NotificationBell from '../NotificationBell'
 import UnreadMessagesBadge from '../UnreadMessagesBadge'
 import ThemeToggle from '../ThemeToggle'
-import { getMenuForRole, isMenuItemActive } from '../../config/adminMenu'
-import type { AdminMenuItem } from '../../config/adminMenu'
+import { getMenuGroupsForRole, isMenuItemActive } from '../../config/adminMenu'
+import type { AdminMenuGroup } from '../../config/adminMenu'
 import { getRoleLabel } from '../../utils/roles'
 import ShiftStatusChip from './ShiftStatusChip'
 
@@ -23,16 +23,16 @@ export default function AdminLayout() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState<boolean>(false)
 
-  let menu: AdminMenuItem[] = []
+  let groups: AdminMenuGroup[] = []
   let roleLabel = ''
   let showShiftChip = false
   if (user !== null) {
     showShiftChip = user.role === 'ADMIN' || user.role === 'SALE'
-    menu = getMenuForRole(user.role)
+    groups = getMenuGroupsForRole(user.role)
     roleLabel = getRoleLabel(user.role)
   }
-  if (menu.length === 0) {
-    menu = [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }]
+  if (groups.length === 0) {
+    groups = [{ title: '', items: [{ to: '/admin', label: 'Trang chính', roles: [], ready: true, end: true }] }]
   }
 
   async function handleLogout() {
@@ -72,18 +72,25 @@ export default function AdminLayout() {
             </svg>
           </button>
         </div>
-        <nav aria-label="Menu quản trị" className="flex flex-col gap-1">
-          {menu.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => getLinkClass(isMenuItemActive(item, location.pathname, isActive))}
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
-              {item.to === '/admin/messages' && <UnreadMessagesBadge admin={true} />}
-            </NavLink>
+        <nav aria-label="Menu quản trị" className="flex flex-col gap-4">
+          {groups.map((group) => (
+            <div key={group.title} className="flex flex-col gap-1">
+              {group.title !== '' && (
+                <p className="px-3 pb-1 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">{group.title}</p>
+              )}
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => getLinkClass(isMenuItemActive(item, location.pathname, isActive))}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                  {item.to === '/admin/messages' && <UnreadMessagesBadge admin={true} />}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
       </aside>

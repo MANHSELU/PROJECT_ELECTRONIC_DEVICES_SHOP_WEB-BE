@@ -5,12 +5,12 @@ import Button from '../../components/Button'
 import { useCountUp } from '../../hooks/useCountUp'
 import Skeleton from '../../components/Skeleton'
 import RevenueChart from '../../components/admin/RevenueChart'
-import StatusBadge from '../../components/admin/StatusBadge'
+import OrderStatusDonut from '../../components/admin/OrderStatusDonut'
+import TopProductsChart from '../../components/admin/TopProductsChart'
 import type { Dashboard } from '../../types/admin'
 import { formatPrice } from '../../utils/formatPrice'
 
-const RANGES: number[] = [7, 30, 90]
-const STATUSES: string[] = ['PENDING', 'WAITING_STOCK', 'WAITING_ASSEMBLY', 'ASSEMBLING', 'READY', 'SHIPPING', 'DELIVERED', 'CANCELLED']
+const RANGES: number[] = [7, 30, 90, 365]
 
 interface KpiCardProps {
   label: string
@@ -102,14 +102,7 @@ export default function AdminDashboardPage() {
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <section className="notch border border-line bg-card p-4">
               <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Đơn hàng theo trạng thái</h2>
-              <ul className="space-y-2">
-                {STATUSES.map((status) => (
-                  <li key={status} className="flex items-center justify-between">
-                    <StatusBadge value={status} />
-                    <span className="font-mono">{data.ordersByStatus[status] || 0}</span>
-                  </li>
-                ))}
-              </ul>
+              <OrderStatusDonut data={data.ordersByStatus} />
             </section>
 
             <section className="notch border border-line bg-card p-4">
@@ -140,31 +133,7 @@ export default function AdminDashboardPage() {
 
           <section className="mt-6 notch border border-line bg-card p-4">
             <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Sản phẩm bán chạy</h2>
-            {data.topProducts.length === 0 && <p className="text-muted">Chưa có dữ liệu.</p>}
-            {data.topProducts.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="sticky top-0 z-10 bg-soft">
-                    <tr className="border-b border-line bg-soft font-display text-xs uppercase tracking-wide text-muted">
-                      <th className="px-2 py-2">Sản phẩm</th>
-                      <th className="px-2 py-2">SKU</th>
-                      <th className="px-2 py-2 text-right">Đã bán</th>
-                      <th className="px-2 py-2 text-right">Doanh thu</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.topProducts.map((item) => (
-                      <tr key={item.productId} className="row-glow border-b border-line even:bg-soft/40">
-                        <td className="px-2 py-2 text-heading">{item.name}</td>
-                        <td className="px-2 py-2 font-mono">{item.sku}</td>
-                        <td className="px-2 py-2 text-right font-mono">{item.soldQuantity}</td>
-                        <td className="px-2 py-2 text-right font-mono">{formatPrice(item.revenue)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <TopProductsChart data={data.topProducts} />
           </section>
         </>
       )}
