@@ -206,7 +206,6 @@ export default function AdminTodoPage() {
             </p>
 
             <section className={SECTION_CLASS + ' mt-6'}>
-              <h2 className={SECTION_TITLE_CLASS}>Doanh thu theo ngày</h2>
               <RevenueChart data={overview.revenueByDay} hideWhenEmpty={true} />
             </section>
 

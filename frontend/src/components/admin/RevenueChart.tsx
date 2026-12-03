@@ -1,16 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import * as echarts from 'echarts/core'
 import { LineChart } from 'echarts/charts'
-import { DataZoomComponent, GridComponent, ToolboxComponent, TooltipComponent } from 'echarts/components'
+import { DataZoomComponent, GridComponent, TitleComponent, ToolboxComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { formatPrice } from '../../utils/formatPrice'
-import { getCurrentTheme } from '../../utils/theme'
-import type { Theme } from '../../utils/theme'
 import type { RevenueByDay } from '../../types/admin'
 
 const ONE_DAY = 24 * 3600 * 1000
 
-echarts.use([LineChart, DataZoomComponent, GridComponent, ToolboxComponent, TooltipComponent, CanvasRenderer])
+echarts.use([LineChart, DataZoomComponent, GridComponent, TitleComponent, ToolboxComponent, TooltipComponent, CanvasRenderer])
 
 interface RevenueChartProps {
   data: RevenueByDay[]
@@ -24,12 +22,6 @@ function hasAnyRevenue(data: RevenueByDay[]): boolean {
     }
   }
   return false
-}
-
-function readColor(name: string, alpha: number): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-  const parts = value.split(' ')
-  return 'rgba(' + parts.join(',') + ',' + alpha + ')'
 }
 
 function formatShortMoney(value: number): string {
@@ -51,13 +43,9 @@ function buildOption(data: RevenueByDay[]) {
     points.push([data[i].date, data[i].revenue])
   }
 
-  const textColor = readColor('--color-muted', 1)
-  const lineColor = readColor('--color-line', 1)
-  const accentColor = readColor('--color-accent', 1)
-
   return {
-    textStyle: { color: textColor },
-    grid: { left: 60, right: 24, top: 44, bottom: 72 },
+    title: { left: 'center', text: 'Doanh thu theo ngày' },
+    grid: { left: 72, right: 40, top: 64, bottom: 84 },
     tooltip: {
       trigger: 'axis' as const,
       position: function (point: number[]) {
@@ -68,39 +56,32 @@ function buildOption(data: RevenueByDay[]) {
       },
     },
     toolbox: {
-      right: 8,
-      iconStyle: { borderColor: textColor },
+      right: 16,
       feature: {
         dataZoom: { yAxisIndex: 'none' as const, title: { zoom: 'Phóng to vùng', back: 'Quay lại' } },
         restore: { title: 'Khôi phục' },
-        saveAsImage: { title: 'Tải ảnh', name: 'doanh-thu', backgroundColor: readColor('--color-card', 1) },
+        saveAsImage: { title: 'Tải ảnh', name: 'doanh-thu' },
       },
     },
     xAxis: {
       type: 'time' as const,
       minInterval: ONE_DAY,
-      axisLine: { lineStyle: { color: lineColor } },
-      axisLabel: { color: textColor, hideOverlap: true, formatter: '{dd}/{MM}' },
+      axisLabel: { hideOverlap: true },
     },
     yAxis: {
       type: 'value' as const,
-      name: 'Doanh thu (đ)',
-      nameTextStyle: { color: textColor },
-      splitLine: { lineStyle: { color: lineColor } },
-      axisLabel: { color: textColor, formatter: formatShortMoney },
+      axisLabel: { formatter: formatShortMoney },
     },
     dataZoom: [
       { type: 'inside' as const, start: 0, end: 100, minValueSpan: 6 * ONE_DAY },
-      { type: 'slider' as const, start: 0, end: 100, minValueSpan: 6 * ONE_DAY, textStyle: { color: textColor }, borderColor: lineColor },
+      { type: 'slider' as const, start: 0, end: 100, minValueSpan: 6 * ONE_DAY },
     ],
     series: [
       {
         name: 'Doanh thu',
         type: 'line' as const,
         symbol: 'none',
-        lineStyle: { color: accentColor, width: 2 },
-        itemStyle: { color: accentColor },
-        areaStyle: { color: readColor('--color-accent', 0.55) },
+        areaStyle: {},
         data: points,
       },
     ],
@@ -109,17 +90,7 @@ function buildOption(data: RevenueByDay[]) {
 
 export default function RevenueChart({ data, hideWhenEmpty = false }: RevenueChartProps) {
   const boxRef = useRef<HTMLDivElement>(null)
-  const [theme, setThemeState] = useState<Theme>(getCurrentTheme())
   const isEmpty = data.length === 0 || (hideWhenEmpty && !hasAnyRevenue(data))
-
-  useEffect(() => {
-    function handleClassChange() {
-      setThemeState(getCurrentTheme())
-    }
-    const observer = new MutationObserver(handleClassChange)
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => observer.disconnect()
-  }, [])
 
   useEffect(() => {
     const box = boxRef.current
@@ -139,11 +110,15 @@ export default function RevenueChart({ data, hideWhenEmpty = false }: RevenueCha
       observer.disconnect()
       chart.dispose()
     }
-  }, [data, theme, isEmpty])
+  }, [data, isEmpty])
 
   if (isEmpty) {
     return <p className="py-8 text-center text-muted">Chưa có doanh thu trong khoảng này.</p>
   }
 
-  return <div ref={boxRef} className="h-80 w-full" role="img" aria-label="Biểu đồ doanh thu theo ngày" />
+  return (
+    <div className="bg-white pt-3">
+      <div ref={boxRef} className="h-[560px] w-full" role="img" aria-label="Biểu đồ doanh thu theo ngày" />
+    </div>
+  )
 }
