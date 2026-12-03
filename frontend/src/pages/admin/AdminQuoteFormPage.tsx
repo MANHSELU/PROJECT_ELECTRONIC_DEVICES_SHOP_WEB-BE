@@ -17,6 +17,7 @@ import ButtonLink from '../../components/ButtonLink'
 import FormField from '../../components/FormField'
 import ProductPicker from '../../components/admin/ProductPicker'
 import QuoteLinesEditor from '../../components/admin/QuoteLinesEditor'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useCustomerPrefill } from '../../hooks/useCustomerPrefill'
 import type { AdminProductItem } from '../../types/admin'
@@ -26,6 +27,7 @@ import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 import { getFormLineTotal } from '../../utils/quoteLines'
 import { getCustomerProfilePath } from '../../utils/customerLinks'
+import { canDoSales } from '../../utils/roles'
 
 function textOrEmpty(value: string | null): string {
   if (value === null) {
@@ -49,6 +51,8 @@ export default function AdminQuoteFormPage() {
   const params = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const { user } = useAuth()
+  const canSell = user !== null && canDoSales(user.role)
   const quoteId = params.id ? Number(params.id) : null
   const [searchParams] = useSearchParams()
   const buildIdText = searchParams.get('buildId')
@@ -166,16 +170,24 @@ export default function AdminQuoteFormPage() {
   if (quote !== null) {
     status = quote.status
   }
-  let readOnly = false
+  let isClosed = false
   if (status === 'ORDERED' || status === 'CANCELLED') {
+    isClosed = true
+  }
+  let readOnly = false
+  if (isClosed || !canSell) {
     readOnly = true
+  }
+  let readOnlyText = 'Bạn chỉ xem báo giá, không sửa được.'
+  if (isClosed) {
+    readOnlyText = 'Báo giá ' + getQuoteStatusLabel(status).toLowerCase() + ', chỉ xem, không sửa được.'
   }
   let isExpired = false
   if (status === 'EXPIRED' || (quote !== null && quote.expired)) {
     isExpired = true
   }
   let canOrder = false
-  if (quote !== null && (status === 'DRAFT' || status === 'SENT') && !isExpired) {
+  if (canSell && quote !== null && (status === 'DRAFT' || status === 'SENT') && !isExpired) {
     canOrder = true
   }
   let canCancel = false
@@ -460,7 +472,7 @@ export default function AdminQuoteFormPage() {
       )}
       {readOnly && (
         <p role="status" className="notch-sm mb-4 border border-line-strong bg-soft p-3 text-sm text-muted">
-          Báo giá {getQuoteStatusLabel(status).toLowerCase()}, chỉ xem, không sửa được.
+          {readOnlyText}
         </p>
       )}
 
@@ -582,7 +594,7 @@ export default function AdminQuoteFormPage() {
             {busy ? 'Đang xử lý...' : 'Lưu'}
           </Button>
         )}
-        {status === 'DRAFT' && (
+        {canSell && status === 'DRAFT' && (
           <Button type="button" onClick={handleSend} disabled={busy}>
             Gửi khách
           </Button>
@@ -604,7 +616,7 @@ export default function AdminQuoteFormPage() {
           </Button>
         )}
       </div>
-      {quote !== null && status === 'DRAFT' && (
+      {canSell && quote !== null && status === 'DRAFT' && (
         <p className="mt-3 text-sm text-muted">Báo giá nháp chưa có link cho khách. Bấm "Gửi khách" để lấy link.</p>
       )}
     </div>

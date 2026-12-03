@@ -6,12 +6,14 @@ import Alert from '../../components/Alert'
 import ButtonLink from '../../components/ButtonLink'
 import CustomerNotesPanel from '../../components/admin/CustomerNotesPanel'
 import StatusBadge from '../../components/admin/StatusBadge'
+import { useAuth } from '../../context/AuthContext'
 import type { CustomerNote, CustomerProfileDetail } from '../../types/customer'
 import { getZaloLink } from '../../utils/customerLinks'
 import { getErrorText } from '../../utils/errors'
 import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { sourceLabel } from '../../utils/orderLabels'
+import { canDoSales } from '../../utils/roles'
 
 type ProfileTab = 'orders' | 'quotes' | 'notes'
 
@@ -34,6 +36,8 @@ function dateOrDash(value: string | null): string {
 }
 
 export default function AdminCustomerProfilePage() {
+  const { user } = useAuth()
+  const canSell = user !== null && canDoSales(user.role)
   const params = useParams()
   const routeKey = params.key ? params.key : ''
 
@@ -125,12 +129,14 @@ export default function AdminCustomerProfilePage() {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink to={'/admin/quotes/new?customerKey=' + encodedKey}>Lập báo giá</ButtonLink>
-          <ButtonLink to={'/admin/orders/new?customerKey=' + encodedKey} variant="primary">
-            Lên đơn tại quầy
-          </ButtonLink>
-        </div>
+        {canSell && (
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink to={'/admin/quotes/new?customerKey=' + encodedKey}>Lập báo giá</ButtonLink>
+            <ButtonLink to={'/admin/orders/new?customerKey=' + encodedKey} variant="primary">
+              Lên đơn tại quầy
+            </ButtonLink>
+          </div>
+        )}
       </div>
 
       {error !== '' && <Alert type="error" text={error} />}

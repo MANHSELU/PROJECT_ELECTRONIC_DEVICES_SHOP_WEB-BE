@@ -6,14 +6,18 @@ import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import ButtonLink from '../../components/ButtonLink'
 import Pagination from '../../components/admin/Pagination'
+import { useAuth } from '../../context/AuthContext'
 import type { QuoteSummary } from '../../types/quote'
 import { formatDateTime } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
+import { canDoSales } from '../../utils/roles'
 
 const PAGE_SIZE = 20
 
 export default function AdminQuotesPage() {
+  const { user } = useAuth()
+  const canSell = user !== null && canDoSales(user.role)
   const [quotes, setQuotes] = useState<QuoteSummary[]>([])
   const [page, setPage] = useState<number>(0)
   const [totalPages, setTotalPages] = useState<number>(0)
@@ -55,9 +59,11 @@ export default function AdminQuotesPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-heading">Báo giá</h1>
-        <ButtonLink to="/admin/quotes/new" variant="primary">
-          Lập báo giá
-        </ButtonLink>
+        {canSell && (
+          <ButtonLink to="/admin/quotes/new" variant="primary">
+            Lập báo giá
+          </ButtonLink>
+        )}
       </div>
 
       <form onSubmit={handleFilter} className="mb-4 flex flex-wrap items-end gap-3">
