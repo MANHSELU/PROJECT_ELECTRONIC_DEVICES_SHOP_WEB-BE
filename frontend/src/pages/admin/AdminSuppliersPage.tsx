@@ -8,6 +8,7 @@ import ExcelImportButtons from '../../components/admin/ExcelImportButtons'
 import { useToast } from '../../context/ToastContext'
 import type { Supplier } from '../../types/supplier'
 import { getErrorText } from '../../utils/errors'
+import { checkOptionalPhone, checkText, MAX_NOTE } from '../../utils/validation'
 
 function textOrEmpty(value: string | null): string {
   if (value === null) {
@@ -81,6 +82,10 @@ export default function AdminSuppliersPage() {
     event.preventDefault()
     if (name.trim() === '') {
       setFormError('Hãy nhập tên nhà cung cấp')
+      return
+    }
+    if (checkText(name, 'Tên', 200) !== '' || checkOptionalPhone(phone) !== '') {
+      setFormError('Hãy sửa các ô đang báo đỏ')
       return
     }
     setFormError('')
@@ -224,16 +229,16 @@ export default function AdminSuppliersPage() {
             </h2>
             {formError !== '' && <Alert type="error" text={formError} />}
             <form onSubmit={handleSave} className="space-y-4">
-              <FormField id="supplier-name" label="Tên nhà cung cấp *" value={name} autoFocus onChange={(event) => setName(event.target.value)} />
+              <FormField id="supplier-name" label="Tên nhà cung cấp *" value={name} autoFocus maxLength={200} onChange={(event) => setName(event.target.value)} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField id="supplier-phone" label="Điện thoại" value={phone} onChange={(event) => setPhone(event.target.value)} />
-                <FormField id="supplier-zalo" label="Zalo" value={zalo} onChange={(event) => setZalo(event.target.value)} />
+                <FormField id="supplier-phone" label="Điện thoại" value={phone} error={checkOptionalPhone(phone)} onChange={(event) => setPhone(event.target.value)} />
+                <FormField id="supplier-zalo" label="Zalo" value={zalo} maxLength={200} onChange={(event) => setZalo(event.target.value)} />
               </div>
               <div>
                 <label htmlFor="supplier-note" className="mb-1 block font-display text-sm font-semibold uppercase tracking-wide text-heading">
                   Ghi chú
                 </label>
-                <textarea id="supplier-note" rows={3} className="input-field" value={note} onChange={(event) => setNote(event.target.value)} />
+                <textarea id="supplier-note" rows={3} className="input-field" maxLength={MAX_NOTE} value={note} onChange={(event) => setNote(event.target.value)} />
               </div>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" className="h-4 w-4 accent-cyan-500" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />

@@ -5,6 +5,7 @@ import { ApiError } from '../../api/client'
 import Alert from '../Alert'
 import Button from '../Button'
 import type { StockMovement } from '../../types/stock'
+import { MAX_STOCK } from '../../utils/validation'
 
 interface StockAdjustDialogProps {
   productId: number
@@ -60,6 +61,10 @@ export default function StockAdjustDialog({ productId, productName, currentQuant
     }
     if (currentQuantity + changeNumber < 0) {
       setError('Tồn kho sau điều chỉnh không được âm')
+      return
+    }
+    if (currentQuantity + changeNumber > MAX_STOCK) {
+      setError('Tồn kho tối đa 100.000')
       return
     }
     if (reason.trim() === '') {
@@ -122,6 +127,7 @@ export default function StockAdjustDialog({ productId, productName, currentQuant
             <textarea
               id="adjust-reason"
               rows={3}
+              maxLength={500}
               className="input-field"
               placeholder="Ví dụ: kiểm kê thực tế, hàng hỏng khi vận chuyển"
               value={reason}

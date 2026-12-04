@@ -26,6 +26,8 @@ import type { Supplier } from '../../types/supplier'
 import { formatDateTime, formatDay } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
+import FieldError from '../../components/FieldError'
+import { checkWholeNumber, MAX_LINES, MAX_MONEY, MAX_NOTE, MAX_RECEIPT_QUANTITY } from '../../utils/validation'
 
 interface ReceiptFormLine {
   key: number
@@ -256,17 +258,21 @@ export default function AdminStockReceiptFormPage() {
       setError('Phiếu nhập phải có ít nhất một dòng')
       return null
     }
+    if (lines.length > MAX_LINES) {
+      setError('Một phiếu nhập tối đa ' + MAX_LINES + ' dòng')
+      return null
+    }
     const requestLines: StockReceiptLineRequest[] = []
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
       const quantity = Number(line.quantity)
       const price = Number(line.purchasePrice)
-      if (!Number.isInteger(quantity) || quantity < 1) {
-        setError('Dòng ' + (i + 1) + ': số lượng phải là số nguyên lớn hơn 0')
+      if (checkWholeNumber(line.quantity, 1, MAX_RECEIPT_QUANTITY) !== '') {
+        setError('Dòng ' + (i + 1) + ': số lượng phải là số nguyên từ 1 đến 10.000')
         return null
       }
-      if (line.purchasePrice.trim() === '' || isNaN(price) || price < 0) {
-        setError('Dòng ' + (i + 1) + ': hãy nhập giá nhập (>= 0)')
+      if (checkWholeNumber(line.purchasePrice, 0, MAX_MONEY) !== '') {
+        setError('Dòng ' + (i + 1) + ': giá nhập phải là số nguyên từ 0 đến 1 tỷ')
         return null
       }
       if (line.isNewProduct && line.newProductName.trim() === '') {
@@ -276,7 +282,7 @@ export default function AdminStockReceiptFormPage() {
       let plannedSalePrice: number | null = null
       if (line.isNewProduct && line.plannedSalePrice.trim() !== '') {
         plannedSalePrice = Number(line.plannedSalePrice)
-        if (isNaN(plannedSalePrice) || plannedSalePrice < 0) {
+        if (checkWholeNumber(line.plannedSalePrice, 0, MAX_MONEY) !== '') {
           setError('Dòng ' + (i + 1) + ': giá bán dự kiến không hợp lệ')
           return null
         }
@@ -512,7 +518,7 @@ export default function AdminStockReceiptFormPage() {
             <label htmlFor="receipt-note" className="mb-1 block font-display text-sm font-semibold uppercase tracking-wide text-heading">
               Ghi chú
             </label>
-            {editable && <input id="receipt-note" className="input-field" value={note} onChange={(event) => setNote(event.target.value)} />}
+            {editable && <input id="receipt-note" className="input-field" maxLength={MAX_NOTE} value={note} onChange={(event) => setNote(event.target.value)} />}
             {!editable && <p id="receipt-note">{note === '' ? '-' : note}</p>}
           </div>
         </div>
@@ -583,6 +589,7 @@ export default function AdminStockReceiptFormPage() {
                         <input
                           className="input-field sm:col-span-2"
                           placeholder="Tên sản phẩm mới *"
+                          maxLength={255}
                           aria-label="Tên sản phẩm mới"
                           value={line.newProductName}
                           onChange={(event) => changeLine(line.key, 'newProductName', event.target.value)}
@@ -590,6 +597,7 @@ export default function AdminStockReceiptFormPage() {
                         <input
                           className="input-field font-mono"
                           placeholder="SKU (tùy chọn)"
+                          maxLength={64}
                           aria-label="SKU sản phẩm mới"
                           value={line.newProductSku}
                           onChange={(event) => changeLine(line.key, 'newProductSku', event.target.value)}
@@ -630,6 +638,7 @@ export default function AdminStockReceiptFormPage() {
                         onChange={(event) => changeLine(line.key, 'quantity', event.target.value)}
                       />
                     )}
+                    {editable && <FieldError text={checkWholeNumber(line.quantity, 1, MAX_RECEIPT_QUANTITY)} />}
                     {!editable && <span className="font-mono">{line.quantity}</span>}
                   </td>
                   <td className="p-3">
@@ -643,6 +652,7 @@ export default function AdminStockReceiptFormPage() {
                         onChange={(event) => changeLine(line.key, 'purchasePrice', event.target.value)}
                       />
                     )}
+                    {editable && line.purchasePrice !== '' && <FieldError text={checkWholeNumber(line.purchasePrice, 0, MAX_MONEY)} />}
                     {!editable && <span className="font-mono">{formatPrice(Number(line.purchasePrice))}</span>}
                   </td>
                   <td className="p-3 text-right font-mono">{formatPrice(getLineTotal(line))}</td>
