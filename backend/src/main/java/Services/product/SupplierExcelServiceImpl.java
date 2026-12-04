@@ -1,5 +1,6 @@
 package Services.product;
 
+import Util.OrderStatusRules;
 import DTO.ExcelImportResultDTO;
 import DTO.ExcelRowErrorDTO;
 import DTO.SupplierRequestDTO;
@@ -71,7 +72,7 @@ public class SupplierExcelServiceImpl implements SupplierExcelService {
             List<String> problems = new ArrayList<>();
             SupplierRequestDTO item = new SupplierRequestDTO();
             item.setName(excelHelper.readRequiredText(row, COL_NAME, "Tên", 200, problems));
-            item.setPhone(excelHelper.readOptionalText(row, COL_PHONE, "Số điện thoại", 30, problems));
+            item.setPhone(readPhone(row, problems));
             item.setZalo(excelHelper.readOptionalText(row, COL_ZALO, "Zalo", 200, problems));
             item.setNote(excelHelper.readOptionalText(row, COL_NOTE, "Ghi chú", 1000, problems));
             checkDuplicateName(item.getName(), usedNames, problems);
@@ -80,6 +81,18 @@ public class SupplierExcelServiceImpl implements SupplierExcelService {
         }
         excelHelper.throwIfHasErrors(errors);
         return items;
+    }
+
+    private String readPhone(Row row, List<String> problems) {
+        String phone = excelHelper.readOptionalText(row, COL_PHONE, "Số điện thoại", 30, problems);
+        if (phone == null || phone.trim().isEmpty()) {
+            return phone;
+        }
+        String digits = phone.replaceAll("\\s", "");
+        if (!OrderStatusRules.isValidPhone(digits)) {
+            problems.add("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0");
+        }
+        return digits;
     }
 
     private void checkDuplicateName(String name, Set<String> usedNames, List<String> problems) {

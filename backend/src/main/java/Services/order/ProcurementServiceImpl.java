@@ -1,5 +1,6 @@
 package Services.order;
 
+import Util.InputRules;
 import DTO.ProcurementDTO;
 import DTO.ProcurementPageDTO;
 import DTO.ProcurementUpdateDTO;
@@ -99,6 +100,7 @@ public class ProcurementServiceImpl implements ProcurementService {
             if (request.getPurchasePrice().compareTo(BigDecimal.ZERO) < 0) {
                 throw new AppException(ErrorCode.PROCUREMENT_PRICE_INVALID);
             }
+            InputRules.requireMoney(request.getPurchasePrice(), "Giá nhập");
             item.setPurchasePrice(request.getPurchasePrice());
         }
         if (request.getSupplierId() != null) {
@@ -112,12 +114,7 @@ public class ProcurementServiceImpl implements ProcurementService {
             item.setExpectedDate(request.getExpectedDate());
         }
         if (request.getNote() != null) {
-            String note = request.getNote().trim();
-            if (note.isEmpty()) {
-                item.setNote(null);
-            } else {
-                item.setNote(note);
-            }
+            item.setNote(InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE));
         }
         item.setUpdatedBy(findActor(actorEmail));
         item.setUpdatedAt(LocalDateTime.now());

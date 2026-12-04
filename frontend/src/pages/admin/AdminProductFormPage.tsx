@@ -19,6 +19,8 @@ import type { AttributeInput, CategoryNode, ProductData, ProductImage } from '..
 import type { StockMovement } from '../../types/stock'
 import { findCategoryBuildSlot, getSlotAttributeHint } from '../../utils/buildSlots'
 import { buildCategoryOptions } from './AdminProductsPage'
+import FieldError from '../../components/FieldError'
+import { checkPrice, checkQuantity, checkWarranty, checkWholeNumber, MAX_STOCK } from '../../utils/validation'
 
 const MAX_IMAGES = 8
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
@@ -203,18 +205,17 @@ export default function AdminProductFormPage() {
       list.push('SKU là bắt buộc')
     }
     const priceNumber = Number(price)
-    if (canManage && (price.trim() === '' || isNaN(priceNumber) || priceNumber <= 0)) {
-      list.push('Giá phải lớn hơn 0')
+    if (canManage && checkPrice(price) !== '') {
+      list.push('Giá phải là số nguyên từ 1 đến 1 tỷ')
     }
     const quantityNumber = Number(quantity)
     if (editingId === null) {
-      if (quantity.trim() === '' || isNaN(quantityNumber) || quantityNumber < 0 || !Number.isInteger(quantityNumber)) {
-        list.push('Tồn kho phải là số nguyên không âm')
+      if (quantity.trim() === '' || isNaN(quantityNumber) || quantityNumber < 0 || quantityNumber > MAX_STOCK || !Number.isInteger(quantityNumber)) {
+        list.push('Tồn kho phải là số nguyên từ 0 đến 100.000')
       }
     }
-    const minNumber = Number(minOrderQty)
-    if (minOrderQty.trim() === '' || isNaN(minNumber) || minNumber < 1 || !Number.isInteger(minNumber)) {
-      list.push('Số lượng đặt tối thiểu phải từ 1')
+    if (checkQuantity(minOrderQty) !== '') {
+      list.push('Số lượng đặt tối thiểu phải từ 1 đến 999')
     }
     if (warrantyMonths.trim() !== '') {
       const monthsNumber = Number(warrantyMonths)
@@ -227,6 +228,11 @@ export default function AdminProductFormPage() {
     }
     if (datasheetUrl.trim() !== '' && !/^https?:\/\/\S+$/i.test(datasheetUrl.trim())) {
       list.push('Link datasheet phải bắt đầu bằng http:// hoặc https://')
+    }
+    for (let i = 0; i < tierRows.length; i++) {
+      if (canManage && checkPrice(tierRows[i].unitPrice) !== '') {
+        list.push('Giá theo số lượng dòng ' + (i + 1) + ' phải là số nguyên từ 1 đến 1 tỷ')
+      }
     }
     const usedNames: string[] = []
     for (let i = 0; i < attributes.length; i++) {
@@ -412,7 +418,7 @@ export default function AdminProductFormPage() {
                 <label htmlFor="p-name" className="mb-1 block text-sm font-semibold">
                   Tên sản phẩm *
                 </label>
-                <input id="p-name" className="input-field" value={name} onChange={(e) => setName(e.target.value)} />
+                <input id="p-name" className="input-field" maxLength={255} value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div>
                 <label htmlFor="p-sku" className="mb-1 block text-sm font-semibold">
@@ -421,6 +427,7 @@ export default function AdminProductFormPage() {
                 <input
                   id="p-sku"
                   className={'input-field font-mono' + lockedClass}
+                  maxLength={64}
                   value={sku}
                   readOnly={!canManage}
                   onChange={(e) => setSku(e.target.value)}
@@ -430,25 +437,25 @@ export default function AdminProductFormPage() {
                 <label htmlFor="p-part" className="mb-1 block text-sm font-semibold">
                   Mã linh kiện (part number)
                 </label>
-                <input id="p-part" className="input-field font-mono" value={partNumber} onChange={(e) => setPartNumber(e.target.value)} />
+                <input id="p-part" className="input-field font-mono" maxLength={100} value={partNumber} onChange={(e) => setPartNumber(e.target.value)} />
               </div>
               <div>
                 <label htmlFor="p-man" className="mb-1 block text-sm font-semibold">
                   Hãng sản xuất
                 </label>
-                <input id="p-man" className="input-field" value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
+                <input id="p-man" className="input-field" maxLength={100} value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
               </div>
               <div>
                 <label htmlFor="p-pack" className="mb-1 block text-sm font-semibold">
                   Kiểu đóng gói
                 </label>
-                <input id="p-pack" className="input-field" value={packageType} onChange={(e) => setPackageType(e.target.value)} />
+                <input id="p-pack" className="input-field" maxLength={50} value={packageType} onChange={(e) => setPackageType(e.target.value)} />
               </div>
               <div>
                 <label htmlFor="p-ds" className="mb-1 block text-sm font-semibold">
                   Link datasheet
                 </label>
-                <input id="p-ds" className="input-field" value={datasheetUrl} onChange={(e) => setDatasheetUrl(e.target.value)} placeholder="https://..." />
+                <input id="p-ds" className="input-field" maxLength={500} value={datasheetUrl} onChange={(e) => setDatasheetUrl(e.target.value)} placeholder="https://..." />
               </div>
               <div>
                 <label htmlFor="p-price" className="mb-1 block text-sm font-semibold">
@@ -463,6 +470,7 @@ export default function AdminProductFormPage() {
                   readOnly={!canManage}
                   onChange={(e) => setPrice(e.target.value)}
                 />
+                <FieldError text={canManage && price !== '' ? checkPrice(price) : ''} />
               </div>
               <div>
                 <label htmlFor="p-qty" className="mb-1 block text-sm font-semibold">
@@ -471,6 +479,7 @@ export default function AdminProductFormPage() {
                 {editingId === null && (
                   <input id="p-qty" type="number" min={0} className="input-field font-mono" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 )}
+                {editingId === null && <FieldError text={quantity !== '' ? checkWholeNumber(quantity, 0, MAX_STOCK) : ''} />}
                 {editingId !== null && (
                   <div className="flex gap-2">
                     <input id="p-qty" type="number" className="input-field cursor-not-allowed font-mono opacity-70" value={quantity} readOnly />
@@ -485,6 +494,7 @@ export default function AdminProductFormPage() {
                   Số lượng đặt tối thiểu
                 </label>
                 <input id="p-min" type="number" min={1} className="input-field font-mono" value={minOrderQty} onChange={(e) => setMinOrderQty(e.target.value)} />
+                <FieldError text={checkQuantity(minOrderQty)} />
               </div>
               <div>
                 <label htmlFor="p-warranty" className="mb-1 block text-sm font-semibold">
@@ -500,6 +510,7 @@ export default function AdminProductFormPage() {
                   value={warrantyMonths}
                   onChange={(e) => setWarrantyMonths(e.target.value)}
                 />
+                <FieldError text={checkWarranty(warrantyMonths)} />
               </div>
               <div>
                 <label htmlFor="p-cat" className="mb-1 block text-sm font-semibold">
@@ -526,7 +537,7 @@ export default function AdminProductFormPage() {
               <label htmlFor="p-desc" className="mb-1 block text-sm font-semibold">
                 Mô tả
               </label>
-              <textarea id="p-desc" rows={4} className="input-field" value={description} onChange={(e) => setDescription(e.target.value)} />
+              <textarea id="p-desc" rows={4} className="input-field" maxLength={255} value={description} onChange={(e) => setDescription(e.target.value)} />
             </div>
 
             <PriceTierEditor rows={tierRows} onChange={setTierRows} readOnly={!canManage} />

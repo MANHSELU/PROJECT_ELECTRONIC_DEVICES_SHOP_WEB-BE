@@ -5,6 +5,9 @@ export const MAX_WARRANTY_MONTHS = 120
 export const MAX_MONEY = 1000000000
 export const MAX_SHIPPING_FEE = 10000000
 export const MAX_VALID_DAYS = 90
+export const MAX_STOCK = 100000
+export const MAX_RECEIPT_QUANTITY = 10000
+export const MAX_USAGE_LIMIT = 100000
 
 export function checkRequiredText(value: string, label: string, min: number, max: number): string {
   const length = value.trim().length
@@ -64,6 +67,21 @@ export function checkMoney(value: string, label: string, max: number): string {
     return label + ' phải là số nguyên từ 0 đến ' + max.toLocaleString('vi-VN')
   }
   return ''
+}
+
+export function checkWholeNumber(value: string, min: number, max: number): string {
+  const amount = Number(value)
+  if (value.trim() === '' || !Number.isInteger(amount) || amount < min || amount > max) {
+    return 'Số nguyên từ ' + min.toLocaleString('vi-VN') + ' đến ' + max.toLocaleString('vi-VN')
+  }
+  return ''
+}
+
+export function checkOptionalPhone(value: string): string {
+  if (value.trim() === '') {
+    return ''
+  }
+  return checkPhone(value)
 }
 
 export function checkWarranty(value: string): string {

@@ -10,6 +10,7 @@ import { useToast } from '../../context/ToastContext'
 import type { Voucher, VoucherType } from '../../types/extras'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
+import { checkMoney, checkPrice, checkWholeNumber, MAX_MONEY, MAX_USAGE_LIMIT } from '../../utils/validation'
 
 const PAGE_SIZE = 12
 
@@ -105,8 +106,42 @@ export default function AdminVouchersPage() {
     setFormOpen(true)
   }
 
+  function getValueError(): string {
+    if (value === '') {
+      return ''
+    }
+    if (type === 'PERCENT') {
+      const percent = Number(value)
+      if (percent <= 0 || percent > 100) {
+        return 'Phần trăm từ 1 đến 100'
+      }
+      return ''
+    }
+    return checkPrice(value)
+  }
+
+  function getLimitError(): string {
+    if (usageLimit === '') {
+      return ''
+    }
+    return checkWholeNumber(usageLimit, 1, MAX_USAGE_LIMIT)
+  }
+
+  function getEndError(): string {
+    if (startAt !== '' && endAt !== '' && endAt <= startAt) {
+      return 'Phải sau thời gian bắt đầu'
+    }
+    return ''
+  }
+
   async function handleSave(event: FormEvent) {
     event.preventDefault()
+    const minError = checkMoney(minOrderAmount, 'Đơn tối thiểu', MAX_MONEY)
+    const maxError = type === 'PERCENT' ? checkMoney(maxDiscount, 'Giảm tối đa', MAX_MONEY) : ''
+    if (getValueError() !== '' || minError !== '' || maxError !== '' || getLimitError() !== '' || getEndError() !== '') {
+      setFormError('Hãy sửa các ô đang báo đỏ')
+      return
+    }
     setFormError('')
     setSaving(true)
     const body = {
@@ -178,14 +213,14 @@ export default function AdminVouchersPage() {
               <option value="FIXED">Số tiền cố định (FIXED)</option>
             </select>
           </div>
-          <FormField id="v-value" label={type === 'PERCENT' ? 'Giá trị (%)' : 'Giá trị (đồng)'} type="number" min="1" value={value} required onChange={(event) => setValue(event.target.value)} />
-          <FormField id="v-min" label="Đơn tối thiểu (đồng)" type="number" min="0" value={minOrderAmount} required onChange={(event) => setMinOrderAmount(event.target.value)} />
+          <FormField id="v-value" label={type === 'PERCENT' ? 'Giá trị (%)' : 'Giá trị (đồng)'} type="number" min="1" value={value} required error={getValueError()} onChange={(event) => setValue(event.target.value)} />
+          <FormField id="v-min" label="Đơn tối thiểu (đồng)" type="number" min="0" value={minOrderAmount} required error={checkMoney(minOrderAmount, 'Đơn tối thiểu', MAX_MONEY)} onChange={(event) => setMinOrderAmount(event.target.value)} />
           {type === 'PERCENT' && (
-            <FormField id="v-max" label="Giảm tối đa (để trống = không giới hạn)" type="number" min="0" value={maxDiscount} onChange={(event) => setMaxDiscount(event.target.value)} />
+            <FormField id="v-max" label="Giảm tối đa (để trống = không giới hạn)" type="number" min="0" value={maxDiscount} error={checkMoney(maxDiscount, 'Giảm tối đa', MAX_MONEY)} onChange={(event) => setMaxDiscount(event.target.value)} />
           )}
-          <FormField id="v-limit" label="Số lượt dùng tối đa (để trống = không giới hạn)" type="number" min="1" value={usageLimit} onChange={(event) => setUsageLimit(event.target.value)} />
+          <FormField id="v-limit" label="Số lượt dùng tối đa (để trống = không giới hạn)" type="number" min="1" value={usageLimit} error={getLimitError()} onChange={(event) => setUsageLimit(event.target.value)} />
           <FormField id="v-start" label="Bắt đầu" type="datetime-local" value={startAt} required onChange={(event) => setStartAt(event.target.value)} />
-          <FormField id="v-end" label="Kết thúc" type="datetime-local" value={endAt} required onChange={(event) => setEndAt(event.target.value)} />
+          <FormField id="v-end" label="Kết thúc" type="datetime-local" value={endAt} required error={getEndError()} onChange={(event) => setEndAt(event.target.value)} />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="h-4 w-4 accent-cyan-500" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />
             Đang hoạt động

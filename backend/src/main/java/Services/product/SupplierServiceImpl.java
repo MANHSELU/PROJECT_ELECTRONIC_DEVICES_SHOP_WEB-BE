@@ -1,5 +1,6 @@
 package Services.product;
 
+import Util.InputRules;
 import DTO.SupplierDTO;
 import DTO.SupplierRequestDTO;
 import Exceptions.AppException;
@@ -46,10 +47,10 @@ public class SupplierServiceImpl implements SupplierService {
             throw new AppException(ErrorCode.SUPPLIER_NAME_REQUIRED);
         }
         Supplier supplier = new Supplier();
-        supplier.setName(request.getName().trim());
-        supplier.setPhone(trimOrNull(request.getPhone()));
-        supplier.setZalo(trimOrNull(request.getZalo()));
-        supplier.setNote(trimOrNull(request.getNote()));
+        supplier.setName(InputRules.requireText(request.getName(), "Tên nhà cung cấp", 1, 200));
+        supplier.setPhone(checkPhone(request.getPhone()));
+        supplier.setZalo(InputRules.optionalText(request.getZalo(), "Zalo", 200));
+        supplier.setNote(InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE));
         if (request.getIsActive() != null) {
             supplier.setActive(request.getIsActive());
         } else {
@@ -71,22 +72,29 @@ public class SupplierServiceImpl implements SupplierService {
             if (isBlank(request.getName())) {
                 throw new AppException(ErrorCode.SUPPLIER_NAME_REQUIRED);
             }
-            supplier.setName(request.getName().trim());
+            supplier.setName(InputRules.requireText(request.getName(), "Tên nhà cung cấp", 1, 200));
         }
         if (request.getPhone() != null) {
-            supplier.setPhone(trimOrNull(request.getPhone()));
+            supplier.setPhone(checkPhone(request.getPhone()));
         }
         if (request.getZalo() != null) {
-            supplier.setZalo(trimOrNull(request.getZalo()));
+            supplier.setZalo(InputRules.optionalText(request.getZalo(), "Zalo", 200));
         }
         if (request.getNote() != null) {
-            supplier.setNote(trimOrNull(request.getNote()));
+            supplier.setNote(InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE));
         }
         if (request.getIsActive() != null) {
             supplier.setActive(request.getIsActive());
         }
         supplierRepository.save(supplier);
         return supplierMapper.toDTO(supplier);
+    }
+
+    private String checkPhone(String phone) {
+        if (isBlank(phone)) {
+            return null;
+        }
+        return InputRules.requirePhone(phone);
     }
 
     private Supplier findSupplier(int id) {

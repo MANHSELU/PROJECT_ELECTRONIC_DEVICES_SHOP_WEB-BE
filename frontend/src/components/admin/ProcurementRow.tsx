@@ -5,6 +5,7 @@ import type { EditableProcurementStatus, Procurement, ProcurementUpdateRequest }
 import type { Supplier } from '../../types/supplier'
 import { formatDay } from '../../utils/formatDate'
 import { formatPrice } from '../../utils/formatPrice'
+import { checkWholeNumber, MAX_MONEY, MAX_NOTE } from '../../utils/validation'
 
 interface ProcurementRowProps {
   item: Procurement
@@ -46,8 +47,8 @@ export default function ProcurementRow({ item, suppliers, busy, onSave, onArrive
     }
     if (purchasePrice !== startPrice && purchasePrice.trim() !== '') {
       const price = Number(purchasePrice)
-      if (isNaN(price) || price < 0) {
-        setError('Giá nhập phải là số không âm')
+      if (checkWholeNumber(purchasePrice, 0, MAX_MONEY) !== '') {
+        setError('Giá nhập phải là số nguyên từ 0 đến 1 tỷ')
         return
       }
       data.purchasePrice = price
@@ -147,7 +148,7 @@ export default function ProcurementRow({ item, suppliers, busy, onSave, onArrive
         )}
       </td>
       <td className="min-w-[10rem] p-2">
-        {isOpen && <input className="input-field" aria-label="Ghi chú" value={note} onChange={(event) => setNote(event.target.value)} />}
+        {isOpen && <input className="input-field" aria-label="Ghi chú" maxLength={MAX_NOTE} value={note} onChange={(event) => setNote(event.target.value)} />}
         {!isOpen && <span className="text-muted">{note}</span>}
         {item.updatedByName !== null && <p className="mt-1 text-xs text-muted">Sửa bởi {item.updatedByName}</p>}
         {error !== '' && <p className="mt-1 text-xs text-danger">{error}</p>}

@@ -1,5 +1,6 @@
 package Services.product;
 
+import Util.InputRules;
 import DTO.AdminProductDTO;
 import DTO.AdminProductPageDTO;
 import DTO.AdminProductRequestDTO;
@@ -197,7 +198,10 @@ public class AdminProductServiceImpl implements AdminProductService {
             throw new AppException(ErrorCode.STOCK_CHANGE_INVALID);
         }
         int change = request.getQuantityChange();
-        String reason = request.getReason().trim();
+        String reason = InputRules.requireText(request.getReason(), "Lý do", 1, 500);
+        if (change > InputRules.MAX_STOCK - product.getQuantity()) {
+            throw new AppException(ErrorCode.INPUT_INVALID, "Tồn kho tối đa " + InputRules.MAX_STOCK);
+        }
         if (change > 0) {
             stockLedgerService.increase(product, change, StockMovement.Type.ADJUSTMENT, "PRODUCT", id, actorEmail, reason);
         } else {

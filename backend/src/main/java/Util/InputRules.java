@@ -14,6 +14,9 @@ public class InputRules {
     public static final int MAX_SALE_QUANTITY = 999;
     public static final int MAX_LINES = 100;
     public static final int MAX_WARRANTY_MONTHS = 120;
+    public static final int MAX_STOCK = 100000;
+    public static final int MAX_RECEIPT_QUANTITY = 10000;
+    public static final int MAX_USAGE_LIMIT = 100000;
     public static final BigDecimal MAX_MONEY = new BigDecimal("1000000000");
     public static final BigDecimal MAX_TOTAL = new BigDecimal("10000000000");
     public static final BigDecimal MAX_SHIPPING_FEE = new BigDecimal("10000000");

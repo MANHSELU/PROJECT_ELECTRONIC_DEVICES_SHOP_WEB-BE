@@ -1,5 +1,8 @@
 package Services.product;
 
+import Exceptions.ErrorCode;
+import Exceptions.AppException;
+import Util.InputRules;
 import DTO.ExcelRowErrorDTO;
 import DTO.ReceiptImportLineDTO;
 import Interface.ReceiptExcelService;
@@ -99,6 +102,9 @@ public class ReceiptExcelServiceImpl implements ReceiptExcelService {
             lines.add(line);
         }
         excelHelper.throwIfHasErrors(errors);
+        if (lines.size() > InputRules.MAX_LINES) {
+            throw new AppException(ErrorCode.INPUT_INVALID, "Một phiếu nhập tối đa " + InputRules.MAX_LINES + " dòng");
+        }
         return lines;
     }
 
@@ -151,8 +157,8 @@ public class ReceiptExcelServiceImpl implements ReceiptExcelService {
     private int readQuantity(Row row, List<String> problems) {
         String text = excelHelper.readText(row, COL_QUANTITY);
         Integer quantity = excelHelper.parseInteger(text);
-        if (quantity == null || quantity < 1) {
-            problems.add("Số lượng phải là số nguyên lớn hơn 0");
+        if (quantity == null || quantity < 1 || quantity > InputRules.MAX_RECEIPT_QUANTITY) {
+            problems.add("Số lượng phải là số nguyên từ 1 đến 10000");
             return 0;
         }
         return quantity;
@@ -165,8 +171,9 @@ public class ReceiptExcelServiceImpl implements ReceiptExcelService {
             return null;
         }
         BigDecimal unitCost = excelHelper.parseNumber(text);
-        if (unitCost == null || unitCost.compareTo(BigDecimal.ZERO) < 0) {
-            problems.add("Giá nhập phải là số lớn hơn hoặc bằng 0");
+        if (unitCost == null || unitCost.compareTo(BigDecimal.ZERO) < 0 || unitCost.compareTo(InputRules.MAX_MONEY) > 0
+                || unitCost.stripTrailingZeros().scale() > 0) {
+            problems.add("Giá nhập phải là số nguyên từ 0 đến 1 tỷ");
             return null;
         }
         return unitCost;

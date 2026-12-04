@@ -1,5 +1,6 @@
 package Services.admin;
 
+import Util.InputRules;
 import DTO.ActiveVoucherDTO;
 import DTO.VoucherDTO;
 import DTO.VoucherPageDTO;
@@ -201,6 +202,16 @@ public class VoucherServiceImpl implements VoucherService {
         }
         if (voucher.getUsageLimit() != null && voucher.getUsageLimit() < 1) {
             throw new AppException(ErrorCode.VOUCHER_INVALID, "Giới hạn lượt dùng phải >= 1");
+        }
+        if (voucher.getType() == Voucher.Type.FIXED) {
+            InputRules.requireMoney(voucher.getValue(), "Số tiền giảm");
+        }
+        InputRules.requireMoney(voucher.getMinOrderAmount(), "Đơn tối thiểu");
+        if (voucher.getMaxDiscount() != null) {
+            InputRules.requireMoney(voucher.getMaxDiscount(), "Giảm tối đa");
+        }
+        if (voucher.getUsageLimit() != null && voucher.getUsageLimit() > InputRules.MAX_USAGE_LIMIT) {
+            throw new AppException(ErrorCode.VOUCHER_INVALID, "Giới hạn lượt dùng tối đa " + InputRules.MAX_USAGE_LIMIT);
         }
         if (voucher.getStartAt() != null && voucher.getEndAt() != null
                 && !voucher.getEndAt().isAfter(voucher.getStartAt())) {
