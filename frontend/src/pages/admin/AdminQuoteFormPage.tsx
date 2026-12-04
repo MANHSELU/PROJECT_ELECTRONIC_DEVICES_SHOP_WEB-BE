@@ -162,7 +162,7 @@ export default function AdminQuoteFormPage() {
         }
         setLines(formLines)
         setNextKey(formLines.length + 1)
-        setNote('Từ cấu hình Build PC: ' + build.name)
+        setCustomerNote('Cấu hình: ' + build.name)
         setDirty(true)
         setError('')
       } catch (err) {
@@ -329,8 +329,7 @@ export default function AdminQuoteFormPage() {
     const hasFieldError =
       checkName(customerName, 'Tên khách hàng') !== '' ||
       checkPhone(customerPhone) !== '' ||
-      checkText(customerNote, 'Nhu cầu của khách', MAX_NOTE) !== '' ||
-      checkText(note, 'Ghi chú nội bộ', MAX_NOTE) !== '' ||
+      checkText(customerNote, 'Ghi chú', MAX_NOTE) !== '' ||
       checkValidUntil() !== ''
     if (hasFieldError || hasLineError()) {
       setError('Hãy sửa các ô đang báo đỏ rồi lưu lại')
@@ -634,10 +633,12 @@ export default function AdminQuoteFormPage() {
         )}
         <FormField
           id="quote-customer-note"
-          label="Nhu cầu / ghi chú của khách"
+          label="Ghi chú"
+          placeholder="Khách sẽ thấy ghi chú này trên báo giá"
+          maxLength={MAX_NOTE}
           value={customerNote}
           disabled={readOnly}
-          error={checkText(customerNote, 'Nhu cầu của khách', MAX_NOTE)}
+          error={checkText(customerNote, 'Ghi chú', MAX_NOTE)}
           onChange={(event) => {
             setCustomerNote(event.target.value)
             setDirty(true)
@@ -658,23 +659,6 @@ export default function AdminQuoteFormPage() {
             }}
           />
           {quote === null && <p className="mt-1 text-xs text-muted">Để trống thì hệ thống đặt 3 ngày kể từ lúc lưu.</p>}
-        </div>
-        <div className="md:col-span-2">
-          <label htmlFor="quote-note" className="mb-1 block font-display text-sm font-semibold uppercase tracking-wide text-heading">
-            Ghi chú nội bộ
-          </label>
-          <textarea
-            id="quote-note"
-            rows={2}
-            className="input-field"
-            value={note}
-            maxLength={MAX_NOTE}
-            disabled={readOnly}
-            onChange={(event) => {
-              setNote(event.target.value)
-              setDirty(true)
-            }}
-          />
         </div>
       </div>
 
