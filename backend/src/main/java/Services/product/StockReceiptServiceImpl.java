@@ -1,5 +1,6 @@
 package Services.product;
 
+import Util.InputRules;
 import DTO.ReceiptLineInput;
 import DTO.StockReceiptDTO;
 import DTO.StockReceiptLineRequestDTO;
@@ -290,6 +291,9 @@ public class StockReceiptServiceImpl implements StockReceiptService {
         if (requests == null || requests.isEmpty()) {
             throw new AppException(ErrorCode.RECEIPT_LINES_REQUIRED);
         }
+        if (requests.size() > InputRules.MAX_LINES) {
+            throw new AppException(ErrorCode.INPUT_INVALID, "Một phiếu nhập tối đa " + InputRules.MAX_LINES + " dòng");
+        }
         List<StockReceiptLine> lines = new ArrayList<>();
         Set<String> newSkus = new HashSet<>();
         for (StockReceiptLineRequestDTO request : requests) {
@@ -299,6 +303,8 @@ public class StockReceiptServiceImpl implements StockReceiptService {
             if (request.getPurchasePrice() == null || request.getPurchasePrice().compareTo(BigDecimal.ZERO) < 0) {
                 throw new AppException(ErrorCode.RECEIPT_LINE_INVALID);
             }
+            InputRules.requireQuantity(request.getQuantity(), InputRules.MAX_RECEIPT_QUANTITY, "Số lượng nhập");
+            InputRules.requireMoney(request.getPurchasePrice(), "Giá nhập");
             StockReceiptLine line = new StockReceiptLine();
             line.setQuantity(request.getQuantity());
             line.setPurchasePrice(request.getPurchasePrice());
@@ -325,7 +331,11 @@ public class StockReceiptServiceImpl implements StockReceiptService {
         if (request.getPlannedSalePrice() != null && request.getPlannedSalePrice().compareTo(BigDecimal.ZERO) < 0) {
             throw new AppException(ErrorCode.RECEIPT_LINE_INVALID);
         }
-        String sku = trimOrNull(request.getNewProductSku());
+        InputRules.optionalText(name, "Tên hàng mới", InputRules.MAX_LINE_TEXT);
+        if (request.getPlannedSalePrice() != null) {
+            InputRules.requireMoney(request.getPlannedSalePrice(), "Giá bán dự kiến");
+        }
+        String sku = InputRules.optionalText(request.getNewProductSku(), "SKU", 64);
         if (sku != null) {
             if (productRepository.existsBySku(sku) || newSkus.contains(sku)) {
                 throw new AppException(ErrorCode.RECEIPT_SKU_EXISTED);

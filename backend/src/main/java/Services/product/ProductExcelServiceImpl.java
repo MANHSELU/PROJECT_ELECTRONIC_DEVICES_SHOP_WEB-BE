@@ -1,5 +1,6 @@
 package Services.product;
 
+import Util.InputRules;
 import DTO.AdminProductRequestDTO;
 import DTO.ExcelImportResultDTO;
 import DTO.ExcelRowErrorDTO;
@@ -42,7 +43,7 @@ public class ProductExcelServiceImpl implements ProductExcelService {
     private static final int COL_DESCRIPTION = 7;
     private static final int COL_ACTIVE = 8;
     private static final int COL_WARRANTY = 9;
-    private static final BigDecimal MAX_PRICE = new BigDecimal("9999999999999");
+    private static final BigDecimal MAX_PRICE = InputRules.MAX_MONEY;
 
     @Autowired
     private ProductRepository productRepository;
@@ -181,8 +182,9 @@ public class ProductExcelServiceImpl implements ProductExcelService {
             return null;
         }
         BigDecimal price = excelHelper.parseNumber(text);
-        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0 || price.compareTo(MAX_PRICE) > 0) {
-            problems.add("Giá bán phải là số lớn hơn 0");
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0 || price.compareTo(MAX_PRICE) > 0
+                || price.stripTrailingZeros().scale() > 0) {
+            problems.add("Giá bán phải là số nguyên từ 1 đến 1 tỷ");
             return null;
         }
         return price;
@@ -194,8 +196,8 @@ public class ProductExcelServiceImpl implements ProductExcelService {
             return null;
         }
         Integer minOrderQty = excelHelper.parseInteger(text);
-        if (minOrderQty == null || minOrderQty < 1) {
-            problems.add("Số lượng đặt tối thiểu phải là số nguyên từ 1 trở lên");
+        if (minOrderQty == null || minOrderQty < 1 || minOrderQty > InputRules.MAX_SALE_QUANTITY) {
+            problems.add("Số lượng đặt tối thiểu phải là số nguyên từ 1 đến 999");
             return null;
         }
         return minOrderQty;

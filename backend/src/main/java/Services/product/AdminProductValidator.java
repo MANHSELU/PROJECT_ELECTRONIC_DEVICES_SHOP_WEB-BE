@@ -1,5 +1,6 @@
 package Services.product;
 
+import Util.InputRules;
 import DTO.AdminProductRequestDTO;
 import DTO.PriceTierDTO;
 import DTO.ProductAttributeDTO;
@@ -50,6 +51,7 @@ public class AdminProductValidator {
         validateName(data.getName());
         validateSku(data.getSku());
         validateNumbers(data);
+        validateTexts(data);
         validateDatasheet(data.getDatasheetUrl());
         validateAttributes(data.getAttributes());
         validatePriceTiers(data.getPriceTiers());
@@ -78,15 +80,25 @@ public class AdminProductValidator {
         if (price != null && price.compareTo(BigDecimal.ZERO) <= 0) {
             throw new AppException(ErrorCode.PRODUCT_PRICE_INVALID);
         }
-        if (data.getQuantity() != null && data.getQuantity() < 0) {
+        if (price != null) {
+            InputRules.requireMoney(price, "Giá bán");
+        }
+        if (data.getQuantity() != null && (data.getQuantity() < 0 || data.getQuantity() > InputRules.MAX_STOCK)) {
             throw new AppException(ErrorCode.PRODUCT_QUANTITY_INVALID);
         }
-        if (data.getMinOrderQty() != null && data.getMinOrderQty() < 1) {
+        if (data.getMinOrderQty() != null && (data.getMinOrderQty() < 1 || data.getMinOrderQty() > InputRules.MAX_SALE_QUANTITY)) {
             throw new AppException(ErrorCode.PRODUCT_MIN_ORDER_INVALID);
         }
         if (data.getWarrantyMonths() != null && (data.getWarrantyMonths() < 0 || data.getWarrantyMonths() > 120)) {
             throw new AppException(ErrorCode.PRODUCT_WARRANTY_INVALID);
         }
+    }
+
+    private void validateTexts(AdminProductRequestDTO data) {
+        InputRules.optionalText(data.getPartNumber(), "Mã nhà sản xuất", 100);
+        InputRules.optionalText(data.getManufacturer(), "Hãng sản xuất", 100);
+        InputRules.optionalText(data.getPackageType(), "Kiểu đóng gói", 50);
+        InputRules.optionalText(data.getDescription(), "Mô tả", InputRules.MAX_LINE_TEXT);
     }
 
     private void validateDatasheet(String url) {
@@ -144,6 +156,7 @@ public class AdminProductValidator {
                     || tier.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0) {
                 throw new AppException(ErrorCode.PRICE_TIER_INVALID);
             }
+            InputRules.requirePositiveMoney(tier.getUnitPrice(), "Giá theo số lượng");
             if (previous != null && !isNextTierValid(previous, tier)) {
                 throw new AppException(ErrorCode.PRICE_TIER_INVALID, "Bậc giá bị trùng số lượng hoặc giá không giảm dần");
             }

@@ -182,6 +182,16 @@ class ExcelImportApiTest extends ApiTestBase {
     }
 
     @Test
+    void importSuppliersRejectsBadPhone() throws Exception {
+        Object[][] rows = {{"NCC Sai", "abc", null, null}};
+
+        upload("/api/admin/suppliers/import", sale, "suppliers.xlsx", buildXlsx(SUPPLIER_TITLES, rows))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(0L, supplierRepository.count());
+    }
+
+    @Test
     void importSuppliersCreatesAndUpdatesByName() throws Exception {
         Supplier existing = new Supplier();
         existing.setName("Cong ty A");
