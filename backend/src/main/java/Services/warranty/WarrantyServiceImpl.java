@@ -1,5 +1,6 @@
 package Services.warranty;
 
+import Util.InputRules;
 import DTO.CustomerWarrantyDTO;
 import DTO.WarrantyLookupLineDTO;
 import DTO.WarrantyPageDTO;
@@ -138,7 +139,7 @@ public class WarrantyServiceImpl implements WarrantyService {
             throw new AppException(ErrorCode.WARRANTY_STATUS_INVALID);
         }
         Users actor = userRepository.findByEmail(actorEmail);
-        String note = trimOrNull(request.getNote());
+        String note = InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE);
         if (actor != null && actor.getRole() == Users.Role.TECHNICIAN) {
             checkTechnicianMove(from, target, request, note);
         }
@@ -191,6 +192,14 @@ public class WarrantyServiceImpl implements WarrantyService {
     }
 
     private void fillTypedInfo(WarrantyTicket ticket, WarrantyRequestDTO request) {
+        InputRules.optionalText(request.getProductName(), "Tên sản phẩm", InputRules.MAX_LINE_TEXT);
+        InputRules.optionalText(request.getSerialNumber(), "Số serial", 100);
+        InputRules.optionalText(request.getIssueDescription(), "Mô tả lỗi", InputRules.MAX_NOTE);
+        InputRules.optionalText(request.getAccessories(), "Phụ kiện kèm theo", InputRules.MAX_NOTE);
+        InputRules.optionalText(request.getPhysicalCondition(), "Tình trạng ngoại quan", InputRules.MAX_NOTE);
+        if (!isBlank(request.getCustomerName())) {
+            InputRules.requireText(request.getCustomerName(), "Tên khách", InputRules.MIN_NAME, InputRules.MAX_NAME);
+        }
         if (!isBlank(request.getProductName())) {
             ticket.setProductName(request.getProductName().trim());
         }
@@ -238,7 +247,7 @@ public class WarrantyServiceImpl implements WarrantyService {
         }
         ticket.setInWarranty(requested);
         ticket.setWarrantyOverridden(true);
-        ticket.setOverrideReason(request.getOverrideReason().trim());
+        ticket.setOverrideReason(InputRules.optionalText(request.getOverrideReason(), "Lý do", InputRules.MAX_NOTE));
     }
 
     private void checkTechnicianMove(WarrantyTicket.Status from, WarrantyTicket.Status target,

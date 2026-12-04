@@ -7,6 +7,7 @@ import Button from '../components/Button'
 import FormField from '../components/FormField'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { checkName, checkOptionalPhone } from '../utils/validation'
 
 function getErrorText(error: unknown): string {
   if (error instanceof Error) {
@@ -39,6 +40,10 @@ export default function ProfilePage() {
 
   async function handleUpdateProfile(event: FormEvent) {
     event.preventDefault()
+    if (checkName(userName, 'Họ tên') !== '' || checkOptionalPhone(phone) !== '') {
+      setProfileError('Hãy sửa các ô đang báo đỏ')
+      return
+    }
     setProfileError('')
     try {
       await updateProfile({ userName: userName, phone: phone, address: address })
@@ -92,6 +97,7 @@ export default function ProfilePage() {
               id="profile-name"
               label="Họ và tên"
               value={userName}
+              error={checkName(userName, 'Họ tên')}
               onChange={(event) => setUserName(event.target.value)}
               required
             />
@@ -99,12 +105,14 @@ export default function ProfilePage() {
               id="profile-phone"
               label="Số điện thoại"
               value={phone}
+              error={checkOptionalPhone(phone)}
               onChange={(event) => setPhone(event.target.value)}
             />
             <FormField
               id="profile-address"
               label="Địa chỉ"
               value={address}
+              maxLength={255}
               onChange={(event) => setAddress(event.target.value)}
             />
             <Button type="submit" variant="primary">

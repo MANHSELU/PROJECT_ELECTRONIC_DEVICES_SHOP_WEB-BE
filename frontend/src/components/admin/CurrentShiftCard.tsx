@@ -9,6 +9,7 @@ import type { CashShift } from '../../types/cash'
 import { formatDateTime } from '../../utils/formatDate'
 import { formatSignedPrice } from '../../utils/cashLabels'
 import { getErrorText } from '../../utils/errors'
+import { checkWholeNumber, MAX_MONEY, MAX_NOTE, MAX_TOTAL } from '../../utils/validation'
 
 interface CurrentShiftCardProps {
   onChanged: () => void
@@ -43,8 +44,8 @@ export default function CurrentShiftCard({ onChanged }: CurrentShiftCardProps) {
   async function handleOpen(event: FormEvent) {
     event.preventDefault()
     const value = Number(openingCash)
-    if (openingCash.trim() === '' || isNaN(value) || value < 0) {
-      setError('Tiền đầu ca phải là số không âm')
+    if (checkWholeNumber(openingCash, 0, MAX_MONEY) !== '') {
+      setError('Tiền đầu ca phải là số nguyên từ 0 đến 1 tỷ')
       return
     }
     setSaving(true)
@@ -66,8 +67,8 @@ export default function CurrentShiftCard({ onChanged }: CurrentShiftCardProps) {
       return
     }
     const value = Number(countedCash)
-    if (countedCash.trim() === '' || isNaN(value) || value < 0) {
-      setError('Hãy nhập số tiền mặt đếm được')
+    if (checkWholeNumber(countedCash, 0, MAX_TOTAL) !== '') {
+      setError('Tiền mặt đếm được phải là số nguyên từ 0 đến 10 tỷ')
       return
     }
     if (value !== shift.expectedCash && note.trim() === '') {
@@ -195,7 +196,7 @@ export default function CurrentShiftCard({ onChanged }: CurrentShiftCardProps) {
           <label htmlFor="close-note" className="mb-1 block text-sm font-semibold">
             Ghi chú {difference !== 0 ? '(bắt buộc vì bị lệch)' : ''}
           </label>
-          <textarea id="close-note" rows={2} className="input-field" value={note} onChange={(event) => setNote(event.target.value)} />
+          <textarea id="close-note" rows={2} className="input-field" maxLength={MAX_NOTE} value={note} onChange={(event) => setNote(event.target.value)} />
         </div>
         {error !== '' && <p className="text-sm text-danger">{error}</p>}
         <Button type="submit" variant="primary" disabled={saving}>

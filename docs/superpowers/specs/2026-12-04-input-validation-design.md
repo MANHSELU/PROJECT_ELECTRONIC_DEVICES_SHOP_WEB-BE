@@ -83,7 +83,7 @@ Khách đã đồng ý báo giá nên lúc lên đơn **không đổi hàng, s�
 | Nhà cung cấp | Số điện thoại đúng dạng nếu có nhập; độ dài tên, địa chỉ, ghi chú |
 | Đặt hàng nhà cung cấp | Giá nhập tối đa 1 tỷ; độ dài ghi chú |
 | Mã giảm giá | Số tiền giảm, đơn tối thiểu tối đa 1 tỷ; lượt dùng tối đa 100.000 |
-| Thu chi, ca | Tiền mở ca và tiền đếm tối đa 1 tỷ; độ dài ghi chú, lý do |
+| Thu chi, ca | Tiền mở ca tối đa 1 tỷ; tiền đếm và một phiếu thu tối đa 10 tỷ (vì một ca hoặc một đơn có thể hơn 1 tỷ); độ dài ghi chú, lý do |
 | Bảo hành | Độ dài tên, mô tả lỗi, ghi chú |
 | Tài khoản, đăng ký, hồ sơ | Tên 2–100; số điện thoại đúng dạng nếu có nhập; email tối đa 100 |
 | Cài đặt | Phí ship tối đa 10 triệu; ngưỡng miễn phí tối đa 1 tỷ; ngưỡng sắp hết 0–1000; số tài khoản chỉ gồm chữ số |

@@ -1,5 +1,6 @@
 package Services.cash;
 
+import Util.InputRules;
 import DTO.CancelReceiptDTO;
 import DTO.PaymentReceiptDTO;
 import DTO.PaymentReceiptPageDTO;
@@ -68,8 +69,9 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new AppException(ErrorCode.PAYMENT_RECEIPT_AMOUNT_INVALID);
         }
+        InputRules.requireBigMoney(amount, "Số tiền");
         Order order = findOrder(orderId);
-        String note = trimOrNull(request.getNote());
+        String note = InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE);
         if (request.getType() == PaymentReceipt.Type.REFUND) {
             checkRefund(order, amount, note);
         } else {
@@ -125,7 +127,7 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
     public PaymentReceiptDTO cancelReceipt(int id, CancelReceiptDTO request, String actorEmail) {
         String reason = null;
         if (request != null) {
-            reason = trimOrNull(request.getReason());
+            reason = InputRules.optionalText(request.getReason(), "Lý do", InputRules.MAX_NOTE);
         }
         if (reason == null) {
             throw new AppException(ErrorCode.PAYMENT_RECEIPT_CANCEL_REASON_REQUIRED);

@@ -1,5 +1,6 @@
 package Services.user;
 
+import Util.InputRules;
 import DTO.AddressDTO;
 import DTO.AddressRequestDTO;
 import Exceptions.AppException;
@@ -41,8 +42,8 @@ public class AddressServiceImpl implements AddressService {
     public AddressDTO createAddress(String email, AddressRequestDTO request) {
         Users user = findUser(email);
         // Kiểm tra dữ liệu và giới hạn số địa chỉ
-        checkNotBlank(request.getReceiverName());
-        checkNotBlank(request.getAddressLine());
+        checkReceiverName(request.getReceiverName());
+        checkAddressLine(request.getAddressLine());
         checkPhone(request.getPhone());
         long count = addressRepository.countByUser(user.getUser_id());
         if (count >= MAX_ADDRESSES) {
@@ -70,11 +71,11 @@ public class AddressServiceImpl implements AddressService {
         Address address = findMyAddress(user, id);
         // Chỉ sửa trường nào được gửi lên
         if (request.getReceiverName() != null) {
-            checkNotBlank(request.getReceiverName());
+            checkReceiverName(request.getReceiverName());
             address.setReceiverName(request.getReceiverName().trim());
         }
         if (request.getAddressLine() != null) {
-            checkNotBlank(request.getAddressLine());
+            checkAddressLine(request.getAddressLine());
             address.setAddressLine(request.getAddressLine().trim());
         }
         if (request.getPhone() != null) {
@@ -143,6 +144,16 @@ public class AddressServiceImpl implements AddressService {
         if (text == null || text.trim().isEmpty()) {
             throw new AppException(ErrorCode.ADDRESS_INVALID_FIELD);
         }
+    }
+
+    private void checkReceiverName(String name) {
+        checkNotBlank(name);
+        InputRules.requireText(name, "Tên người nhận", InputRules.MIN_NAME, InputRules.MAX_NAME);
+    }
+
+    private void checkAddressLine(String line) {
+        checkNotBlank(line);
+        InputRules.requireText(line, "Địa chỉ", InputRules.MIN_ADDRESS, InputRules.MAX_LINE_TEXT);
     }
 
     private void checkPhone(String phone) {

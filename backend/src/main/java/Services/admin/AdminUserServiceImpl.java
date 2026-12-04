@@ -1,5 +1,6 @@
 package Services.admin;
 
+import Util.InputRules;
 import DTO.AdminUserDTO;
 import DTO.AdminUserPageDTO;
 import DTO.ChangeRoleDTO;
@@ -100,12 +101,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         if (!PasswordRules.isValid(request.getPassword())) {
             throw new AppException(ErrorCode.INVALID_PASSWORD_SYNTAX);
         }
-        String email = request.getEmail().trim();
+        String name = InputRules.requireText(request.getName(), "Họ tên", InputRules.MIN_NAME, InputRules.MAX_NAME);
+        String email = InputRules.requireText(request.getEmail(), "Email", 5, InputRules.MAX_NAME);
         if (userRepository.findByEmail(email) != null) {
             throw new AppException(ErrorCode.STAFF_EMAIL_EXISTED);
         }
         Users user = new Users();
-        user.setUser_name(request.getName().trim());
+        user.setUser_name(name);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(role);

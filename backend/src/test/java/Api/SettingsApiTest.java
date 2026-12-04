@@ -100,8 +100,8 @@ class SettingsApiTest extends ApiTestBase {
         patch("/api/admin/settings", admin,
                 "{\"bank\":{\"name\":\"ACB\",\"account\":\"555\",\"owner\":\"SHOP A\"}}");
         addToCart(member, product, 1);
-        String json = "{\"receiverName\":\"A\",\"receiverPhone\":\"0912345678\","
-                + "\"shippingAddress\":\"Hanoi\",\"paymentMethod\":\"BANK_TRANSFER\"}";
+        String json = "{\"receiverName\":\"An Nam\",\"receiverPhone\":\"0912345678\","
+                + "\"shippingAddress\":\"12 Pho Hue, Hanoi\",\"paymentMethod\":\"BANK_TRANSFER\"}";
         post("/api/orders", member, json).andExpect(status().isCreated());
         get("/api/orders/1/payment-info", member)
                 .andExpect(status().isOk())

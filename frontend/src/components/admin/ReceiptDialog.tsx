@@ -4,6 +4,7 @@ import Button from '../Button'
 import type { ReceiptMethod, ReceiptRequest, ReceiptType } from '../../types/cash'
 import { readReceiptMethod } from '../../utils/cashLabels'
 import { formatPrice } from '../../utils/formatPrice'
+import { checkWholeNumber, MAX_NOTE, MAX_TOTAL } from '../../utils/validation'
 
 export type ReceiptDialogMode = 'COLLECT' | 'REFUND' | 'MARK_PAID'
 
@@ -44,8 +45,8 @@ export default function ReceiptDialog({ mode, orderCode, defaultAmount, maxAmoun
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const value = Number(amount)
-    if (amount.trim() === '' || isNaN(value) || value <= 0) {
-      setError('Số tiền phải lớn hơn 0')
+    if (checkWholeNumber(amount, 1, MAX_TOTAL) !== '') {
+      setError('Số tiền phải là số nguyên lớn hơn 0')
       return
     }
     if (value > maxAmount) {
@@ -120,7 +121,7 @@ export default function ReceiptDialog({ mode, orderCode, defaultAmount, maxAmoun
             <label htmlFor="receipt-note" className="mb-1 block text-sm font-semibold">
               {mode === 'REFUND' ? 'Lý do hoàn tiền (bắt buộc)' : 'Ghi chú'}
             </label>
-            <textarea id="receipt-note" rows={2} className="input-field" value={note} onChange={(event) => setNote(event.target.value)} />
+            <textarea id="receipt-note" rows={2} className="input-field" maxLength={MAX_NOTE} value={note} onChange={(event) => setNote(event.target.value)} />
           </div>
           {error !== '' && <p className="text-sm text-danger">{error}</p>}
           <div className="flex justify-end gap-2">

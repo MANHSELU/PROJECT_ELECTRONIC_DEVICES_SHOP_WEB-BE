@@ -8,6 +8,7 @@ export const MAX_VALID_DAYS = 90
 export const MAX_STOCK = 100000
 export const MAX_RECEIPT_QUANTITY = 10000
 export const MAX_USAGE_LIMIT = 100000
+export const MAX_TOTAL = 10000000000
 
 export function checkRequiredText(value: string, label: string, min: number, max: number): string {
   const length = value.trim().length
@@ -82,6 +83,18 @@ export function checkOptionalPhone(value: string): string {
     return ''
   }
   return checkPhone(value)
+}
+
+export function checkAddress(value: string): string {
+  return checkRequiredText(value, 'Địa chỉ', 10, 255)
+}
+
+export function checkEmail(value: string): string {
+  const email = value.trim()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return 'Email không hợp lệ'
+  }
+  return checkText(email, 'Email', 100)
 }
 
 export function checkWarranty(value: string): string {

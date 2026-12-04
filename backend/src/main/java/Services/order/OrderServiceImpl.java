@@ -1,5 +1,6 @@
 package Services.order;
 
+import Util.InputRules;
 import DTO.BankInfoDTO;
 import DTO.CreateOrderDTO;
 import DTO.OrderDTO;
@@ -169,6 +170,8 @@ public class OrderServiceImpl implements OrderService {
         if (!OrderStatusRules.isValidPhone(request.getReceiverPhone())) {
             throw new AppException(ErrorCode.INVALID_PHONE);
         }
+        InputRules.requireText(request.getReceiverName(), "Tên người nhận", InputRules.MIN_NAME, InputRules.MAX_NAME);
+        InputRules.requireText(request.getShippingAddress(), "Địa chỉ giao hàng", InputRules.MIN_ADDRESS, InputRules.MAX_LINE_TEXT);
     }
 
     // Địa chỉ phải thuộc về chính người đặt, nếu không coi như không tìm thấy

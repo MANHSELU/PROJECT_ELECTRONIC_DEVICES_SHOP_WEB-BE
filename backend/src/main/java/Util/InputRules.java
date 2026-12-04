@@ -67,6 +67,13 @@ public class InputRules {
         }
     }
 
+    public static void requireBigMoney(BigDecimal value, String label) {
+        if (value == null || value.signum() < 0 || value.compareTo(MAX_TOTAL) > 0
+                || value.stripTrailingZeros().scale() > 0) {
+            throw invalid(label + " phải là số tiền nguyên từ 0 đến 10 tỷ đồng");
+        }
+    }
+
     public static void requirePositiveMoney(BigDecimal value, String label) {
         requireMoney(value, label);
         if (value.signum() == 0) {
