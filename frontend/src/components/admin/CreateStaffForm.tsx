@@ -5,6 +5,7 @@ import Alert from '../Alert'
 import Button from '../Button'
 import FormField from '../FormField'
 import type { StaffRole } from '../../types/staff'
+import { checkEmail, checkName } from '../../utils/validation'
 
 interface CreateStaffFormProps {
   onCreated: () => void
@@ -44,12 +45,13 @@ export default function CreateStaffForm({ onCreated, onCancel }: CreateStaffForm
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (name.trim() === '') {
-      setError('Hãy nhập tên nhân viên')
+    const nameProblem = checkName(name, 'Họ tên')
+    if (nameProblem !== '') {
+      setError(nameProblem)
       return
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Email không hợp lệ')
+    if (checkEmail(email) !== '') {
+      setError(checkEmail(email))
       return
     }
     if (!checkPassword(password)) {
@@ -78,8 +80,8 @@ export default function CreateStaffForm({ onCreated, onCancel }: CreateStaffForm
           <Alert type="error" text={error} />
         </div>
       )}
-      <FormField id="staff-name" label="Họ tên" value={name} onChange={(event) => setName(event.target.value)} />
-      <FormField id="staff-email" label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+      <FormField id="staff-name" label="Họ tên" value={name} error={name === '' ? '' : checkName(name, 'Họ tên')} onChange={(event) => setName(event.target.value)} />
+      <FormField id="staff-email" label="Email" type="email" value={email} error={email === '' ? '' : checkEmail(email)} onChange={(event) => setEmail(event.target.value)} />
       <FormField
         id="staff-password"
         label="Mật khẩu"

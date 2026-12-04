@@ -7,6 +7,7 @@ import { getErrorText } from '../utils/errors'
 import Alert from './Alert'
 import Button from './Button'
 import FormField from './FormField'
+import { checkAddress, checkName, checkPhone } from '../utils/validation'
 
 export default function AddressBook() {
   const { showToast } = useToast()
@@ -56,6 +57,10 @@ export default function AddressBook() {
 
   async function handleSave(event: FormEvent) {
     event.preventDefault()
+    if (checkName(receiverName, 'Họ tên') !== '' || checkPhone(phone) !== '' || checkAddress(addressLine) !== '') {
+      setFormError('Hãy sửa các ô đang báo đỏ')
+      return
+    }
     setFormError('')
     const body = { receiverName: receiverName, phone: phone, addressLine: addressLine, isDefault: isDefault }
     try {
@@ -111,9 +116,9 @@ export default function AddressBook() {
       {formOpen && (
         <form onSubmit={handleSave} className="notch-sm mb-4 space-y-3 border border-line bg-soft p-4">
           {formError !== '' && <Alert type="error" text={formError} />}
-          <FormField id="addr-name" label="Họ tên người nhận" value={receiverName} required onChange={(event) => setReceiverName(event.target.value)} />
-          <FormField id="addr-phone" label="Số điện thoại (10 số, bắt đầu bằng 0)" value={phone} required onChange={(event) => setPhone(event.target.value)} />
-          <FormField id="addr-line" label="Địa chỉ" value={addressLine} required onChange={(event) => setAddressLine(event.target.value)} />
+          <FormField id="addr-name" label="Họ tên người nhận" value={receiverName} required error={receiverName === '' ? '' : checkName(receiverName, 'Họ tên')} onChange={(event) => setReceiverName(event.target.value)} />
+          <FormField id="addr-phone" label="Số điện thoại (10 số, bắt đầu bằng 0)" value={phone} required error={phone === '' ? '' : checkPhone(phone)} onChange={(event) => setPhone(event.target.value)} />
+          <FormField id="addr-line" label="Địa chỉ" value={addressLine} required maxLength={255} error={addressLine === '' ? '' : checkAddress(addressLine)} onChange={(event) => setAddressLine(event.target.value)} />
           <label className="flex items-center gap-2 text-sm text-ink">
             <input type="checkbox" checked={isDefault} onChange={(event) => setIsDefault(event.target.checked)} />
             Đặt làm địa chỉ mặc định

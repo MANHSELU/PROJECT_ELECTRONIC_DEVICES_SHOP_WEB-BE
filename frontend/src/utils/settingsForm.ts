@@ -1,5 +1,6 @@
 import type { AdminSettings } from '../types/extras'
 import { formatPrice } from './formatPrice'
+import { checkMoney, MAX_MONEY, MAX_SHIPPING_FEE } from './validation'
 
 export interface SettingsForm {
   shippingFee: string
@@ -63,6 +64,18 @@ export function checkSettingsForm(form: SettingsForm): string {
   }
   if (!isValidAmount(form.lowStockThreshold) || !Number.isInteger(Number(form.lowStockThreshold))) {
     return 'Ngưỡng sắp hết hàng phải là số nguyên không âm'
+  }
+  if (checkMoney(form.shippingFee, 'Phí vận chuyển', MAX_SHIPPING_FEE) !== '') {
+    return checkMoney(form.shippingFee, 'Phí vận chuyển', MAX_SHIPPING_FEE)
+  }
+  if (checkMoney(form.freeShipThreshold, 'Mức miễn phí vận chuyển', MAX_MONEY) !== '') {
+    return checkMoney(form.freeShipThreshold, 'Mức miễn phí vận chuyển', MAX_MONEY)
+  }
+  if (Number(form.lowStockThreshold) > 1000) {
+    return 'Ngưỡng sắp hết hàng tối đa 1000'
+  }
+  if (form.bankAccount.trim() !== '' && !/^\d{1,30}$/.test(form.bankAccount.trim())) {
+    return 'Số tài khoản chỉ gồm chữ số, tối đa 30 số'
   }
   return ''
 }

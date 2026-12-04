@@ -9,6 +9,7 @@ import type { WarrantyLookupLine, WarrantyRequest } from '../../types/warranty'
 import { formatDateTime } from '../../utils/formatDate'
 import { getErrorText } from '../../utils/errors'
 import { getWarrantyBadgeClass, getWarrantyBadgeText } from '../../utils/warrantyLabels'
+import { checkName, MAX_NOTE } from '../../utils/validation'
 
 function getDecisionValue(inWarranty: boolean | null): string {
   if (inWarranty === true) {
@@ -121,8 +122,8 @@ export default function AdminWarrantyFormPage() {
     if (productName.trim() === '') {
       list.push('Hãy nhập tên sản phẩm')
     }
-    if (customerName.trim() === '') {
-      list.push('Hãy nhập tên khách hàng')
+    if (checkName(customerName, 'Tên khách') !== '') {
+      list.push(checkName(customerName, 'Tên khách'))
     }
     if (!/^0\d{9}$/.test(customerPhone.replace(/\s/g, ''))) {
       list.push('Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0')
@@ -301,19 +302,19 @@ export default function AdminWarrantyFormPage() {
               <label htmlFor="w-product" className="mb-1 block text-sm font-semibold">
                 Sản phẩm *
               </label>
-              <input id="w-product" className="input-field" value={productName} onChange={(event) => setProductName(event.target.value)} />
+              <input id="w-product" className="input-field" maxLength={255} value={productName} onChange={(event) => setProductName(event.target.value)} />
             </div>
             <div>
               <label htmlFor="w-serial" className="mb-1 block text-sm font-semibold">
                 Số serial
               </label>
-              <input id="w-serial" className="input-field font-mono" value={serialNumber} onChange={(event) => setSerialNumber(event.target.value)} />
+              <input id="w-serial" className="input-field font-mono" maxLength={100} value={serialNumber} onChange={(event) => setSerialNumber(event.target.value)} />
             </div>
             <div>
               <label htmlFor="w-customer" className="mb-1 block text-sm font-semibold">
                 Tên khách hàng *
               </label>
-              <input id="w-customer" className="input-field" value={customerName} onChange={(event) => setCustomerName(event.target.value)} />
+              <input id="w-customer" className="input-field" maxLength={100} value={customerName} onChange={(event) => setCustomerName(event.target.value)} />
             </div>
             <div>
               <label htmlFor="w-phone" className="mb-1 block text-sm font-semibold">
@@ -325,19 +326,19 @@ export default function AdminWarrantyFormPage() {
               <label htmlFor="w-issue" className="mb-1 block text-sm font-semibold">
                 Lỗi khách báo *
               </label>
-              <textarea id="w-issue" rows={3} className="input-field" value={issueDescription} onChange={(event) => setIssueDescription(event.target.value)} />
+              <textarea id="w-issue" rows={3} className="input-field" maxLength={MAX_NOTE} value={issueDescription} onChange={(event) => setIssueDescription(event.target.value)} />
             </div>
             <div>
               <label htmlFor="w-accessories" className="mb-1 block text-sm font-semibold">
                 Phụ kiện kèm theo
               </label>
-              <input id="w-accessories" className="input-field" placeholder="Hộp, cáp, sạc..." value={accessories} onChange={(event) => setAccessories(event.target.value)} />
+              <input id="w-accessories" className="input-field" maxLength={MAX_NOTE} placeholder="Hộp, cáp, sạc..." value={accessories} onChange={(event) => setAccessories(event.target.value)} />
             </div>
             <div>
               <label htmlFor="w-condition" className="mb-1 block text-sm font-semibold">
                 Tình trạng bên ngoài
               </label>
-              <input id="w-condition" className="input-field" placeholder="Trầy xước, móp méo..." value={physicalCondition} onChange={(event) => setPhysicalCondition(event.target.value)} />
+              <input id="w-condition" className="input-field" maxLength={MAX_NOTE} placeholder="Trầy xước, móp méo..." value={physicalCondition} onChange={(event) => setPhysicalCondition(event.target.value)} />
             </div>
             <div>
               <label htmlFor="w-decision" className="mb-1 block text-sm font-semibold">
@@ -353,7 +354,7 @@ export default function AdminWarrantyFormPage() {
                 <label htmlFor="w-reason" className="mb-1 block text-sm font-semibold">
                   Lý do đổi tình trạng bảo hành *
                 </label>
-                <input id="w-reason" className="input-field" value={overrideReason} onChange={(event) => setOverrideReason(event.target.value)} />
+                <input id="w-reason" className="input-field" maxLength={MAX_NOTE} value={overrideReason} onChange={(event) => setOverrideReason(event.target.value)} />
               </div>
             )}
           </div>

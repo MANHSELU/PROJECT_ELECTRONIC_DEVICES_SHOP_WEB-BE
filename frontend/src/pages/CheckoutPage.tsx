@@ -18,6 +18,7 @@ import type { Cart } from '../types/cart'
 import type { Address, PublicSettings } from '../types/extras'
 import type { PaymentMethod } from '../types/order'
 import { getErrorText, useRedirectOn401 } from '../utils/errors'
+import { checkAddress, checkName, checkPhone } from '../utils/validation'
 
 export default function CheckoutPage() {
   const { user } = useAuth()
@@ -133,6 +134,12 @@ export default function CheckoutPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (selectedAddressId === null) {
+      if (checkName(receiverName, 'Họ tên') !== '' || checkPhone(receiverPhone) !== '' || checkAddress(shippingAddress) !== '') {
+        setError('Hãy sửa thông tin nhận hàng đang báo đỏ')
+        return
+      }
+    }
     setError('')
     setSubmitting(true)
     try {
@@ -220,9 +227,9 @@ export default function CheckoutPage() {
 
           {selectedAddressId === null && (
             <div className="space-y-4">
-              <FormField id="receiverName" label="Họ tên người nhận" value={receiverName} required onChange={(event) => setReceiverName(event.target.value)} />
-              <FormField id="receiverPhone" label="Số điện thoại" value={receiverPhone} required onChange={(event) => setReceiverPhone(event.target.value)} />
-              <FormField id="shippingAddress" label="Địa chỉ giao hàng" value={shippingAddress} required onChange={(event) => setShippingAddress(event.target.value)} />
+              <FormField id="receiverName" label="Họ tên người nhận" value={receiverName} required error={receiverName === '' ? '' : checkName(receiverName, 'Họ tên')} onChange={(event) => setReceiverName(event.target.value)} />
+              <FormField id="receiverPhone" label="Số điện thoại" value={receiverPhone} required error={receiverPhone === '' ? '' : checkPhone(receiverPhone)} onChange={(event) => setReceiverPhone(event.target.value)} />
+              <FormField id="shippingAddress" label="Địa chỉ giao hàng" value={shippingAddress} required maxLength={255} error={shippingAddress === '' ? '' : checkAddress(shippingAddress)} onChange={(event) => setShippingAddress(event.target.value)} />
             </div>
           )}
 

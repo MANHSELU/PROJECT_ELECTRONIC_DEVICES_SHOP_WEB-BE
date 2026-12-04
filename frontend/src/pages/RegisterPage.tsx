@@ -6,6 +6,7 @@ import Alert from '../components/Alert'
 import AuthCard from '../components/AuthCard'
 import Button from '../components/Button'
 import FormField from '../components/FormField'
+import { checkEmail, checkName } from '../utils/validation'
 
 export default function RegisterPage() {
   const [username, setUsername] = useState<string>('')
@@ -20,6 +21,11 @@ export default function RegisterPage() {
     event.preventDefault()
     setErrorText('')
     setSuccessText('')
+
+    if (checkName(username, 'Họ tên') !== '' || checkEmail(email) !== '') {
+      setErrorText('Hãy sửa các ô đang báo đỏ')
+      return
+    }
 
     if (password !== confirmPassword) {
       setErrorText('Mật khẩu nhập lại không khớp')
@@ -54,6 +60,7 @@ export default function RegisterPage() {
           id="register-username"
           label="Họ và tên"
           value={username}
+          error={username === '' ? '' : checkName(username, 'Họ tên')}
           onChange={(event) => setUsername(event.target.value)}
           required
         />
@@ -62,6 +69,7 @@ export default function RegisterPage() {
           label="Email"
           type="email"
           value={email}
+          error={email === '' ? '' : checkEmail(email)}
           onChange={(event) => setEmail(event.target.value)}
           required
         />

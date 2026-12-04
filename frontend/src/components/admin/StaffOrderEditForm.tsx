@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext'
 import type { OrderDetail } from '../../types/admin'
 import type { CounterPaymentMethod, UpdateCounterOrderRequest } from '../../types/counterOrder'
 import { getCounterOrderErrorText } from '../../utils/counterOrderErrors'
+import { checkAddress, MAX_NOTE } from '../../utils/validation'
 
 interface StaffOrderEditFormProps {
   order: OrderDetail
@@ -42,6 +43,16 @@ export default function StaffOrderEditForm({ order, hasReceipts, onSaved }: Staf
   const [saving, setSaving] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
 
+  function changePickup(pickup: boolean) {
+    setPickupAtStore(pickup)
+    if (pickup && paymentMethod === 'COD') {
+      setPaymentMethod('CASH')
+    }
+    if (!pickup && paymentMethod === 'CASH') {
+      setPaymentMethod('COD')
+    }
+  }
+
   const assemblyLocked = order.status === 'ASSEMBLING' || order.status === 'SHIPPING'
 
   async function handleSubmit(event: FormEvent) {
@@ -55,8 +66,9 @@ export default function StaffOrderEditForm({ order, hasReceipts, onSaved }: Staf
       setError('Tiền cọc không được lớn hơn tổng đơn')
       return
     }
-    if (!pickupAtStore && shippingAddress.trim() === '') {
-      setError('Hãy nhập địa chỉ giao hàng hoặc chọn khách nhận tại cửa hàng')
+    const addressChanged = shippingAddress.trim() !== textOrEmpty(order.shippingAddress)
+    if (!pickupAtStore && (shippingAddress.trim() === '' || (addressChanged && checkAddress(shippingAddress) !== ''))) {
+      setError('Hãy nhập địa chỉ giao hàng từ 10 ký tự hoặc chọn khách nhận tại cửa hàng')
       return
     }
     setError('')
@@ -112,8 +124,8 @@ export default function StaffOrderEditForm({ order, hasReceipts, onSaved }: Staf
             value={paymentMethod}
             onChange={(event) => setPaymentMethod(readPaymentMethod(event.target.value))}
           >
-            <option value="CASH">Tiền mặt tại cửa hàng</option>
-            <option value="COD">Thu tiền khi giao (COD)</option>
+            {(pickupAtStore || paymentMethod === 'CASH') && <option value="CASH">Tiền mặt tại cửa hàng</option>}
+            {(!pickupAtStore || paymentMethod === 'COD') && <option value="COD">Thu tiền khi giao (COD)</option>}
             <option value="BANK_TRANSFER">Chuyển khoản</option>
           </select>
         </div>
@@ -124,7 +136,7 @@ export default function StaffOrderEditForm({ order, hasReceipts, onSaved }: Staf
         {assemblyLocked && <span className="text-xs text-muted">(đã vào bước lắp ráp hoặc giao, không đổi được)</span>}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={pickupAtStore} onChange={(event) => setPickupAtStore(event.target.checked)} />
+        <input type="checkbox" checked={pickupAtStore} onChange={(event) => changePickup(event.target.checked)} />
         Khách nhận tại cửa hàng
       </label>
       {!pickupAtStore && (
@@ -132,14 +144,14 @@ export default function StaffOrderEditForm({ order, hasReceipts, onSaved }: Staf
           <label htmlFor="edit-address" className="mb-1 block text-sm font-semibold">
             Địa chỉ giao hàng
           </label>
-          <textarea id="edit-address" rows={2} className="input-field" value={shippingAddress} onChange={(event) => setShippingAddress(event.target.value)} />
+          <textarea id="edit-address" rows={2} className="input-field" maxLength={255} value={shippingAddress} onChange={(event) => setShippingAddress(event.target.value)} />
         </div>
       )}
       <div>
         <label htmlFor="edit-note" className="mb-1 block text-sm font-semibold">
           Ghi chú đơn
         </label>
-        <textarea id="edit-note" rows={2} className="input-field" value={note} onChange={(event) => setNote(event.target.value)} />
+        <textarea id="edit-note" rows={2} className="input-field" maxLength={MAX_NOTE} value={note} onChange={(event) => setNote(event.target.value)} />
       </div>
       {error !== '' && <p className="text-sm text-danger">{error}</p>}
       <Button type="submit" disabled={saving}>
