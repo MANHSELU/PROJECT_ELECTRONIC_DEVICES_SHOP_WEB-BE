@@ -1,5 +1,6 @@
 package Services.user;
 
+import Util.InputRules;
 import DTO.AddToCartDTO;
 import DTO.GetProfileDTO;
 import DTO.UpdateProfileDTO;
@@ -39,6 +40,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateProfile(int user_id, UpdateProfileDTO updateProfileDTO) {
         Users users = userRepository.findById(user_id).orElseThrow(()  -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        updateProfileDTO.setUserName(InputRules.requireText(updateProfileDTO.getUserName(), "Họ tên", InputRules.MIN_NAME, InputRules.MAX_NAME));
+        if (updateProfileDTO.getPhone() != null && !updateProfileDTO.getPhone().trim().isEmpty()) {
+            updateProfileDTO.setPhone(InputRules.requirePhone(updateProfileDTO.getPhone()));
+        }
+        InputRules.optionalText(updateProfileDTO.getAddress(), "Địa chỉ", InputRules.MAX_LINE_TEXT);
         userMapper.toUserEntity(users,updateProfileDTO);
         userRepository.save(users);
     }

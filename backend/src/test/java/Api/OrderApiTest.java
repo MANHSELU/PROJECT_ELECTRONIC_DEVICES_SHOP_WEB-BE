@@ -126,8 +126,8 @@ class OrderApiTest extends ApiTestBase {
     @Test
     void invalidPhoneIsRejected() throws Exception {
         addToCart(member, product, 1);
-        String json = "{\"receiverName\":\"A\",\"receiverPhone\":\"12345\","
-                + "\"shippingAddress\":\"Hanoi\",\"paymentMethod\":\"COD\"}";
+        String json = "{\"receiverName\":\"An Nam\",\"receiverPhone\":\"12345\","
+                + "\"shippingAddress\":\"12 Pho Hue, Hanoi\",\"paymentMethod\":\"COD\"}";
         post("/api/orders", member, json)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(4002));
@@ -137,10 +137,10 @@ class OrderApiTest extends ApiTestBase {
     @Test
     void missingReceiverInfoIsRejected() throws Exception {
         addToCart(member, product, 1);
-        String noName = "{\"receiverPhone\":\"0912345678\",\"shippingAddress\":\"Hanoi\",\"paymentMethod\":\"COD\"}";
+        String noName = "{\"receiverPhone\":\"0912345678\",\"shippingAddress\":\"12 Pho Hue, Hanoi\",\"paymentMethod\":\"COD\"}";
         post("/api/orders", member, noName).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(4006));
-        String noPayment = "{\"receiverName\":\"A\",\"receiverPhone\":\"0912345678\",\"shippingAddress\":\"Hanoi\"}";
+        String noPayment = "{\"receiverName\":\"An Nam\",\"receiverPhone\":\"0912345678\",\"shippingAddress\":\"12 Pho Hue, Hanoi\"}";
         post("/api/orders", member, noPayment).andExpect(status().isBadRequest());
     }
 
@@ -276,8 +276,8 @@ class OrderApiTest extends ApiTestBase {
         get("/api/orders/" + codOrder + "/payment-info", member).andExpect(status().isBadRequest());
 
         addToCart(member, product, 1);
-        String json = "{\"receiverName\":\"A\",\"receiverPhone\":\"0912345678\","
-                + "\"shippingAddress\":\"Hanoi\",\"paymentMethod\":\"BANK_TRANSFER\"}";
+        String json = "{\"receiverName\":\"An Nam\",\"receiverPhone\":\"0912345678\","
+                + "\"shippingAddress\":\"12 Pho Hue, Hanoi\",\"paymentMethod\":\"BANK_TRANSFER\"}";
         MvcResult result = post("/api/orders", member, json).andExpect(status().isCreated()).andReturn();
         int bankOrder = readOrderId(result);
         get("/api/orders/" + bankOrder + "/payment-info", member)

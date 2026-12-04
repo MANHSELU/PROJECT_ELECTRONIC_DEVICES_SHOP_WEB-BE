@@ -1,5 +1,6 @@
 package Services.cash;
 
+import Util.InputRules;
 import DTO.CashShiftDTO;
 import DTO.CashShiftPageDTO;
 import DTO.CloseShiftDTO;
@@ -60,6 +61,7 @@ public class CashShiftServiceImpl implements CashShiftService {
         if (openingCash.compareTo(BigDecimal.ZERO) < 0) {
             throw new AppException(ErrorCode.CASH_SHIFT_AMOUNT_INVALID);
         }
+        InputRules.requireMoney(openingCash, "Tiền đầu ca");
         Users staff = findActor(email);
         if (findOpenShift(staff) != null) {
             throw new AppException(ErrorCode.CASH_SHIFT_ALREADY_OPEN);
@@ -84,6 +86,8 @@ public class CashShiftServiceImpl implements CashShiftService {
         if (countedCash.compareTo(BigDecimal.ZERO) < 0) {
             throw new AppException(ErrorCode.CASH_SHIFT_AMOUNT_INVALID);
         }
+        InputRules.requireBigMoney(countedCash, "Tiền mặt đếm được");
+        InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE);
         Users staff = findActor(email);
         CashShift shift = findOpenShift(staff);
         if (shift == null) {

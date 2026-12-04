@@ -48,7 +48,7 @@ class AddressApiTest extends ApiTestBase {
 
     @Test
     void firstAddressBecomesDefault() throws Exception {
-        post("/api/addresses", member, addressJson("An", "0911111111", "1 Le Loi"))
+        post("/api/addresses", member, addressJson("An", "0911111111", "1 Le Loi, Quan 1"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.receiverName").value("An"))
                 .andExpect(jsonPath("$.isDefault").value(true));
@@ -60,9 +60,9 @@ class AddressApiTest extends ApiTestBase {
 
     @Test
     void invalidAddressDataIsRejected() throws Exception {
-        post("/api/addresses", member, addressJson("An", "123", "1 Le Loi"))
+        post("/api/addresses", member, addressJson("An", "123", "1 Le Loi, Quan 1"))
                 .andExpect(status().isBadRequest());
-        post("/api/addresses", member, addressJson(" ", "0911111111", "1 Le Loi"))
+        post("/api/addresses", member, addressJson(" ", "0911111111", "1 Le Loi, Quan 1"))
                 .andExpect(status().isBadRequest());
         post("/api/addresses", member, addressJson("An", "0911111111", ""))
                 .andExpect(status().isBadRequest());
@@ -71,16 +71,16 @@ class AddressApiTest extends ApiTestBase {
     @Test
     void cannotHaveMoreThanTenAddresses() throws Exception {
         for (int i = 0; i < 10; i++) {
-            post("/api/addresses", member, addressJson("An", "0911111111", "Dia chi " + i))
+            post("/api/addresses", member, addressJson("An", "0911111111", "Dia chi so " + i))
                     .andExpect(status().isCreated());
         }
-        post("/api/addresses", member, addressJson("An", "0911111111", "Dia chi 11"))
+        post("/api/addresses", member, addressJson("An", "0911111111", "Dia chi so 11"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void updateChangesOnlySentFields() throws Exception {
-        Address address = saveAddress(member, "An", "0911111111", "1 Le Loi");
+        Address address = saveAddress(member, "An", "0911111111", "1 Le Loi, Quan 1");
         patch("/api/addresses/" + address.getId(), member, "{\"addressLine\":\"99 Tran Hung Dao\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.addressLine").value("99 Tran Hung Dao"))
@@ -89,7 +89,7 @@ class AddressApiTest extends ApiTestBase {
 
     @Test
     void setDefaultKeepsOnlyOneDefault() throws Exception {
-        Address first = saveAddress(member, "An", "0911111111", "1 Le Loi");
+        Address first = saveAddress(member, "An", "0911111111", "1 Le Loi, Quan 1");
         first.setDefault(true);
         addressRepository.save(first);
         Address second = saveAddress(member, "Binh", "0922222222", "2 Hai Ba Trung");
@@ -101,7 +101,7 @@ class AddressApiTest extends ApiTestBase {
 
     @Test
     void deletingDefaultPromotesAnotherAddress() throws Exception {
-        Address first = saveAddress(member, "An", "0911111111", "1 Le Loi");
+        Address first = saveAddress(member, "An", "0911111111", "1 Le Loi, Quan 1");
         first.setDefault(true);
         addressRepository.save(first);
         Address second = saveAddress(member, "Binh", "0922222222", "2 Hai Ba Trung");
@@ -111,7 +111,7 @@ class AddressApiTest extends ApiTestBase {
 
     @Test
     void otherUsersAddressReturns404() throws Exception {
-        Address address = saveAddress(member, "An", "0911111111", "1 Le Loi");
+        Address address = saveAddress(member, "An", "0911111111", "1 Le Loi, Quan 1");
         patch("/api/addresses/" + address.getId(), other, "{\"receiverName\":\"X\"}")
                 .andExpect(status().isNotFound());
         delete("/api/addresses/" + address.getId(), other).andExpect(status().isNotFound());

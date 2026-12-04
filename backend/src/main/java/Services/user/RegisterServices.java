@@ -1,5 +1,6 @@
 package Services.user;
 
+import Util.InputRules;
 import DTO.RegisterDTO;
 import Exceptions.AppException;
 import Util.PasswordRules;
@@ -33,6 +34,8 @@ public class RegisterServices {
     private String backendUrl;
 
     public void register(RegisterDTO registerDTO) throws MessagingException {
+        InputRules.requireText(registerDTO.getUsername(), "Họ tên", InputRules.MIN_NAME, InputRules.MAX_NAME);
+        InputRules.requireText(registerDTO.getEmail(), "Email", 5, InputRules.MAX_NAME);
         Users user = userRepository.FindByEmail(registerDTO.getEmail());
         if (user != null) {
             throw new AppException(ErrorCode.USER_EXISTED);
