@@ -99,7 +99,7 @@ export default function AdminCustomersPage() {
       {!loading && customers.length === 0 && error === '' && <p className="text-muted">Không có khách hàng nào phù hợp.</p>}
 
       {customers.length > 0 && (
-        <div className="notch max-h-[70vh] overflow-auto border border-line bg-card">
+        <div className="notch overflow-x-auto border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-soft">
               <tr className="font-display text-xs uppercase tracking-wide text-muted">

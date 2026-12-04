@@ -144,7 +144,7 @@ export default function AdminWarrantiesPage() {
       {!loading && tickets.length === 0 && <p className="text-muted">Chưa có phiếu bảo hành nào.</p>}
 
       {tickets.length > 0 && (
-        <div className="notch max-h-[70vh] overflow-auto border border-line bg-card">
+        <div className="notch overflow-x-auto border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-soft">
               <tr className="font-display text-xs uppercase tracking-wide text-muted">
