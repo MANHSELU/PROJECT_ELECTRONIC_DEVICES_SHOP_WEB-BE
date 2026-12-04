@@ -111,7 +111,7 @@ public enum ErrorCode {
     QUOTE_NOT_FOUND(22000, "Không tìm thấy báo giá", HttpStatus.NOT_FOUND),
     QUOTE_INFO_INVALID(22001, "Phải nhập tên khách hàng và ít nhất một dòng báo giá", HttpStatus.BAD_REQUEST),
     QUOTE_LINE_INVALID(22002, "Dòng báo giá không hợp lệ", HttpStatus.BAD_REQUEST),
-    QUOTE_VALID_UNTIL_INVALID(22003, "Hạn báo giá phải sau thời điểm hiện tại", HttpStatus.BAD_REQUEST),
+    QUOTE_VALID_UNTIL_INVALID(22003, "Hạn báo giá phải sau thời điểm hiện tại và không quá 90 ngày", HttpStatus.BAD_REQUEST),
     QUOTE_NOT_EDITABLE(22004, "Báo giá đã lên đơn hoặc đã hủy, không sửa được", HttpStatus.CONFLICT),
     QUOTE_STATUS_INVALID(22005, "Trạng thái báo giá không cho phép thao tác này", HttpStatus.CONFLICT),
     QUOTE_EXPIRED_NEED_EXTEND(22006, "Báo giá đã hết hạn, phải gia hạn hạn báo giá", HttpStatus.BAD_REQUEST),
@@ -202,7 +202,11 @@ public enum ErrorCode {
     WARRANTY_STOCK_NOT_ENOUGH(28010, "Kho không còn hàng để đổi cho khách", HttpStatus.CONFLICT),
     WARRANTY_PAGING_INVALID(28011, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
     WARRANTY_FILTER_INVALID(28012, "Trạng thái lọc phiếu bảo hành không hợp lệ", HttpStatus.BAD_REQUEST),
-    PRODUCT_WARRANTY_INVALID(28013, "Số tháng bảo hành phải từ 0 đến 120", HttpStatus.BAD_REQUEST);
+    PRODUCT_WARRANTY_INVALID(28013, "Số tháng bảo hành phải từ 0 đến 120", HttpStatus.BAD_REQUEST),
+
+    INPUT_INVALID(31000, "Dữ liệu nhập quá dài hoặc không hợp lệ", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_QUOTE_REQUIRED(31001, "Phải lên đơn từ một báo giá", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_DELIVERY_INVALID(31002, "Hình thức giao nhận, phí ship và thanh toán không khớp nhau", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

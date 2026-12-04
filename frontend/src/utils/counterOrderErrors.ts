@@ -11,15 +11,6 @@ export function getCounterOrderErrorText(error: unknown): string {
   if (code === 23000) {
     return 'Đơn phải có ít nhất một dòng hàng.'
   }
-  if (code === 23001) {
-    return 'Có dòng hàng chưa hợp lệ: kiểm tra tên món, số lượng (lớn hơn 0) và đơn giá (không âm).'
-  }
-  if (code === 23002) {
-    return 'Hãy chọn khách hàng có tài khoản hoặc nhập tên khách vãng lai.'
-  }
-  if (code === 23003) {
-    return 'Không tìm thấy khách hàng đã chọn, hãy tìm lại.'
-  }
   if (code === 23004) {
     return 'Phương thức thanh toán chỉ được chọn Tiền mặt, COD hoặc Chuyển khoản.'
   }

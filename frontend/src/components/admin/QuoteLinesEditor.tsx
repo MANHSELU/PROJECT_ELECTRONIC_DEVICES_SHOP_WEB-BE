@@ -3,15 +3,18 @@ import { getAvailabilityClass, getAvailabilityLabel } from '../../api/quotes'
 import type { QuoteFormLine } from '../../types/quote'
 import { formatPrice } from '../../utils/formatPrice'
 import { getFormLineAvailability, getFormLineTotal, getFormLineUnitPrice } from '../../utils/quoteLines'
+import { checkPrice, checkQuantity, checkRequiredText, checkWarranty } from '../../utils/validation'
+import FieldError from '../FieldError'
 import ProductThumb from '../ProductThumb'
 
 interface QuoteLinesEditorProps {
   lines: QuoteFormLine[]
   readOnly: boolean
+  showErrors: boolean
   onChange: (lines: QuoteFormLine[]) => void
 }
 
-export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLinesEditorProps) {
+export default function QuoteLinesEditor({ lines, readOnly, showErrors, onChange }: QuoteLinesEditorProps) {
   const [openKeys, setOpenKeys] = useState<number[]>([])
 
   function openDetail(key: number) {
@@ -80,6 +83,19 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
           const availability = getFormLineAvailability(line)
           const showDetail = openKeys.includes(line.key) || line.spec !== '' || line.note !== ''
           const fixed = readOnly || line.lineType === 'STOCK'
+          let nameError = ''
+          if (showErrors || line.name !== '') {
+            nameError = checkRequiredText(line.name, 'Tên hàng', 1, 255)
+          }
+          const quantityError = checkQuantity(line.quantity)
+          let priceError = ''
+          let warrantyError = ''
+          if (!fixed) {
+            if (showErrors || line.unitPrice !== '') {
+              priceError = checkPrice(line.unitPrice)
+            }
+            warrantyError = checkWarranty(line.warrantyMonths)
+          }
           let warrantyText = line.warrantyMonths
           if (warrantyText === '') {
             warrantyText = '—'
@@ -110,6 +126,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                           value={line.name}
                           onChange={(event) => changeLine(line.key, 'name', event.target.value)}
                         />
+                        <FieldError text={nameError} />
                         <div className="flex flex-wrap items-center gap-3 text-xs">
                           {line.lineType === 'STOCK' && <span className="font-mono text-muted">{line.sku}</span>}
                           {line.lineType === 'CUSTOM' && <span className="font-semibold text-accent">Hàng ngoài danh mục</span>}
@@ -125,6 +142,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                               rows={2}
                               className="input-field text-xs"
                               placeholder="Thông số (tùy chọn)"
+                              maxLength={1000}
                               aria-label="Thông số"
                               value={line.spec}
                               onFocus={() => openDetail(line.key)}
@@ -133,6 +151,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                             <input
                               className="input-field text-xs"
                               placeholder="Ghi chú dòng (tùy chọn)"
+                              maxLength={1000}
                               aria-label="Ghi chú dòng"
                               value={line.note}
                               onFocus={() => openDetail(line.key)}
@@ -157,6 +176,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                     onChange={(event) => changeLine(line.key, 'quantity', event.target.value)}
                   />
                 )}
+                {!readOnly && <FieldError text={quantityError} />}
               </td>
               <td className="p-3">
                 {fixed && <div className="flex h-11 items-center whitespace-nowrap font-mono">{formatPrice(getFormLineUnitPrice(line))}</div>}
@@ -171,6 +191,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                     onChange={(event) => changeLine(line.key, 'unitPrice', event.target.value)}
                   />
                 )}
+                <FieldError text={priceError} />
               </td>
               <td className="p-3">
                 {fixed && <div className="flex h-11 items-center font-mono">{warrantyText}</div>}
@@ -184,6 +205,7 @@ export default function QuoteLinesEditor({ lines, readOnly, onChange }: QuoteLin
                     onChange={(event) => changeLine(line.key, 'warrantyMonths', event.target.value)}
                   />
                 )}
+                <FieldError text={warrantyError} />
               </td>
               <td className="p-3">
                 <div className="flex h-11 items-center">

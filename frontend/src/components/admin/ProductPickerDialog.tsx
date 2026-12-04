@@ -3,6 +3,7 @@ import { getAdminProducts } from '../../api/admin'
 import type { AdminProductItem } from '../../types/admin'
 import { getErrorText } from '../../utils/errors'
 import { formatPrice } from '../../utils/formatPrice'
+import { checkQuantity, MAX_SALE_QUANTITY } from '../../utils/validation'
 import Button from '../Button'
 import ProductThumb from '../ProductThumb'
 
@@ -106,7 +107,7 @@ export default function ProductPickerDialog({ addedIds, onPick, onClose }: Produ
             results.map((product) => {
               const added = addedIds.includes(product.id)
               const quantity = getQuantity(product.id)
-              const quantityValid = Number.isInteger(Number(quantity)) && Number(quantity) >= 1
+              const quantityValid = checkQuantity(quantity) === ''
               return (
                 <div key={product.id} className="flex items-center gap-3 border-b border-line px-3 py-2 text-sm">
                   <ProductThumb url={product.thumbnail} alt={product.name} size={64} />
@@ -125,6 +126,7 @@ export default function ProductPickerDialog({ addedIds, onPick, onClose }: Produ
                   <input
                     type="number"
                     min="1"
+                    max={MAX_SALE_QUANTITY}
                     className="input-field h-11 w-20 shrink-0 font-mono"
                     aria-label={'Số lượng ' + product.name}
                     value={quantity}

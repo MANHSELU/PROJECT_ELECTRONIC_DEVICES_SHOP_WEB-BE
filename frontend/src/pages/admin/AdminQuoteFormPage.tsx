@@ -29,6 +29,18 @@ import { getErrorText } from '../../utils/errors'
 import { getFormLineTotal } from '../../utils/quoteLines'
 import { getCustomerProfilePath } from '../../utils/customerLinks'
 import { canDoSales } from '../../utils/roles'
+import {
+  checkName,
+  checkPhone,
+  checkPrice,
+  checkQuantity,
+  checkRequiredText,
+  checkText,
+  checkWarranty,
+  MAX_LINES,
+  MAX_NOTE,
+  MAX_VALID_DAYS,
+} from '../../utils/validation'
 
 function textOrEmpty(value: string | null): string {
   if (value === null) {
@@ -72,6 +84,9 @@ export default function AdminQuoteFormPage() {
   const [validUntilChanged, setValidUntilChanged] = useState<boolean>(false)
   const [lines, setLines] = useState<QuoteFormLine[]>([])
   const [nextKey, setNextKey] = useState<number>(1)
+  const [showErrors, setShowErrors] = useState<boolean>(false)
+  const [nameTouched, setNameTouched] = useState<boolean>(false)
+  const [phoneTouched, setPhoneTouched] = useState<boolean>(false)
   const [pickerOpen, setPickerOpen] = useState<boolean>(false)
   const [dirty, setDirty] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(true)
@@ -106,7 +121,6 @@ export default function AdminQuoteFormPage() {
         name: line.name,
         spec: textOrEmpty(line.spec),
         quantity: String(line.quantity),
-        savedQuantity: String(line.quantity),
         unitPrice: String(line.unitPrice),
         basePrice: null,
         warrantyMonths: line.warrantyMonths === null ? '' : String(line.warrantyMonths),
@@ -118,6 +132,9 @@ export default function AdminQuoteFormPage() {
     setLines(formLines)
     setNextKey(data.lines.length + 1)
     setDirty(false)
+    setShowErrors(false)
+    setNameTouched(false)
+    setPhoneTouched(false)
   }
 
   useEffect(() => {
@@ -135,7 +152,6 @@ export default function AdminQuoteFormPage() {
             name: line.name,
             spec: '',
             quantity: String(line.quantity),
-            savedQuantity: '',
             unitPrice: String(line.price),
             basePrice: line.price,
             warrantyMonths: '',
@@ -222,7 +238,6 @@ export default function AdminQuoteFormPage() {
       name: product.name,
       spec: '',
       quantity: quantity,
-      savedQuantity: '',
       unitPrice: '',
       basePrice: product.price,
       warrantyMonths: product.warrantyMonths === null ? '' : String(product.warrantyMonths),
@@ -255,7 +270,6 @@ export default function AdminQuoteFormPage() {
       name: '',
       spec: '',
       quantity: '1',
-      savedQuantity: '',
       unitPrice: '',
       basePrice: null,
       warrantyMonths: '',
@@ -275,46 +289,62 @@ export default function AdminQuoteFormPage() {
     setDirty(true)
   }
 
-  function buildRequest(): QuoteRequest | null {
-    if (customerName.trim() === '') {
-      setError('Hãy nhập tên khách hàng')
-      return null
+  function checkValidUntil(): string {
+    if (validUntil === '' || (quote !== null && !validUntilChanged)) {
+      return ''
     }
+    const time = new Date(validUntil).getTime()
+    if (time <= Date.now()) {
+      return 'Hạn báo giá phải sau thời điểm hiện tại'
+    }
+    if (time > Date.now() + MAX_VALID_DAYS * 24 * 60 * 60 * 1000) {
+      return 'Hạn báo giá tối đa ' + MAX_VALID_DAYS + ' ngày'
+    }
+    return ''
+  }
+
+  function hasLineError(): boolean {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]
+      if (checkRequiredText(line.name, 'Tên hàng', 1, 255) !== '' || checkQuantity(line.quantity) !== '') {
+        return true
+      }
+      if (line.lineType === 'CUSTOM' && (checkPrice(line.unitPrice) !== '' || checkWarranty(line.warrantyMonths) !== '')) {
+        return true
+      }
+    }
+    return false
+  }
+
+  function buildRequest(): QuoteRequest | null {
+    setShowErrors(true)
     if (lines.length === 0) {
       setError('Báo giá phải có ít nhất một dòng')
+      return null
+    }
+    if (lines.length > MAX_LINES) {
+      setError('Một báo giá tối đa ' + MAX_LINES + ' dòng')
+      return null
+    }
+    const hasFieldError =
+      checkName(customerName, 'Tên khách hàng') !== '' ||
+      checkPhone(customerPhone) !== '' ||
+      checkText(customerNote, 'Nhu cầu của khách', MAX_NOTE) !== '' ||
+      checkText(note, 'Ghi chú nội bộ', MAX_NOTE) !== '' ||
+      checkValidUntil() !== ''
+    if (hasFieldError || hasLineError()) {
+      setError('Hãy sửa các ô đang báo đỏ rồi lưu lại')
       return null
     }
     const requestLines: QuoteLineRequest[] = []
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
-      const quantity = Number(line.quantity)
-      if (!Number.isInteger(quantity) || quantity < 1) {
-        setError('Dòng ' + (i + 1) + ': số lượng phải là số nguyên lớn hơn 0')
-        return null
-      }
-      if (line.name.trim() === '') {
-        setError('Dòng ' + (i + 1) + ': hãy nhập tên sản phẩm')
-        return null
-      }
       let unitPrice: number | null = null
-      const keepPrice = line.lineType === 'CUSTOM' || line.quantity === line.savedQuantity
-      if (keepPrice && line.unitPrice.trim() !== '') {
-        unitPrice = Number(line.unitPrice)
-        if (isNaN(unitPrice) || unitPrice < 0) {
-          setError('Dòng ' + (i + 1) + ': đơn giá không hợp lệ')
-          return null
-        }
-      }
-      if (line.lineType === 'CUSTOM' && unitPrice === null) {
-        setError('Dòng ' + (i + 1) + ': hàng ngoài danh mục phải có đơn giá')
-        return null
-      }
       let warrantyMonths: number | null = null
-      if (line.warrantyMonths.trim() !== '') {
-        warrantyMonths = Number(line.warrantyMonths)
-        if (!Number.isInteger(warrantyMonths) || warrantyMonths < 0) {
-          setError('Dòng ' + (i + 1) + ': số tháng bảo hành không hợp lệ')
-          return null
+      if (line.lineType === 'CUSTOM') {
+        unitPrice = Number(line.unitPrice)
+        if (line.warrantyMonths.trim() !== '') {
+          warrantyMonths = Number(line.warrantyMonths)
         }
       }
       requestLines.push({
@@ -322,7 +352,7 @@ export default function AdminQuoteFormPage() {
         productId: line.productId,
         name: line.name.trim(),
         spec: line.spec,
-        quantity: quantity,
+        quantity: Number(line.quantity),
         unitPrice: unitPrice,
         warrantyMonths: warrantyMonths,
         note: line.note,
@@ -330,10 +360,6 @@ export default function AdminQuoteFormPage() {
     }
     let validUntilValue: string | null = null
     if (validUntil !== '' && (quote === null || validUntilChanged)) {
-      if (new Date(validUntil).getTime() <= Date.now()) {
-        setError('Hạn báo giá phải sau thời điểm hiện tại')
-        return null
-      }
       validUntilValue = toApiDateTime(validUntil)
     }
     if (status === 'EXPIRED' && validUntilValue === null) {
@@ -440,8 +466,15 @@ export default function AdminQuoteFormPage() {
     navigate('/admin/orders/new?quoteId=' + quote.id)
   }
 
-  const savedCustomer = quote !== null && quote.customerId !== null
-  const canSuggest = !readOnly && (customerId === null || savedCustomer)
+  const canSuggest = !readOnly && customerId === null
+  let nameError = ''
+  if (!readOnly && (showErrors || nameTouched)) {
+    nameError = checkName(customerName, 'Tên khách hàng')
+  }
+  let phoneError = ''
+  if (!readOnly && (showErrors || phoneTouched)) {
+    phoneError = checkPhone(customerPhone)
+  }
 
   const showOrder = canOrder && !dirty
   const showSave = !readOnly && !showOrder
@@ -454,7 +487,7 @@ export default function AdminQuoteFormPage() {
 
   let hasAutoPrice = false
   for (let i = 0; i < lines.length; i++) {
-    if (lines[i].lineType === 'STOCK' && lines[i].unitPrice.trim() === '') {
+    if (lines[i].lineType === 'STOCK') {
       hasAutoPrice = true
     }
   }
@@ -562,7 +595,10 @@ export default function AdminQuoteFormPage() {
           value={customerName}
           enabled={canSuggest}
           disabled={readOnly}
+          error={nameError}
+          onLeave={() => setNameTouched(true)}
           onChange={(value) => {
+            setCustomerId(null)
             setCustomerName(value)
             setDirty(true)
           }}
@@ -570,11 +606,14 @@ export default function AdminQuoteFormPage() {
         />
         <CustomerSuggestField
           id="quote-customer-phone"
-          label="Số điện thoại"
+          label="Số điện thoại *"
           value={customerPhone}
           enabled={canSuggest}
           disabled={readOnly}
+          error={phoneError}
+          onLeave={() => setPhoneTouched(true)}
           onChange={(value) => {
+            setCustomerId(null)
             setCustomerPhone(value)
             setDirty(true)
           }}
@@ -583,7 +622,7 @@ export default function AdminQuoteFormPage() {
         {customerId !== null && (
           <p className="text-sm md:col-span-2">
             <span className="notch-sm mr-2 inline-block border border-success bg-soft px-2 py-0.5 font-display text-xs font-semibold text-success">Có tài khoản</span>
-            {!readOnly && !savedCustomer && (
+            {!readOnly && (
               <button type="button" className="text-sm text-danger hover:underline" onClick={() => {
                 setCustomerId(null)
                 setDirty(true)
@@ -598,6 +637,7 @@ export default function AdminQuoteFormPage() {
           label="Nhu cầu / ghi chú của khách"
           value={customerNote}
           disabled={readOnly}
+          error={checkText(customerNote, 'Nhu cầu của khách', MAX_NOTE)}
           onChange={(event) => {
             setCustomerNote(event.target.value)
             setDirty(true)
@@ -610,6 +650,7 @@ export default function AdminQuoteFormPage() {
             type="datetime-local"
             value={validUntil}
             disabled={readOnly}
+            error={checkValidUntil()}
             onChange={(event) => {
               setValidUntil(event.target.value)
               setValidUntilChanged(true)
@@ -627,6 +668,7 @@ export default function AdminQuoteFormPage() {
             rows={2}
             className="input-field"
             value={note}
+            maxLength={MAX_NOTE}
             disabled={readOnly}
             onChange={(event) => {
               setNote(event.target.value)
@@ -650,7 +692,7 @@ export default function AdminQuoteFormPage() {
             </div>
           )}
         </div>
-        <QuoteLinesEditor lines={lines} readOnly={readOnly} onChange={handleLinesChange} />
+        <QuoteLinesEditor lines={lines} readOnly={readOnly} showErrors={showErrors} onChange={handleLinesChange} />
         <div className="flex flex-col items-end gap-1 border-t border-line p-4">
           <p className="font-display text-lg font-bold text-heading">
             Tổng cộng: <span className="font-mono text-brand">{formatPrice(total)}</span>

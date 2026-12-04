@@ -4,21 +4,8 @@ export type CounterPaymentMethod = 'CASH' | 'COD' | 'BANK_TRANSFER'
 
 export type DepositMethod = 'CASH' | 'BANK_TRANSFER'
 
-export interface CounterOrderLineRequest {
-  lineType: CounterLineType
-  productId: number | null
-  name: string
-  spec: string
-  quantity: number
-  unitPrice: number
-}
-
 export interface CounterOrderRequest {
-  quoteId: number | null
-  customerId: number | null
-  customerName: string
-  customerPhone: string
-  lines: CounterOrderLineRequest[]
+  quoteId: number
   shippingFee: number
   depositAmount: number
   depositMethod: DepositMethod

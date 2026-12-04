@@ -94,9 +94,9 @@ class AdminManageOnlyApiTest extends ApiTestBase {
 
     @Test
     void adminCannotCreateOrChangeOrders() throws Exception {
-        int orderId = createId("/api/admin/orders", counterOrderJson(false), "orderId");
+        int orderId = createId("/api/admin/orders", withQuote(counterOrderJson(false)), "orderId");
 
-        post("/api/admin/orders", admin, counterOrderJson(false)).andExpect(status().isForbidden());
+        post("/api/admin/orders", admin, withQuote(counterOrderJson(false))).andExpect(status().isForbidden());
         patch("/api/admin/orders/" + orderId, admin, "{\"note\":\"x\"}").andExpect(status().isForbidden());
         patch("/api/admin/orders/" + orderId + "/status", admin, "{\"status\":\"DELIVERED\"}")
                 .andExpect(status().isForbidden())
@@ -140,7 +140,7 @@ class AdminManageOnlyApiTest extends ApiTestBase {
 
     @Test
     void adminViewsAndCancelsReceiptsButHasNoShiftActions() throws Exception {
-        int orderId = createId("/api/admin/orders", counterOrderJson(false), "orderId");
+        int orderId = createId("/api/admin/orders", withQuote(counterOrderJson(false)), "orderId");
         int shiftId = createId("/api/admin/shifts/open", "{\"openingCash\":0}", "id");
         int receiptId = createId("/api/admin/orders/" + orderId + "/receipts",
                 "{\"type\":\"COLLECT\",\"method\":\"CASH\",\"amount\":50000}", "id");
@@ -163,7 +163,7 @@ class AdminManageOnlyApiTest extends ApiTestBase {
 
     @Test
     void adminViewsCustomersWithoutCareActions() throws Exception {
-        createId("/api/admin/orders", counterOrderJson(false), "orderId");
+        createId("/api/admin/orders", withQuote(counterOrderJson(false)), "orderId");
         ResultActions created = post("/api/admin/customer-profiles/0987654321/notes", sale,
                 "{\"content\":\"Goi lai\"}");
         created.andExpect(status().isOk());
@@ -197,7 +197,7 @@ class AdminManageOnlyApiTest extends ApiTestBase {
 
     @Test
     void adminOnlyViewsAssemblyJobs() throws Exception {
-        int orderId = createId("/api/admin/orders", counterOrderJson(true), "orderId");
+        int orderId = createId("/api/admin/orders", withQuote(counterOrderJson(true)), "orderId");
         String url = "/api/tech/jobs/" + orderId;
 
         post(url + "/claim", admin, null).andExpect(status().isForbidden());
