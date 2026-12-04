@@ -49,6 +49,8 @@ class QuoteApiTest extends ApiTestBase {
         tech = createUser("tech@test.com", Users.Role.TECHNICIAN);
         category = createCategory("CPU", null);
         cpu = createProduct("Ryzen 5", "CPU-001", category, "100000", 10);
+        cpu.setWarrantyMonths(36);
+        productRepository.save(cpu);
         addPriceTier(cpu, 5, "90000");
         ram = createProduct("RAM 16GB", "RAM-001", category, "50000", 1);
     }
@@ -116,7 +118,7 @@ class QuoteApiTest extends ApiTestBase {
         assertEquals("IN_STOCK", lines.get(0).get("availability").asText());
         assertEquals(36, lines.get(0).get("warrantyMonths").asInt());
 
-        assertEquals(0, lines.get(1).get("unitPrice").decimalValue().compareTo(new java.math.BigDecimal("45000")));
+        assertEquals(0, lines.get(1).get("unitPrice").decimalValue().compareTo(new java.math.BigDecimal("50000")));
         assertEquals(1, lines.get(1).get("stockQuantity").asInt());
         assertEquals("NEED_ORDER", lines.get(1).get("availability").asText());
 
@@ -125,7 +127,7 @@ class QuoteApiTest extends ApiTestBase {
         assertTrue(lines.get(2).get("productId").isNull());
         assertEquals("24GB GDDR7", lines.get(2).get("spec").asText());
 
-        assertEquals(0, quote.get("subtotal").decimalValue().compareTo(new java.math.BigDecimal("30585000")));
+        assertEquals(0, quote.get("subtotal").decimalValue().compareTo(new java.math.BigDecimal("30600000")));
 
         Users otherSale = createUser("sale2@test.com", Users.Role.SALE);
         JsonNode second = createQuote(otherSale, quoteJson(null, customLine()));
@@ -152,6 +154,94 @@ class QuoteApiTest extends ApiTestBase {
         JsonNode quote = createQuote(sale, quoteJson(null, line));
 
         assertEquals(24, quote.get("lines").get(0).get("warrantyMonths").asInt());
+    }
+
+    private String plainLine(Products product, int quantity) {
+        return "{\"lineType\":\"STOCK\",\"productId\":" + product.getProduct_id() + ",\"quantity\":" + quantity + "}";
+    }
+
+    private String customerJson(String name, String phone, String lines) {
+        return "{\"customerName\":\"" + name + "\",\"customerPhone\":\"" + phone + "\",\"lines\":[" + lines + "]}";
+    }
+
+    private void expectRejected(String json) throws Exception {
+        post("/api/admin/quotes", sale, json).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsBadCustomerInfo() throws Exception {
+        expectRejected(customerJson("A", "0987654321", customLine()));
+        expectRejected(customerJson("N".repeat(101), "0987654321", customLine()));
+        expectRejected(customerJson("Anh Ba", "abc", customLine()));
+        expectRejected(customerJson("Anh Ba", "", customLine()));
+        expectRejected("{\"customerName\":\"Anh Ba\",\"lines\":[" + customLine() + "]}");
+        expectRejected("{\"customerName\":\"Anh Ba\",\"customerPhone\":\"0987654321\",\"note\":\"" + "n".repeat(1001)
+                + "\",\"lines\":[" + customLine() + "]}");
+    }
+
+    @Test
+    void storesPhoneWithoutSpaces() throws Exception {
+        JsonNode quote = createQuote(sale, customerJson("Anh Ba", "0912 345 678", customLine()));
+
+        assertEquals("0912345678", quote.get("customerPhone").asText());
+    }
+
+    @Test
+    void rejectsBadLines() throws Exception {
+        expectRejected(customerJson("Anh Ba", "0987654321", plainLine(cpu, 1000)));
+        expectRejected(customerJson("Anh Ba", "0987654321", "{\"lineType\":\"CUSTOM\",\"name\":\"Day\",\"quantity\":1,\"unitPrice\":0}"));
+        expectRejected(customerJson("Anh Ba", "0987654321", "{\"lineType\":\"CUSTOM\",\"name\":\"Day\",\"quantity\":1,\"unitPrice\":1000000001}"));
+        expectRejected(customerJson("Anh Ba", "0987654321", plainLine(cpu, 1) + "," + plainLine(cpu, 2)));
+
+        String many = customLine();
+        for (int i = 0; i < 100; i++) {
+            many = many + "," + customLine();
+        }
+        expectRejected(customerJson("Anh Ba", "0987654321", many));
+
+        ram.setIs_active(false);
+        productRepository.save(ram);
+        expectRejected(customerJson("Anh Ba", "0987654321", plainLine(ram, 1)));
+    }
+
+    @Test
+    void rejectsValidUntilTooFar() throws Exception {
+        String tooFar = LocalDateTime.now().plusDays(91).withNano(0).toString();
+        expectRejected(quoteJson(tooFar, customLine()));
+    }
+
+    @Test
+    void ignoresClientPriceForStockLine() throws Exception {
+        JsonNode quote = createQuote(sale, quoteJson(null, stockLine(cpu, 1, "1")));
+
+        assertEquals(0, quote.get("lines").get(0).get("unitPrice").decimalValue().compareTo(new java.math.BigDecimal("100000")));
+    }
+
+    @Test
+    void keepsQuotedPriceUntilQuantityChanges() throws Exception {
+        JsonNode quote = createQuote(sale, quoteJson(null, plainLine(cpu, 1)));
+        int id = quote.get("id").asInt();
+        cpu.setProduct_price(new java.math.BigDecimal("120000"));
+        productRepository.save(cpu);
+
+        JsonNode same = readJson(patch("/api/admin/quotes/" + id, sale, quoteJson(null, plainLine(cpu, 1))).andExpect(status().isOk()));
+        assertEquals(0, same.get("lines").get(0).get("unitPrice").decimalValue().compareTo(new java.math.BigDecimal("100000")));
+
+        JsonNode changed = readJson(patch("/api/admin/quotes/" + id, sale, quoteJson(null, plainLine(cpu, 2))).andExpect(status().isOk()));
+        assertEquals(0, changed.get("lines").get(0).get("unitPrice").decimalValue().compareTo(new java.math.BigDecimal("120000")));
+    }
+
+    @Test
+    void unlinksCustomer() throws Exception {
+        Users member = createMember("linked@test.com");
+        JsonNode quote = createQuote(sale, "{\"customerId\":" + member.getUser_id() + ","
+                + customerJson("Anh Ba", "0987654321", customLine()).substring(1));
+        assertEquals(member.getUser_id(), quote.get("customerId").asInt());
+
+        JsonNode edited = readJson(patch("/api/admin/quotes/" + quote.get("id").asInt(), sale,
+                "{\"customerId\":null,\"customerName\":\"Chi Tu\"}").andExpect(status().isOk()));
+
+        assertTrue(edited.get("customerId").isNull());
     }
 
     @Test

@@ -20,6 +20,7 @@ import Repository.product.ProductRepository;
 import Repository.quote.QuoteLineRepository;
 import Repository.quote.QuoteRepository;
 import Repository.user.UserRepository;
+import Util.InputRules;
 import Util.PriceCalculator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -37,6 +38,7 @@ import java.util.UUID;
 @Service
 public class QuoteServiceImpl implements QuoteService {
     private static final int DEFAULT_VALID_DAYS = 3;
+    private static final int MAX_VALID_DAYS = 90;
 
     @Autowired
     private QuoteRepository quoteRepository;
@@ -78,9 +80,13 @@ public class QuoteServiceImpl implements QuoteService {
     @Override
     @Transactional
     public QuoteDTO createQuote(String actorEmail, QuoteRequestDTO request) {
-        if (request == null || isBlank(request.getCustomerName())) {
+        if (request == null) {
             throw new AppException(ErrorCode.QUOTE_INFO_INVALID);
         }
+        String customerName = checkCustomerName(request.getCustomerName());
+        String customerPhone = InputRules.requirePhone(request.getCustomerPhone());
+        String customerNote = InputRules.optionalText(request.getCustomerNote(), "Nhu cầu của khách", InputRules.MAX_NOTE);
+        String note = InputRules.optionalText(request.getNote(), "Ghi chú nội bộ", InputRules.MAX_NOTE);
         if (request.getLines() == null || request.getLines().isEmpty()) {
             throw new AppException(ErrorCode.QUOTE_INFO_INVALID);
         }
@@ -88,18 +94,18 @@ public class QuoteServiceImpl implements QuoteService {
         LocalDateTime validUntil = request.getValidUntil();
         if (validUntil == null) {
             validUntil = now.plusDays(DEFAULT_VALID_DAYS);
-        } else if (!validUntil.isAfter(now)) {
-            throw new AppException(ErrorCode.QUOTE_VALID_UNTIL_INVALID);
+        } else {
+            checkValidUntil(validUntil, now);
         }
-        List<QuoteLine> lines = buildLines(request.getLines());
+        List<QuoteLine> lines = buildLines(request.getLines(), new ArrayList<>());
 
         Quote quote = new Quote();
         quote.setQuoteCode(generateQuoteCode(now));
         quote.setCustomer(findCustomer(request.getCustomerId()));
-        quote.setCustomerName(request.getCustomerName().trim());
-        quote.setCustomerPhone(trimOrNull(request.getCustomerPhone()));
-        quote.setCustomerNote(request.getCustomerNote());
-        quote.setNote(request.getNote());
+        quote.setCustomerName(customerName);
+        quote.setCustomerPhone(customerPhone);
+        quote.setCustomerNote(customerNote);
+        quote.setNote(note);
         quote.setCreatedBy(userRepository.findByEmail(actorEmail));
         quote.setStatus(Quote.Status.DRAFT);
         quote.setValidUntil(validUntil);
@@ -124,29 +130,24 @@ public class QuoteServiceImpl implements QuoteService {
             throw new AppException(ErrorCode.QUOTE_INFO_INVALID);
         }
         LocalDateTime now = LocalDateTime.now();
-        if (request.getValidUntil() != null && !request.getValidUntil().isAfter(now)) {
-            throw new AppException(ErrorCode.QUOTE_VALID_UNTIL_INVALID);
+        if (request.getValidUntil() != null) {
+            checkValidUntil(request.getValidUntil(), now);
         }
         if (quote.getStatus() == Quote.Status.EXPIRED && request.getValidUntil() == null) {
             throw new AppException(ErrorCode.QUOTE_EXPIRED_NEED_EXTEND);
         }
         if (request.getCustomerName() != null) {
-            if (isBlank(request.getCustomerName())) {
-                throw new AppException(ErrorCode.QUOTE_INFO_INVALID);
-            }
-            quote.setCustomerName(request.getCustomerName().trim());
-        }
-        if (request.getCustomerId() != null) {
+            quote.setCustomerName(checkCustomerName(request.getCustomerName()));
             quote.setCustomer(findCustomer(request.getCustomerId()));
         }
         if (request.getCustomerPhone() != null) {
-            quote.setCustomerPhone(trimOrNull(request.getCustomerPhone()));
+            quote.setCustomerPhone(InputRules.requirePhone(request.getCustomerPhone()));
         }
         if (request.getCustomerNote() != null) {
-            quote.setCustomerNote(request.getCustomerNote());
+            quote.setCustomerNote(InputRules.optionalText(request.getCustomerNote(), "Nhu cầu của khách", InputRules.MAX_NOTE));
         }
         if (request.getNote() != null) {
-            quote.setNote(request.getNote());
+            quote.setNote(InputRules.optionalText(request.getNote(), "Ghi chú nội bộ", InputRules.MAX_NOTE));
         }
         if (request.getValidUntil() != null) {
             quote.setValidUntil(request.getValidUntil());
@@ -158,7 +159,8 @@ public class QuoteServiceImpl implements QuoteService {
             if (request.getLines().isEmpty()) {
                 throw new AppException(ErrorCode.QUOTE_INFO_INVALID);
             }
-            List<QuoteLine> lines = buildLines(request.getLines());
+            List<QuoteLine> oldLines = quoteLineRepository.findLinesOfQuote(quote.getId());
+            List<QuoteLine> lines = buildLines(request.getLines(), oldLines);
             quoteLineRepository.deleteLinesOfQuote(quote.getId());
             saveLines(quote, lines);
             quote.setSubtotal(sumLines(lines));
@@ -274,71 +276,106 @@ public class QuoteServiceImpl implements QuoteService {
         throw new AppException(ErrorCode.QUOTE_FILTER_INVALID);
     }
 
-    private List<QuoteLine> buildLines(List<QuoteLineRequestDTO> requests) {
+    private String checkCustomerName(String name) {
+        return InputRules.requireText(name, "Tên khách hàng", InputRules.MIN_NAME, InputRules.MAX_NAME);
+    }
+
+    private void checkValidUntil(LocalDateTime validUntil, LocalDateTime now) {
+        if (!validUntil.isAfter(now) || validUntil.isAfter(now.plusDays(MAX_VALID_DAYS))) {
+            throw new AppException(ErrorCode.QUOTE_VALID_UNTIL_INVALID);
+        }
+    }
+
+    private List<QuoteLine> buildLines(List<QuoteLineRequestDTO> requests, List<QuoteLine> oldLines) {
+        if (requests.size() > InputRules.MAX_LINES) {
+            throw new AppException(ErrorCode.INPUT_INVALID, "Một báo giá tối đa " + InputRules.MAX_LINES + " dòng");
+        }
         List<QuoteLine> lines = new ArrayList<>();
+        List<Integer> productIds = new ArrayList<>();
         int sortOrder = 0;
         for (QuoteLineRequestDTO request : requests) {
-            QuoteLine line = buildLine(request);
+            QuoteLine line = buildLine(request, oldLines);
+            if (line.getProduct() != null) {
+                Integer productId = line.getProduct().getProduct_id();
+                if (productIds.contains(productId)) {
+                    throw new AppException(ErrorCode.INPUT_INVALID, "Sản phẩm " + line.getName() + " bị trùng dòng, hãy gộp số lượng");
+                }
+                productIds.add(productId);
+            }
             line.setSortOrder(sortOrder);
             sortOrder = sortOrder + 1;
             lines.add(line);
         }
+        InputRules.requireTotal(sumLines(lines));
         return lines;
     }
 
-    private QuoteLine buildLine(QuoteLineRequestDTO request) {
+    private QuoteLine buildLine(QuoteLineRequestDTO request, List<QuoteLine> oldLines) {
         if (request == null || request.getLineType() == null) {
             throw new AppException(ErrorCode.QUOTE_LINE_INVALID);
         }
-        if (request.getQuantity() == null || request.getQuantity() < 1) {
-            throw new AppException(ErrorCode.QUOTE_LINE_INVALID);
-        }
-        if (request.getUnitPrice() != null && request.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
-            throw new AppException(ErrorCode.QUOTE_LINE_INVALID);
-        }
-        if (request.getWarrantyMonths() != null && request.getWarrantyMonths() < 0) {
-            throw new AppException(ErrorCode.QUOTE_LINE_INVALID);
-        }
+        InputRules.requireQuantity(request.getQuantity(), InputRules.MAX_SALE_QUANTITY, "Số lượng");
         int quantity = request.getQuantity();
         QuoteLine line = new QuoteLine();
         line.setLineType(request.getLineType());
         line.setQuantity(quantity);
-        line.setSpec(request.getSpec());
-        line.setWarrantyMonths(request.getWarrantyMonths());
-        line.setNote(request.getNote());
+        line.setSpec(InputRules.optionalText(request.getSpec(), "Thông số", InputRules.MAX_NOTE));
+        line.setNote(InputRules.optionalText(request.getNote(), "Ghi chú dòng", InputRules.MAX_NOTE));
+        String name = InputRules.optionalText(request.getName(), "Tên hàng", InputRules.MAX_LINE_TEXT);
 
         if (request.getLineType() == QuoteLine.LineType.STOCK) {
-            if (request.getProductId() == null) {
-                throw new AppException(ErrorCode.QUOTE_LINE_INVALID);
-            }
-            Products product = productRepository.findById(request.getProductId()).orElse(null);
-            if (product == null) {
-                throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
-            }
-            line.setProduct(product);
-            if (request.getWarrantyMonths() == null) {
-                line.setWarrantyMonths(product.getWarrantyMonths());
-            }
-            if (isBlank(request.getName())) {
-                line.setName(product.getProduct_name());
-            } else {
-                line.setName(request.getName().trim());
-            }
-            if (request.getUnitPrice() != null) {
-                line.setUnitPrice(request.getUnitPrice());
-            } else {
-                List<PriceTier> tiers = priceTierRepository.findByProductOrderByMinQtyAsc(product);
-                line.setUnitPrice(PriceCalculator.getUnitPrice(product.getProduct_price(), quantity, tiers));
-            }
+            fillStockLine(line, request.getProductId(), name, oldLines);
         } else {
-            if (isBlank(request.getName()) || request.getUnitPrice() == null) {
+            if (name == null) {
                 throw new AppException(ErrorCode.QUOTE_LINE_INVALID);
+            }
+            InputRules.requirePositiveMoney(request.getUnitPrice(), "Đơn giá");
+            Integer warranty = request.getWarrantyMonths();
+            if (warranty != null && (warranty < 0 || warranty > InputRules.MAX_WARRANTY_MONTHS)) {
+                throw new AppException(ErrorCode.INPUT_INVALID, "Bảo hành phải từ 0 đến 120 tháng");
             }
             line.setProduct(null);
-            line.setName(request.getName().trim());
+            line.setName(name);
             line.setUnitPrice(request.getUnitPrice());
+            line.setWarrantyMonths(warranty);
         }
         return line;
+    }
+
+    private void fillStockLine(QuoteLine line, Integer productId, String name, List<QuoteLine> oldLines) {
+        if (productId == null) {
+            throw new AppException(ErrorCode.QUOTE_LINE_INVALID);
+        }
+        Products product = productRepository.findById(productId).orElse(null);
+        if (product == null) {
+            throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
+        }
+        QuoteLine oldLine = findOldLine(oldLines, productId);
+        if (oldLine == null && !product.isIs_active()) {
+            throw new AppException(ErrorCode.INPUT_INVALID, "Sản phẩm " + product.getProduct_name() + " đang bị ẩn, không báo giá được");
+        }
+        line.setProduct(product);
+        if (name == null) {
+            line.setName(product.getProduct_name());
+        } else {
+            line.setName(name);
+        }
+        line.setWarrantyMonths(product.getWarrantyMonths());
+        if (oldLine != null && oldLine.getQuantity() == line.getQuantity()) {
+            line.setUnitPrice(oldLine.getUnitPrice());
+        } else {
+            List<PriceTier> tiers = priceTierRepository.findByProductOrderByMinQtyAsc(product);
+            line.setUnitPrice(PriceCalculator.getUnitPrice(product.getProduct_price(), line.getQuantity(), tiers));
+        }
+    }
+
+    private QuoteLine findOldLine(List<QuoteLine> oldLines, int productId) {
+        for (QuoteLine oldLine : oldLines) {
+            if (oldLine.getProduct() != null && oldLine.getProduct().getProduct_id() == productId) {
+                return oldLine;
+            }
+        }
+        return null;
     }
 
     private void saveLines(Quote quote, List<QuoteLine> lines) {
@@ -367,10 +404,4 @@ public class QuoteServiceImpl implements QuoteService {
         return value == null || value.trim().isEmpty();
     }
 
-    private String trimOrNull(String value) {
-        if (isBlank(value)) {
-            return null;
-        }
-        return value.trim();
-    }
 }
