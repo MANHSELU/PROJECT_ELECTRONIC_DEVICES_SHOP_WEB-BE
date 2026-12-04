@@ -89,7 +89,6 @@ export interface QuoteFormLine {
   name: string
   spec: string
   quantity: string
-  savedQuantity: string
   unitPrice: string
   basePrice: number | null
   warrantyMonths: string

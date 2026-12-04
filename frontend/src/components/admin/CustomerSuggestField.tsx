@@ -3,6 +3,7 @@ import type { FocusEvent } from 'react'
 import { searchCustomers } from '../../api/counterOrders'
 import type { CustomerLookup } from '../../types/counterOrder'
 import { getErrorText } from '../../utils/errors'
+import FieldError from '../FieldError'
 
 interface CustomerSuggestFieldProps {
   id: string
@@ -10,19 +11,21 @@ interface CustomerSuggestFieldProps {
   value: string
   enabled: boolean
   disabled?: boolean
+  error?: string
+  onLeave?: () => void
   onChange: (value: string) => void
   onPick: (customer: CustomerLookup) => void
 }
 
-export default function CustomerSuggestField({ id, label, value, enabled, disabled = false, onChange, onPick }: CustomerSuggestFieldProps) {
+export default function CustomerSuggestField({ id, label, value, enabled, disabled = false, error = '', onLeave, onChange, onPick }: CustomerSuggestFieldProps) {
   const [open, setOpen] = useState<boolean>(false)
   const [results, setResults] = useState<CustomerLookup[]>([])
-  const [error, setError] = useState<string>('')
+  const [searchError, setSearchError] = useState<string>('')
 
   useEffect(() => {
     const text = value.trim()
     setResults([])
-    setError('')
+    setSearchError('')
     if (!open || !enabled || text.length < 2) {
       return
     }
@@ -35,7 +38,7 @@ export default function CustomerSuggestField({ id, label, value, enabled, disabl
         }
       } catch (err) {
         if (!cancelled) {
-          setError(getErrorText(err))
+          setSearchError(getErrorText(err))
         }
       }
     }, 300)
@@ -58,10 +61,13 @@ export default function CustomerSuggestField({ id, label, value, enabled, disabl
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setOpen(false)
+      if (onLeave !== undefined) {
+        onLeave()
+      }
     }
   }
 
-  const showList = open && enabled && (results.length > 0 || error !== '')
+  const showList = open && enabled && (results.length > 0 || searchError !== '')
 
   return (
     <div className="relative" onBlur={handleBlur}>
@@ -73,6 +79,7 @@ export default function CustomerSuggestField({ id, label, value, enabled, disabl
         className="input-field"
         autoComplete="off"
         disabled={disabled}
+        aria-invalid={error !== ''}
         value={value}
         onChange={(event) => handleChange(event.target.value)}
         onKeyDown={(event) => {
@@ -81,12 +88,13 @@ export default function CustomerSuggestField({ id, label, value, enabled, disabl
           }
         }}
       />
+      <FieldError text={error} />
       {showList && (
         <div
           className="notch absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-auto border border-line bg-soft shadow-xl"
           onMouseDown={(event) => event.preventDefault()}
         >
-          {error !== '' && <p className="p-3 text-sm text-danger">{error}</p>}
+          {searchError !== '' && <p className="p-3 text-sm text-danger">{searchError}</p>}
           {results.map((customer) => (
             <button
               key={customer.id}

@@ -4,19 +4,18 @@ import { createCounterOrder } from '../../api/counterOrders'
 import { getQuote, getQuoteStatusLabel } from '../../api/quotes'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
+import FieldError from '../../components/FieldError'
 import FormField from '../../components/FormField'
-import CounterLinesEditor from '../../components/admin/CounterLinesEditor'
-import CustomerSuggestField from '../../components/admin/CustomerSuggestField'
-import ProductPickerDialog from '../../components/admin/ProductPickerDialog'
+import CounterOrderLines from '../../components/admin/CounterOrderLines'
 import { useToast } from '../../context/ToastContext'
-import type { AdminProductItem } from '../../types/admin'
-import type { CounterFormLine, CounterOrderLineRequest, CounterOrderRequest, CounterPaymentMethod, CustomerLookup, DepositMethod } from '../../types/counterOrder'
+import type { CounterFormLine, CounterOrderRequest, CounterPaymentMethod, DepositMethod } from '../../types/counterOrder'
 import { readReceiptMethod } from '../../utils/cashLabels'
 import type { Quote } from '../../types/quote'
 import { getCounterOrderErrorText } from '../../utils/counterOrderErrors'
 import { getCounterSubtotal, toNumber } from '../../utils/counterLines'
 import { getErrorText } from '../../utils/errors'
 import { formatPrice } from '../../utils/formatPrice'
+import { checkMoney, checkPhone, checkRequiredText, checkText, MAX_MONEY, MAX_NOTE, MAX_SHIPPING_FEE } from '../../utils/validation'
 
 function textOrEmpty(value: string | null): string {
   if (value === null) {
@@ -60,12 +59,8 @@ export default function AdminCounterOrderFormPage() {
     quoteId = Number(quoteIdText)
   }
   const [quote, setQuote] = useState<Quote | null>(null)
-  const [customerId, setCustomerId] = useState<number | null>(null)
-  const [customerEmail, setCustomerEmail] = useState<string>('')
-  const [customerName, setCustomerName] = useState<string>('')
-  const [customerPhone, setCustomerPhone] = useState<string>('')
   const [lines, setLines] = useState<CounterFormLine[]>([])
-  const [nextKey, setNextKey] = useState<number>(1)
+  const [showErrors, setShowErrors] = useState<boolean>(false)
   const [shippingFee, setShippingFee] = useState<string>('0')
   const [depositAmount, setDepositAmount] = useState<string>('0')
   const [depositMethod, setDepositMethod] = useState<DepositMethod>('CASH')
@@ -74,7 +69,6 @@ export default function AdminCounterOrderFormPage() {
   const [pickupAtStore, setPickupAtStore] = useState<boolean>(true)
   const [shippingAddress, setShippingAddress] = useState<string>('')
   const [note, setNote] = useState<string>('')
-  const [pickerOpen, setPickerOpen] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
   const [busy, setBusy] = useState<boolean>(false)
@@ -88,13 +82,7 @@ export default function AdminCounterOrderFormPage() {
       try {
         const data = await getQuote(quoteId)
         setQuote(data)
-        setCustomerId(data.customerId)
-        setCustomerEmail('')
-        setCustomerName(data.customerName)
-        setCustomerPhone(textOrEmpty(data.customerPhone))
-        const formLines = quoteToLines(data)
-        setLines(formLines)
-        setNextKey(formLines.length + 1)
+        setLines(quoteToLines(data))
         setError('')
       } catch (err) {
         setError(getErrorText(err))
@@ -104,133 +92,34 @@ export default function AdminCounterOrderFormPage() {
     loadQuote()
   }, [quoteId])
 
-  function handlePickCustomer(customer: CustomerLookup) {
-    setCustomerId(customer.id)
-    setCustomerEmail(customer.email)
-    setCustomerName(customer.name)
-    setCustomerPhone(textOrEmpty(customer.phone))
-  }
-
-  function clearCustomer() {
-    setCustomerId(null)
-    setCustomerEmail('')
-  }
-
-  function addProductLine(product: AdminProductItem, quantity: string) {
-    const line: CounterFormLine = {
-      key: nextKey,
-      lineType: 'STOCK',
-      productId: product.id,
-      sku: product.sku,
-      name: product.name,
-      spec: '',
-      quantity: quantity,
-      unitPrice: String(product.price),
-      stockQuantity: product.quantity,
-      imageUrl: product.thumbnail,
-    }
-    const updated: CounterFormLine[] = []
-    for (let i = 0; i < lines.length; i++) {
-      updated.push(lines[i])
-    }
-    updated.push(line)
-    setLines(updated)
-    setNextKey(nextKey + 1)
-  }
-
-  function getProductIds(): number[] {
-    const ids: number[] = []
-    for (let i = 0; i < lines.length; i++) {
-      const productId = lines[i].productId
-      if (productId !== null) {
-        ids.push(productId)
+  function changePickup(pickup: boolean) {
+    setPickupAtStore(pickup)
+    if (pickup) {
+      setShippingFee('0')
+      if (paymentMethod === 'COD') {
+        setPaymentMethod('CASH')
       }
+    } else if (paymentMethod === 'CASH') {
+      setPaymentMethod('COD')
     }
-    return ids
-  }
-
-  function addCustomLine() {
-    const line: CounterFormLine = {
-      key: nextKey,
-      lineType: 'CUSTOM',
-      productId: null,
-      sku: '',
-      name: '',
-      spec: '',
-      quantity: '1',
-      unitPrice: '',
-      stockQuantity: null,
-      imageUrl: null,
-    }
-    const updated: CounterFormLine[] = []
-    for (let i = 0; i < lines.length; i++) {
-      updated.push(lines[i])
-    }
-    updated.push(line)
-    setLines(updated)
-    setNextKey(nextKey + 1)
-  }
-
-  function checkForm(): string {
-    if (customerId === null && customerName.trim() === '') {
-      return 'Hãy chọn khách có tài khoản hoặc nhập tên khách vãng lai.'
-    }
-    if (customerId === null && customerPhone.trim() === '') {
-      return 'Khách vãng lai phải có số điện thoại.'
-    }
-    if (lines.length === 0) {
-      return 'Đơn phải có ít nhất một dòng hàng.'
-    }
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]
-      const quantity = Number(line.quantity)
-      if (line.name.trim() === '') {
-        return 'Dòng ' + (i + 1) + ': chưa nhập tên món.'
-      }
-      if (!Number.isInteger(quantity) || quantity < 1) {
-        return 'Dòng ' + (i + 1) + ': số lượng phải là số nguyên lớn hơn 0.'
-      }
-      if (line.unitPrice.trim() === '' || isNaN(Number(line.unitPrice)) || Number(line.unitPrice) < 0) {
-        return 'Dòng ' + (i + 1) + ': đơn giá phải là số không âm.'
-      }
-    }
-    if (toNumber(shippingFee) < 0 || toNumber(depositAmount) < 0) {
-      return 'Phí ship và tiền cọc không được âm.'
-    }
-    if (!pickupAtStore && shippingAddress.trim() === '') {
-      return 'Hãy nhập địa chỉ giao hàng hoặc chọn "Khách nhận tại cửa hàng".'
-    }
-    return ''
   }
 
   async function handleSubmit() {
-    const message = checkForm()
-    if (message !== '') {
-      setError(message)
+    if (quote === null) {
       return
     }
-    const requestLines: CounterOrderLineRequest[] = []
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]
-      requestLines.push({
-        lineType: line.lineType,
-        productId: line.productId,
-        name: line.name.trim(),
-        spec: line.spec.trim(),
-        quantity: Number(line.quantity),
-        unitPrice: Number(line.unitPrice),
-      })
+    setShowErrors(true)
+    if (shippingError !== '' || depositError !== '' || addressError() !== '' || noteError !== '') {
+      setError('Hãy sửa các ô đang báo đỏ rồi lên đơn lại')
+      return
     }
+    setError('')
     let address = ''
     if (!pickupAtStore) {
       address = shippingAddress.trim()
     }
     const data: CounterOrderRequest = {
-      quoteId: quoteId,
-      customerId: customerId,
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      lines: requestLines,
+      quoteId: quote.id,
       shippingFee: toNumber(shippingFee),
       depositAmount: toNumber(depositAmount),
       depositMethod: depositMethod,
@@ -255,12 +144,37 @@ export default function AdminCounterOrderFormPage() {
   const total = subtotal + toNumber(shippingFee)
   const remaining = total - toNumber(depositAmount)
 
+  const shippingError = checkMoney(shippingFee, 'Phí ship', MAX_SHIPPING_FEE)
+  let depositError = checkMoney(depositAmount, 'Tiền cọc', MAX_MONEY)
+  if (depositError === '' && remaining < 0) {
+    depositError = 'Tiền cọc không được lớn hơn tổng đơn'
+  }
+  const noteError = checkText(note, 'Ghi chú', MAX_NOTE)
+
+  function addressError(): string {
+    if (pickupAtStore) {
+      return ''
+    }
+    return checkRequiredText(shippingAddress, 'Địa chỉ giao hàng', 10, 255)
+  }
+
+  let shownAddressError = ''
+  if (showErrors || shippingAddress !== '') {
+    shownAddressError = addressError()
+  }
+
   let quoteWarning = ''
   if (quote !== null) {
     if (quote.status === 'ORDERED' || quote.status === 'CANCELLED' || quote.status === 'EXPIRED' || quote.expired) {
       quoteWarning = 'Báo giá đang ở trạng thái "' + getQuoteStatusLabel(quote.status) + '"' + (quote.expired ? ' (đã hết hạn)' : '') + ', hệ thống sẽ không cho lên đơn từ báo giá này.'
     }
   }
+
+  let phoneProblem = ''
+  if (quote !== null) {
+    phoneProblem = checkPhone(textOrEmpty(quote.customerPhone))
+  }
+  const canSubmit = quote !== null && quoteWarning === '' && phoneProblem === ''
 
   if (quoteId === null) {
     return <Navigate to="/admin/quotes/new" replace />
@@ -294,55 +208,29 @@ export default function AdminCounterOrderFormPage() {
         </p>
       )}
 
-      <section className="notch mb-4 border border-line bg-card p-4">
-        <h2 className="mb-3 font-display font-semibold uppercase tracking-wide text-heading">Khách hàng</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          <CustomerSuggestField
-            id="counter-customer-name"
-            label="Tên khách *"
-            value={customerName}
-            enabled={customerId === null}
-            onChange={setCustomerName}
-            onPick={handlePickCustomer}
-          />
-          <CustomerSuggestField
-            id="counter-customer-phone"
-            label={customerId === null ? 'Số điện thoại *' : 'Số điện thoại'}
-            value={customerPhone}
-            enabled={customerId === null}
-            onChange={setCustomerPhone}
-            onPick={handlePickCustomer}
-          />
-        </div>
-        {customerId !== null && (
-          <p className="mt-3 text-sm">
-            <span className="notch-sm mr-2 inline-block border border-success bg-soft px-2 py-0.5 font-display text-xs font-semibold text-success">Có tài khoản</span>
-            <span className="text-heading">{customerName}</span>
-            {customerEmail !== '' && <span className="ml-2 text-muted">{customerEmail}</span>}
-            <button type="button" className="ml-3 text-sm text-danger hover:underline" onClick={clearCustomer}>
-              Bỏ chọn (khách vãng lai)
-            </button>
+      {quote !== null && (
+        <section className="notch mb-4 border border-line bg-card p-4">
+          <h2 className="mb-2 font-display font-semibold uppercase tracking-wide text-heading">Khách hàng</h2>
+          <p className="text-sm">
+            <span className="font-semibold text-heading">{quote.customerName}</span>
+            <span className="ml-3 font-mono text-muted">{textOrEmpty(quote.customerPhone)}</span>
+            {quote.customerId !== null && (
+              <span className="notch-sm ml-3 inline-block border border-success bg-soft px-2 py-0.5 font-display text-xs font-semibold text-success">Có tài khoản</span>
+            )}
           </p>
-        )}
-        {customerId === null && <p className="mt-3 text-xs text-muted">Gõ tên hoặc số điện thoại để chọn khách đã có tài khoản. Khách vãng lai thì cứ nhập, không cần tài khoản.</p>}
-      </section>
+          <FieldError text={phoneProblem === '' ? '' : phoneProblem + '. Hãy sửa ở báo giá.'} />
+        </section>
+      )}
 
       <div className="notch mb-4 overflow-x-auto border border-line bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-3">
           <h2 className="font-display font-semibold uppercase tracking-wide text-heading">Hàng trong đơn</h2>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="primary" onClick={() => setPickerOpen(true)}>
-              + Thêm sản phẩm
-            </Button>
-            <Button type="button" onClick={addCustomLine}>
-              + Hàng ngoài danh mục
-            </Button>
-          </div>
+          <Link to={'/admin/quotes/' + quoteId} className="text-sm text-brand hover:underline">
+            Muốn đổi hàng, số lượng hoặc khách thì sửa báo giá
+          </Link>
         </div>
-        <CounterLinesEditor lines={lines} onChange={setLines} />
+        <CounterOrderLines lines={lines} />
       </div>
-
-      {pickerOpen && <ProductPickerDialog addedIds={getProductIds()} onPick={addProductLine} onClose={() => setPickerOpen(false)} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="notch border border-line bg-card p-4">
@@ -358,8 +246,8 @@ export default function AdminCounterOrderFormPage() {
                 value={paymentMethod}
                 onChange={(event) => setPaymentMethod(event.target.value as CounterPaymentMethod)}
               >
-                <option value="CASH">Tiền mặt tại cửa hàng</option>
-                <option value="COD">Thu tiền khi giao (COD)</option>
+                {pickupAtStore && <option value="CASH">Tiền mặt tại cửa hàng</option>}
+                {!pickupAtStore && <option value="COD">Thu tiền khi giao (COD)</option>}
                 <option value="BANK_TRANSFER">Chuyển khoản</option>
               </select>
             </div>
@@ -368,7 +256,7 @@ export default function AdminCounterOrderFormPage() {
               Cần lắp ráp (chuyển cho kỹ thuật viên)
             </label>
             <label className="flex items-center gap-2 text-sm text-heading">
-              <input type="checkbox" checked={pickupAtStore} onChange={(event) => setPickupAtStore(event.target.checked)} />
+              <input type="checkbox" checked={pickupAtStore} onChange={(event) => changePickup(event.target.checked)} />
               Khách nhận tại cửa hàng
             </label>
             {!pickupAtStore && (
@@ -381,15 +269,17 @@ export default function AdminCounterOrderFormPage() {
                   rows={2}
                   className="input-field"
                   value={shippingAddress}
+                  maxLength={255}
                   onChange={(event) => setShippingAddress(event.target.value)}
                 />
+                <FieldError text={shownAddressError} />
               </div>
             )}
             <div>
               <label htmlFor="counter-note" className="mb-1 block font-display text-sm font-semibold uppercase tracking-wide text-heading">
                 Ghi chú
               </label>
-              <textarea id="counter-note" rows={2} className="input-field" value={note} onChange={(event) => setNote(event.target.value)} />
+              <textarea id="counter-note" rows={2} className="input-field" maxLength={MAX_NOTE} value={note} onChange={(event) => setNote(event.target.value)} />
             </div>
           </div>
         </section>
@@ -403,6 +293,8 @@ export default function AdminCounterOrderFormPage() {
               type="number"
               min="0"
               value={shippingFee}
+              disabled={pickupAtStore}
+              error={shippingError}
               onChange={(event) => setShippingFee(event.target.value)}
             />
             <FormField
@@ -411,6 +303,7 @@ export default function AdminCounterOrderFormPage() {
               type="number"
               min="0"
               value={depositAmount}
+              error={depositError}
               onChange={(event) => setDepositAmount(event.target.value)}
             />
             <div>
@@ -450,12 +343,11 @@ export default function AdminCounterOrderFormPage() {
               <dd className={remaining < 0 ? 'font-mono text-danger' : 'font-mono text-heading'}>{formatPrice(remaining)}</dd>
             </div>
           </dl>
-          {remaining < 0 && <p className="mt-2 text-xs text-danger">Tiền cọc đang lớn hơn tổng đơn.</p>}
         </section>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button type="button" variant="primary" onClick={handleSubmit} disabled={busy}>
+        <Button type="button" variant="primary" onClick={handleSubmit} disabled={busy || !canSubmit}>
           {busy ? 'Đang lưu...' : 'Lên đơn'}
         </Button>
         <Link to={'/admin/quotes/' + quoteId} className="btn btn-secondary">
