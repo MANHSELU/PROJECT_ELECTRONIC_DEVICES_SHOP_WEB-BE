@@ -202,7 +202,11 @@ public enum ErrorCode {
     WARRANTY_STOCK_NOT_ENOUGH(28010, "Kho không còn hàng để đổi cho khách", HttpStatus.CONFLICT),
     WARRANTY_PAGING_INVALID(28011, "page phải >= 0 và size phải từ 1 đến 100", HttpStatus.BAD_REQUEST),
     WARRANTY_FILTER_INVALID(28012, "Trạng thái lọc phiếu bảo hành không hợp lệ", HttpStatus.BAD_REQUEST),
-    PRODUCT_WARRANTY_INVALID(28013, "Số tháng bảo hành phải từ 0 đến 120", HttpStatus.BAD_REQUEST);
+    PRODUCT_WARRANTY_INVALID(28013, "Số tháng bảo hành phải từ 0 đến 120", HttpStatus.BAD_REQUEST),
+
+    INPUT_INVALID(31000, "Dữ liệu nhập quá dài hoặc không hợp lệ", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_QUOTE_REQUIRED(31001, "Phải lên đơn từ một báo giá", HttpStatus.BAD_REQUEST),
+    COUNTER_ORDER_DELIVERY_INVALID(31002, "Hình thức giao nhận, phí ship và thanh toán không khớp nhau", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

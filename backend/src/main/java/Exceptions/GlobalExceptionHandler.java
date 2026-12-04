@@ -1,5 +1,6 @@
 package Exceptions;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -40,6 +41,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return ResponseEntity.status(401).body(Map.of("message", "Unauthorized"));
         }
         return ResponseEntity.status(403).body(Map.of("message", "Forbidden"));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<?> handleData(DataIntegrityViolationException ex) {
+        ex.printStackTrace();
+        ErrorCode code = ErrorCode.INPUT_INVALID;
+        return ResponseEntity.status(code.getStatusCode())
+                .body(Map.of("code", code.getCode(), "message", code.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
