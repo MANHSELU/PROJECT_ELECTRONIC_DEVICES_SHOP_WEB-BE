@@ -58,7 +58,7 @@ class CashReceiptApiTest extends ApiTestBase {
     }
 
     private int createOrder(Users user, String extra) throws Exception {
-        ResultActions result = post("/api/admin/orders", user, counterOrderJson(extra));
+        ResultActions result = post("/api/admin/orders", user, withQuote(counterOrderJson(extra)));
         result.andExpect(status().isCreated());
         return readJson(result).get("orderId").asInt();
     }
@@ -183,7 +183,7 @@ class CashReceiptApiTest extends ApiTestBase {
 
     @Test
     void counterOrderDepositCreatesReceipt() throws Exception {
-        post("/api/admin/orders", sale, counterOrderJson("\"depositAmount\":50000"))
+        post("/api/admin/orders", sale, withQuote(counterOrderJson("\"depositAmount\":50000")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(30000));
         assertEquals(0, countOrders());

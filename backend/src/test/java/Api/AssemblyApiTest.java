@@ -63,7 +63,7 @@ class AssemblyApiTest extends ApiTestBase {
     }
 
     private int createOrder(String lines, boolean needsAssembly) throws Exception {
-        ResultActions result = post("/api/admin/orders", sale, counterOrder(lines, needsAssembly));
+        ResultActions result = post("/api/admin/orders", sale, withQuote(counterOrder(lines, needsAssembly)));
         result.andExpect(status().isCreated());
         return readJson(result).get("orderId").asInt();
     }

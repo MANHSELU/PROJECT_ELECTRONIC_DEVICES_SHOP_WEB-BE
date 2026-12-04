@@ -1,6 +1,5 @@
 package Services.order;
 
-import DTO.CounterOrderLineDTO;
 import DTO.CounterOrderRequestDTO;
 import DTO.CustomerLookupDTO;
 import DTO.OrderDTO;
@@ -20,13 +19,18 @@ import Model.OrderDetail;
 import Model.PaymentReceipt;
 import Model.ProcurementItem;
 import Model.Products;
+import Model.Quote;
+import Model.QuoteLine;
 import Model.StockMovement;
 import Model.Users;
 import Repository.product.OrderRepository;
 import Repository.product.OrderStatusHistoryRepository;
 import Repository.product.ProcurementItemRepository;
 import Repository.product.ProductRepository;
+import Repository.quote.QuoteLineRepository;
+import Repository.quote.QuoteRepository;
 import Repository.user.UserRepository;
+import Util.InputRules;
 import Util.OrderStatusRules;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -59,6 +63,10 @@ public class CounterOrderServiceImpl implements CounterOrderService {
     @Autowired
     private QuoteService quoteService;
     @Autowired
+    private QuoteRepository quoteRepository;
+    @Autowired
+    private QuoteLineRepository quoteLineRepository;
+    @Autowired
     private OrderCancelService orderCancelService;
     @Autowired
     private OrderEmailService orderEmailService;
@@ -76,8 +84,11 @@ public class CounterOrderServiceImpl implements CounterOrderService {
     public OrderDTO createCounterOrder(String actorEmail, CounterOrderRequestDTO request) {
         validateRequest(request);
         Users actor = userRepository.findByEmail(actorEmail);
-        Users customer = findCustomer(request.getCustomerId());
-        List<OrderDetail> lines = buildLines(request.getLines());
+        Quote quote = quoteRepository.findById(request.getQuoteId()).orElse(null);
+        if (quote == null) {
+            throw new AppException(ErrorCode.QUOTE_NOT_FOUND);
+        }
+        List<OrderDetail> lines = buildLines(quoteLineRepository.findLinesOfQuote(quote.getId()));
 
         BigDecimal subtotal = BigDecimal.ZERO;
         for (OrderDetail line : lines) {
@@ -88,6 +99,9 @@ public class CounterOrderServiceImpl implements CounterOrderService {
         if (shippingFee.compareTo(BigDecimal.ZERO) < 0 || deposit.compareTo(BigDecimal.ZERO) < 0) {
             throw new AppException(ErrorCode.COUNTER_ORDER_AMOUNT_INVALID);
         }
+        InputRules.requireMoney(shippingFee, "Phí ship");
+        InputRules.requireMoney(deposit, "Tiền cọc");
+        checkShippingFee(request.isPickupAtStore(), shippingFee);
         BigDecimal total = subtotal.add(shippingFee);
         if (deposit.compareTo(total) > 0) {
             throw new AppException(ErrorCode.COUNTER_ORDER_AMOUNT_INVALID);
@@ -102,10 +116,10 @@ public class CounterOrderServiceImpl implements CounterOrderService {
             depositShift = paymentReceiptService.requireShiftForMethod(actor, depositMethod);
         }
 
-        Order order = buildOrder(request, actor, customer, shippingFee, deposit, total);
-        if (request.getQuoteId() != null) {
-            quoteService.markOrdered(request.getQuoteId(), order);
-        }
+        Order order = buildOrder(request, actor, quote, shippingFee, deposit, total);
+        quoteService.markOrdered(quote.getId(), order);
+        order.setCustomerPhone(InputRules.requirePhone(quote.getCustomerPhone()));
+        order.setReceiverPhone(order.getCustomerPhone());
         orderRepository.save(order);
 
         List<OrderDetail> savedLines = new ArrayList<>();
@@ -146,6 +160,13 @@ public class CounterOrderServiceImpl implements CounterOrderService {
             if (!isCounterPaymentMethod(request.getPaymentMethod())) {
                 throw new AppException(ErrorCode.COUNTER_ORDER_PAYMENT_INVALID);
             }
+            if (request.getPaymentMethod() != order.getPaymentMethod()) {
+                boolean pickup = order.isPickupAtStore();
+                if (request.getPickupAtStore() != null) {
+                    pickup = request.getPickupAtStore();
+                }
+                checkPaymentForDelivery(pickup, request.getPaymentMethod());
+            }
             order.setPaymentMethod(request.getPaymentMethod());
         }
         if (request.getDepositAmount() != null) {
@@ -161,12 +182,15 @@ public class CounterOrderServiceImpl implements CounterOrderService {
             }
         }
         if (request.getNote() != null) {
-            order.setNote(trimOrNull(request.getNote()));
+            order.setNote(InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE));
         }
 
         boolean pickupAtStore = order.isPickupAtStore();
         if (request.getPickupAtStore() != null) {
             pickupAtStore = request.getPickupAtStore();
+        }
+        if (pickupAtStore != order.isPickupAtStore()) {
+            checkPaymentForDelivery(pickupAtStore, order.getPaymentMethod());
         }
         String shippingAddress = order.getShippingAddress();
         if (request.getShippingAddress() != null) {
@@ -174,6 +198,9 @@ public class CounterOrderServiceImpl implements CounterOrderService {
         }
         if (!pickupAtStore && shippingAddress == null) {
             throw new AppException(ErrorCode.COUNTER_ORDER_ADDRESS_REQUIRED);
+        }
+        if (!pickupAtStore && !shippingAddress.equals(order.getShippingAddress())) {
+            checkAddress(shippingAddress);
         }
         order.setPickupAtStore(pickupAtStore);
         order.setShippingAddress(shippingAddress);
@@ -232,24 +259,41 @@ public class CounterOrderServiceImpl implements CounterOrderService {
     }
 
     private void validateRequest(CounterOrderRequestDTO request) {
-        if (request == null || request.getLines() == null || request.getLines().isEmpty()) {
-            throw new AppException(ErrorCode.COUNTER_ORDER_LINES_REQUIRED);
+        if (request == null || request.getQuoteId() == null) {
+            throw new AppException(ErrorCode.COUNTER_ORDER_QUOTE_REQUIRED);
         }
         if (!isCounterPaymentMethod(request.getPaymentMethod())) {
             throw new AppException(ErrorCode.COUNTER_ORDER_PAYMENT_INVALID);
         }
-        if (request.getCustomerId() == null) {
-            if (isBlank(request.getCustomerName())) {
-                throw new AppException(ErrorCode.COUNTER_ORDER_CUSTOMER_REQUIRED);
+        if (!request.isPickupAtStore()) {
+            if (isBlank(request.getShippingAddress())) {
+                throw new AppException(ErrorCode.COUNTER_ORDER_ADDRESS_REQUIRED);
             }
-            if (!OrderStatusRules.isValidPhone(request.getCustomerPhone())) {
-                throw new AppException(ErrorCode.INVALID_PHONE);
-            }
-        } else if (!isBlank(request.getCustomerPhone()) && !OrderStatusRules.isValidPhone(request.getCustomerPhone())) {
-            throw new AppException(ErrorCode.INVALID_PHONE);
+            checkAddress(request.getShippingAddress());
         }
-        if (!request.isPickupAtStore() && isBlank(request.getShippingAddress())) {
-            throw new AppException(ErrorCode.COUNTER_ORDER_ADDRESS_REQUIRED);
+        checkPaymentForDelivery(request.isPickupAtStore(), request.getPaymentMethod());
+        InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_NOTE);
+    }
+
+    private void checkAddress(String address) {
+        InputRules.requireText(address, "Địa chỉ giao hàng", InputRules.MIN_ADDRESS, InputRules.MAX_LINE_TEXT);
+    }
+
+    private void checkPaymentForDelivery(boolean pickupAtStore, Order.PaymentMethod method) {
+        if (pickupAtStore && method == Order.PaymentMethod.COD) {
+            throw new AppException(ErrorCode.COUNTER_ORDER_DELIVERY_INVALID, "Khách nhận tại cửa hàng thì không thu hộ khi giao (COD)");
+        }
+        if (!pickupAtStore && method == Order.PaymentMethod.CASH) {
+            throw new AppException(ErrorCode.COUNTER_ORDER_DELIVERY_INVALID, "Giao tận nơi thì không chọn tiền mặt tại cửa hàng");
+        }
+    }
+
+    private void checkShippingFee(boolean pickupAtStore, BigDecimal shippingFee) {
+        if (pickupAtStore && shippingFee.signum() > 0) {
+            throw new AppException(ErrorCode.COUNTER_ORDER_DELIVERY_INVALID, "Khách nhận tại cửa hàng thì phí ship bằng 0");
+        }
+        if (shippingFee.compareTo(InputRules.MAX_SHIPPING_FEE) > 0) {
+            throw new AppException(ErrorCode.INPUT_INVALID, "Phí ship tối đa 10 triệu đồng");
         }
     }
 
@@ -259,78 +303,32 @@ public class CounterOrderServiceImpl implements CounterOrderService {
                 || method == Order.PaymentMethod.BANK_TRANSFER;
     }
 
-    private Users findCustomer(Integer customerId) {
-        if (customerId == null) {
-            return null;
+    private List<OrderDetail> buildLines(List<QuoteLine> quoteLines) {
+        if (quoteLines.isEmpty()) {
+            throw new AppException(ErrorCode.COUNTER_ORDER_LINES_REQUIRED);
         }
-        Users customer = userRepository.findById(customerId).orElse(null);
-        if (customer == null) {
-            throw new AppException(ErrorCode.COUNTER_ORDER_CUSTOMER_NOT_FOUND);
-        }
-        return customer;
-    }
-
-    private List<OrderDetail> buildLines(List<CounterOrderLineDTO> requestLines) {
         List<OrderDetail> lines = new ArrayList<>();
-        for (CounterOrderLineDTO requestLine : requestLines) {
-            if (requestLine == null || requestLine.getLineType() == null || requestLine.getQuantity() < 1) {
-                throw new AppException(ErrorCode.COUNTER_ORDER_LINE_INVALID);
-            }
+        for (QuoteLine quoteLine : quoteLines) {
             OrderDetail line = new OrderDetail();
-            line.setLineType(requestLine.getLineType());
-            line.setQuantity(requestLine.getQuantity());
-            line.setSpec(trimOrNull(requestLine.getSpec()));
-            BigDecimal unitPrice = requestLine.getUnitPrice();
-            if (requestLine.getLineType() == OrderDetail.LineType.STOCK) {
-                Products product = findProduct(requestLine.getProductId());
-                line.setProduct(product);
-                String name = trimOrNull(requestLine.getName());
-                if (name == null) {
-                    name = product.getProduct_name();
-                }
-                line.setName(name);
-                if (unitPrice == null) {
-                    unitPrice = product.getProduct_price();
-                }
-            } else {
-                String name = trimOrNull(requestLine.getName());
-                if (name == null || unitPrice == null) {
-                    throw new AppException(ErrorCode.COUNTER_ORDER_LINE_INVALID);
-                }
-                line.setProduct(null);
-                line.setName(name);
-            }
-            if (unitPrice == null || unitPrice.compareTo(BigDecimal.ZERO) < 0) {
-                throw new AppException(ErrorCode.COUNTER_ORDER_LINE_INVALID);
-            }
-            line.setPrice(unitPrice);
+            line.setLineType(OrderDetail.LineType.valueOf(quoteLine.getLineType().name()));
+            line.setProduct(quoteLine.getProduct());
+            line.setName(quoteLine.getName());
+            line.setSpec(quoteLine.getSpec());
+            line.setQuantity(quoteLine.getQuantity());
+            line.setPrice(quoteLine.getUnitPrice());
             lines.add(line);
         }
         return lines;
     }
 
-    private Products findProduct(Integer productId) {
-        if (productId == null) {
-            throw new AppException(ErrorCode.COUNTER_ORDER_LINE_INVALID);
-        }
-        Products product = productRepository.findById(productId).orElse(null);
-        if (product == null) {
-            throw new AppException(ErrorCode.PRODUCT_NOT_FOUND);
-        }
-        return product;
-    }
-
-    private Order buildOrder(CounterOrderRequestDTO request, Users actor, Users customer,
+    private Order buildOrder(CounterOrderRequestDTO request, Users actor, Quote quote,
                              BigDecimal shippingFee, BigDecimal deposit, BigDecimal total) {
-        String customerName = trimOrNull(request.getCustomerName());
-        String customerPhone = trimOrNull(request.getCustomerPhone());
-        if (customer != null) {
-            if (customerName == null) {
-                customerName = customer.getUser_name();
-            }
-            if (customerPhone == null) {
-                customerPhone = customer.getPhone();
-            }
+        Users customer = quote.getCustomer();
+        String customerName = quote.getCustomerName();
+        String customerPhone = quote.getCustomerPhone();
+        String shippingAddress = null;
+        if (!request.isPickupAtStore()) {
+            shippingAddress = request.getShippingAddress().trim();
         }
         LocalDateTime now = LocalDateTime.now();
         Order order = new Order();
@@ -343,7 +341,7 @@ public class CounterOrderServiceImpl implements CounterOrderService {
         order.setReceiverName(customerName);
         order.setReceiverPhone(customerPhone);
         order.setPickupAtStore(request.isPickupAtStore());
-        order.setShippingAddress(trimOrNull(request.getShippingAddress()));
+        order.setShippingAddress(shippingAddress);
         order.setPaymentMethod(request.getPaymentMethod());
         order.setPaymentStatus(Order.PaymentStatus.UNPAID);
         order.setShippingFee(shippingFee);

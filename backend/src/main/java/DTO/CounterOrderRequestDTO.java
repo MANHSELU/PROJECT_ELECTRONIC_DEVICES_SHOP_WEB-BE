@@ -4,14 +4,9 @@ import Model.Order;
 import Model.PaymentReceipt;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 public class CounterOrderRequestDTO {
     private Integer quoteId;
-    private Integer customerId;
-    private String customerName;
-    private String customerPhone;
-    private List<CounterOrderLineDTO> lines;
     private BigDecimal shippingFee;
     private BigDecimal depositAmount;
     private boolean needsAssembly;
@@ -38,38 +33,6 @@ public class CounterOrderRequestDTO {
 
     public void setQuoteId(Integer quoteId) {
         this.quoteId = quoteId;
-    }
-
-    public Integer getCustomerId() {
-        return customerId;
-    }
-
-    public void setCustomerId(Integer customerId) {
-        this.customerId = customerId;
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public void setCustomerName(String customerName) {
-        this.customerName = customerName;
-    }
-
-    public String getCustomerPhone() {
-        return customerPhone;
-    }
-
-    public void setCustomerPhone(String customerPhone) {
-        this.customerPhone = customerPhone;
-    }
-
-    public List<CounterOrderLineDTO> getLines() {
-        return lines;
-    }
-
-    public void setLines(List<CounterOrderLineDTO> lines) {
-        this.lines = lines;
     }
 
     public BigDecimal getShippingFee() {

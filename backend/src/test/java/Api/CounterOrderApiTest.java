@@ -77,7 +77,7 @@ class CounterOrderApiTest extends ApiTestBase {
     }
 
     private JsonNode createCounterOrder(Users user, String json) throws Exception {
-        ResultActions result = post("/api/admin/orders", user, json);
+        ResultActions result = post("/api/admin/orders", user, withQuote(json));
         result.andExpect(status().isCreated());
         return readJson(result);
     }
@@ -97,6 +97,71 @@ class CounterOrderApiTest extends ApiTestBase {
 
     private String orderStatusInDb(int orderId) {
         return jdbcTemplate.queryForObject("SELECT status FROM orders WHERE order_id = ?", String.class, orderId);
+    }
+
+    private String orderFor(int quoteId, String extra) {
+        return "{\"quoteId\":" + quoteId + "," + extra + "}";
+    }
+
+    @Test
+    void orderNeedsQuote() throws Exception {
+        post("/api/admin/orders", sale, walkInOrder(stockLine(cpu, 1, "95000"), false, null))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(31001));
+    }
+
+    @Test
+    void orderUsesQuoteLinesNotRequestLines() throws Exception {
+        int quoteId = createQuoteId();
+        JsonNode order = createCounterOrder(sale, "{\"quoteId\":" + quoteId + ",\"paymentMethod\":\"CASH\",\"pickupAtStore\":true,"
+                + "\"customerName\":\"Nguoi Khac\",\"lines\":[" + stockLine(cpu, 3, "1") + "]}");
+
+        assertEquals("Tran Van B", order.get("customerName").asText());
+        assertEquals(1, order.get("items").size());
+        assertEquals(1, order.get("items").get(0).get("quantity").asInt());
+        assertEquals(0, order.get("totalPrice").decimalValue().compareTo(new BigDecimal("100000")));
+    }
+
+    @Test
+    void quoteWithoutPhoneCannotBeOrdered() throws Exception {
+        int quoteId = createQuoteId();
+        jdbcTemplate.update("UPDATE quote SET customer_phone = NULL WHERE quote_id = ?", quoteId);
+
+        post("/api/admin/orders", sale, orderFor(quoteId, "\"paymentMethod\":\"CASH\",\"pickupAtStore\":true"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(4002));
+    }
+
+    @Test
+    void pickupRefusesShippingFeeAndCod() throws Exception {
+        int quoteId = createQuoteId();
+
+        post("/api/admin/orders", sale, orderFor(quoteId, "\"paymentMethod\":\"CASH\",\"pickupAtStore\":true,\"shippingFee\":30000"))
+                .andExpect(jsonPath("$.code").value(31002));
+        post("/api/admin/orders", sale, orderFor(quoteId, "\"paymentMethod\":\"COD\",\"pickupAtStore\":true"))
+                .andExpect(jsonPath("$.code").value(31002));
+    }
+
+    @Test
+    void deliveryRefusesCashAndShortAddress() throws Exception {
+        int quoteId = createQuoteId();
+        String delivery = "\"pickupAtStore\":false,\"shippingAddress\":";
+
+        post("/api/admin/orders", sale, orderFor(quoteId, "\"paymentMethod\":\"CASH\"," + delivery + "\"12 Le Loi, Quan 1\""))
+                .andExpect(jsonPath("$.code").value(31002));
+        post("/api/admin/orders", sale, orderFor(quoteId, "\"paymentMethod\":\"COD\"," + delivery + "\"abc\""))
+                .andExpect(jsonPath("$.code").value(31000));
+        post("/api/admin/orders", sale, orderFor(quoteId, "\"paymentMethod\":\"COD\"," + delivery
+                + "\"12 Le Loi, Quan 1\",\"shippingFee\":10000001"))
+                .andExpect(jsonPath("$.code").value(31000));
+        assertEquals(0L, orderRepository.count());
+    }
+
+    @Test
+    void tooLongTextIsBadRequestNotServerError() throws Exception {
+        post("/api/admin/suppliers", sale, "{\"name\":\"" + "n".repeat(201) + "\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(31000));
     }
 
     @Test
@@ -135,16 +200,8 @@ class CounterOrderApiTest extends ApiTestBase {
                 .andExpect(status().isForbidden());
         post("/api/admin/orders", sale, walkInOrder(stockLine(cpu, 1, "95000"), false,
                 "\"paymentMethod\":\"VNPAY\"")).andExpect(status().isBadRequest());
-        post("/api/admin/orders", sale, "{\"customerName\":\"A\",\"customerPhone\":\"0987654321\","
-                + "\"paymentMethod\":\"CASH\",\"pickupAtStore\":true,\"lines\":[]}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value(23000));
-        post("/api/admin/orders", sale, "{\"customerPhone\":\"0987654321\",\"paymentMethod\":\"CASH\","
-                + "\"pickupAtStore\":true,\"lines\":[" + stockLine(cpu, 1, "95000") + "]}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value(23002));
-        post("/api/admin/orders", sale, "{\"customerName\":\"A\",\"customerPhone\":\"0987654321\","
-                + "\"paymentMethod\":\"COD\",\"pickupAtStore\":false,\"lines\":[" + stockLine(cpu, 1, "95000") + "]}")
+        post("/api/admin/orders", sale, withQuote("{\"customerName\":\"An\",\"customerPhone\":\"0987654321\","
+                + "\"paymentMethod\":\"COD\",\"pickupAtStore\":false,\"lines\":[" + stockLine(cpu, 1, "95000") + "]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(23005));
         assertEquals(3, stockOf(cpu));
@@ -183,14 +240,9 @@ class CounterOrderApiTest extends ApiTestBase {
 
         String tooMuchDeposit = "{\"customerId\":" + member.getUser_id() + ",\"paymentMethod\":\"CASH\","
                 + "\"pickupAtStore\":true,\"depositAmount\":999999,\"lines\":[" + stockLine(cpu, 1, "100000") + "]}";
-        post("/api/admin/orders", sale, tooMuchDeposit)
+        post("/api/admin/orders", sale, withQuote(tooMuchDeposit))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(23006));
-        String unknownCustomer = "{\"customerId\":9999,\"paymentMethod\":\"CASH\","
-                + "\"pickupAtStore\":true,\"lines\":[" + stockLine(cpu, 1, "100000") + "]}";
-        post("/api/admin/orders", sale, unknownCustomer)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value(23003));
     }
 
     @Test
