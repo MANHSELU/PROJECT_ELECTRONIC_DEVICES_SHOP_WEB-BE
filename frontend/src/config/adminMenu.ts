@@ -26,7 +26,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { to: '/admin/suppliers', label: 'Nhà cung cấp', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/categories', label: 'Danh mục sản phẩm', roles: ['ADMIN'], ready: true, end: false },
   { to: '/admin/users', label: 'Tài khoản & phân quyền', roles: ['ADMIN'], ready: true, end: false },
-  { to: '/admin/messages', label: 'Tin nhắn', roles: ['ADMIN', 'SALE'], ready: true, end: false },
+  { to: '/admin/messages', label: 'Tin nhắn', roles: ['ADMIN', 'SALE', 'TECHNICIAN'], ready: true, end: false },
   { to: '/admin/reviews', label: 'Đánh giá sản phẩm', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/vouchers', label: 'Mã giảm giá', roles: ['ADMIN', 'SALE'], ready: true, end: false },
   { to: '/admin/settings', label: 'Cài đặt', roles: ['ADMIN'], ready: true, end: false },
@@ -81,7 +81,10 @@ const SALE_GROUPS: GroupDefinition[] = [
   { title: 'Kỹ thuật', paths: ['/admin/assembly'] },
 ]
 
-const TECHNICIAN_GROUPS: GroupDefinition[] = [{ title: 'Kỹ thuật', paths: ['/admin/assembly', '/admin/warranties'] }]
+const TECHNICIAN_GROUPS: GroupDefinition[] = [
+  { title: 'Kỹ thuật', paths: ['/admin/assembly', '/admin/warranties'] },
+  { title: 'Liên lạc', paths: ['/admin/messages'] },
+]
 
 function getGroupDefinitions(role: string): GroupDefinition[] {
   if (role === 'SALE') {

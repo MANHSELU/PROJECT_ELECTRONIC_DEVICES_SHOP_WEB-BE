@@ -318,6 +318,7 @@ public class ChatServiceImpl implements ChatService {
         dto.setId(room.getId());
         dto.setType(room.getType().name());
         dto.setCreatorId(room.getCreatedBy().getUser_id());
+        dto.setMyId(me.getUser_id());
         dto.setCanManage(room.getType() == ChatRoom.Type.GROUP && room.getCreatedBy().getUser_id() == me.getUser_id());
 
         List<ChatMemberDTO> members = new ArrayList<>();

@@ -12,10 +12,11 @@ const QUICK_REPLIES: { label: string; text: string }[] = [
 
 interface MessageComposerProps {
   error: string
+  showQuickReplies?: boolean
   onSend: (content: string) => Promise<boolean>
 }
 
-export default function MessageComposer({ error, onSend }: MessageComposerProps) {
+export default function MessageComposer({ error, showQuickReplies = true, onSend }: MessageComposerProps) {
   const [text, setText] = useState<string>('')
   const [sending, setSending] = useState<boolean>(false)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
@@ -55,6 +56,7 @@ export default function MessageComposer({ error, onSend }: MessageComposerProps)
   return (
     <form onSubmit={handleSubmit} className="border-t border-line p-3">
       {error !== '' && <Alert type="error" text={error} />}
+      {showQuickReplies && (
       <div className="mb-2 flex gap-2 overflow-x-auto">
         {QUICK_REPLIES.map((reply) => (
           <button
@@ -68,6 +70,7 @@ export default function MessageComposer({ error, onSend }: MessageComposerProps)
           </button>
         ))}
       </div>
+      )}
       <label htmlFor="admin-chat-input" className="sr-only">
         Nội dung tin nhắn
       </label>

@@ -8,6 +8,7 @@ public class ChatRoomDTO {
     private String type;
     private String name;
     private int creatorId;
+    private int myId;
     private boolean canManage;
     private List<ChatMemberDTO> members;
     private String lastMessage;
@@ -45,6 +46,14 @@ public class ChatRoomDTO {
 
     public void setCreatorId(int creatorId) {
         this.creatorId = creatorId;
+    }
+
+    public int getMyId() {
+        return myId;
+    }
+
+    public void setMyId(int myId) {
+        this.myId = myId;
     }
 
     public boolean isCanManage() {
