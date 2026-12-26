@@ -206,7 +206,16 @@ public enum ErrorCode {
 
     INPUT_INVALID(31000, "Dữ liệu nhập quá dài hoặc không hợp lệ", HttpStatus.BAD_REQUEST),
     COUNTER_ORDER_QUOTE_REQUIRED(31001, "Phải lên đơn từ một báo giá", HttpStatus.BAD_REQUEST),
-    COUNTER_ORDER_DELIVERY_INVALID(31002, "Hình thức giao nhận, phí ship và thanh toán không khớp nhau", HttpStatus.BAD_REQUEST);
+    COUNTER_ORDER_DELIVERY_INVALID(31002, "Hình thức giao nhận, phí ship và thanh toán không khớp nhau", HttpStatus.BAD_REQUEST),
+
+    CHAT_ROOM_NOT_FOUND(32000, "Không tìm thấy cuộc trò chuyện", HttpStatus.NOT_FOUND),
+    CHAT_NOT_MEMBER(32001, "Bạn không thuộc cuộc trò chuyện này", HttpStatus.FORBIDDEN),
+    CHAT_STAFF_INVALID(32002, "Chỉ chat được với nhân viên đang hoạt động (admin, sale, kỹ thuật)", HttpStatus.BAD_REQUEST),
+    CHAT_GROUP_INVALID(32003, "Nhóm cần tên 2 đến 100 ký tự, ít nhất 1 thành viên khác và tối đa 50 người", HttpStatus.BAD_REQUEST),
+    CHAT_MESSAGE_INVALID(32004, "Tin nhắn phải từ 1 đến 1000 ký tự", HttpStatus.BAD_REQUEST),
+    CHAT_NOT_OWNER(32005, "Chỉ người tạo nhóm được thêm hoặc bớt thành viên", HttpStatus.FORBIDDEN),
+    CHAT_ROOM_FIXED(32006, "Chat 1-1 không đổi được thành viên", HttpStatus.BAD_REQUEST),
+    CHAT_OWNER_CANNOT_LEAVE(32007, "Người tạo nhóm không rời nhóm được", HttpStatus.BAD_REQUEST);
 
 
     private final int code;
