@@ -121,7 +121,9 @@ export function getAdminOrders(
   size: number,
 ): Promise<OrderPage> {
   let url = '/api/admin/orders?page=' + page + '&size=' + size
-  if (status !== '') {
+  if (status === 'NEED_REFUND') {
+    url = url + '&needRefund=true'
+  } else if (status !== '') {
     url = url + '&status=' + status
   }
   if (keyword !== '') {

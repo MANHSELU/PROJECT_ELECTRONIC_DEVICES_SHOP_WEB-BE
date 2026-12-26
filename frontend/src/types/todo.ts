@@ -4,4 +4,5 @@ export interface TodoCounts {
   procurementsOpen: number
   ordersReady: number
   assemblyQueue: number
+  ordersNeedRefund: number
 }

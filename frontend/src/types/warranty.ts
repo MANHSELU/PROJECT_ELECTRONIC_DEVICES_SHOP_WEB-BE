@@ -104,6 +104,7 @@ export interface WarrantyStatusRequest {
   expectedReturnDate: string | null
   resolution: WarrantyResolution | null
   refundAmount: number | null
+  refundMethod: 'CASH' | 'BANK_TRANSFER' | null
 }
 
 export interface CustomerWarrantyStep {

@@ -5,6 +5,7 @@ import { getAdminOrders } from '../../api/admin'
 import Alert from '../../components/Alert'
 import Button from '../../components/Button'
 import Price from '../../components/Price'
+import { formatPrice } from '../../utils/formatPrice'
 import Pagination from '../../components/admin/Pagination'
 import StatusBadge, { getStatusLabel } from '../../components/admin/StatusBadge'
 import type { OrderPage, OrderSummary } from '../../types/admin'
@@ -100,6 +101,7 @@ export default function AdminOrdersPage() {
                 {getStatusLabel(item)}
               </option>
             ))}
+            <option value="NEED_REFUND">Đã hủy, cần hoàn tiền</option>
           </select>
         </div>
         <div>
@@ -179,6 +181,7 @@ export default function AdminOrdersPage() {
                   </td>
                   <td className="p-3">
                     <StatusBadge value={order.paymentStatus} />
+                    {order.refundDue !== null && order.refundDue > 0 && <p className="mt-1 text-xs text-danger">Cần hoàn {formatPrice(order.refundDue)}</p>}
                   </td>
                 </tr>
               ))}

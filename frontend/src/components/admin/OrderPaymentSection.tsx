@@ -105,7 +105,11 @@ export default function OrderPaymentSection({ order, onOrderChanged, onReceiptsL
   if (order.paidAmount === undefined || order.paidAmount === null) {
     paidAmount = order.totalPrice - remaining
   }
-  const receiptPaid = sumReceiptPaid(receipts)
+  let receiptPaid = sumReceiptPaid(receipts)
+  if (receipts.length === 0) {
+    receiptPaid = paidAmount
+  }
+  const refundDue = numberOrZero(order.refundDue)
   const isCancelled = order.status === 'CANCELLED'
   const canCollect = canSell && !isCancelled && remaining > 0
   const canRefund = canSell && receiptPaid > 0
@@ -143,6 +147,12 @@ export default function OrderPaymentSection({ order, onOrderChanged, onReceiptsL
           </Link>
         </div>
       </div>
+
+      {refundDue > 0 && (
+        <p role="alert" className="notch-sm mb-4 border border-danger bg-soft p-3 text-sm text-danger">
+          Đơn đã hủy nhưng còn giữ {formatPrice(refundDue)} của khách. {canSell ? 'Bấm "Hoàn tiền" sau khi đã trả lại cho khách.' : 'Nhân viên bán hàng cần hoàn lại cho khách.'}
+        </p>
+      )}
 
       <dl className="mb-4 grid gap-2 text-sm sm:grid-cols-3">
         <div className="notch-sm border border-line bg-soft p-3">

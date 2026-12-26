@@ -12,6 +12,7 @@ import type { Supplier } from '../../types/supplier'
 import type { WarrantyResolution, WarrantyStatus, WarrantyStatusRequest, WarrantyTicket } from '../../types/warranty'
 import { getCustomerProfilePath } from '../../utils/customerLinks'
 import { formatDateTime, formatDay } from '../../utils/formatDate'
+import { readReceiptMethod } from '../../utils/cashLabels'
 import { formatPrice } from '../../utils/formatPrice'
 import { getErrorText } from '../../utils/errors'
 import {
@@ -41,6 +42,7 @@ export default function AdminWarrantyDetailPage() {
   const [expectedReturnDate, setExpectedReturnDate] = useState<string>('')
   const [resolution, setResolution] = useState<string>('REPAIRED')
   const [refundAmount, setRefundAmount] = useState<string>('')
+  const [refundMethod, setRefundMethod] = useState<'CASH' | 'BANK_TRANSFER'>('CASH')
   const [actionError, setActionError] = useState<string>('')
   const [saving, setSaving] = useState<boolean>(false)
 
@@ -81,7 +83,7 @@ export default function AdminWarrantyDetailPage() {
   function getResolutionOptions(): WarrantyResolution[] {
     const list: WarrantyResolution[] = []
     for (let i = 0; i < ALL_RESOLUTIONS.length; i++) {
-      if (ALL_RESOLUTIONS[i] === 'REFUNDED' && !isOffice) {
+      if (ALL_RESOLUTIONS[i] === 'REFUNDED' && (!isOffice || ticket === null || ticket.orderId === null)) {
         continue
       }
       list.push(ALL_RESOLUTIONS[i])
@@ -111,8 +113,8 @@ export default function AdminWarrantyDetailPage() {
     }
     if (target === 'DONE' && resolution === 'REFUNDED') {
       const amount = Number(refundAmount)
-      if (refundAmount.trim() === '' || isNaN(amount) || amount <= 0) {
-        return 'Số tiền hoàn phải lớn hơn 0'
+      if (!Number.isInteger(amount) || amount <= 0) {
+        return 'Số tiền hoàn phải là số nguyên lớn hơn 0'
       }
     }
     return ''
@@ -126,6 +128,7 @@ export default function AdminWarrantyDetailPage() {
       expectedReturnDate: null,
       resolution: null,
       refundAmount: null,
+      refundMethod: null,
     }
     if (target === 'SENT_TO_VENDOR') {
       data.supplierId = Number(supplierId)
@@ -137,6 +140,7 @@ export default function AdminWarrantyDetailPage() {
       data.resolution = resolution as WarrantyResolution
       if (resolution === 'REFUNDED') {
         data.refundAmount = Number(refundAmount)
+        data.refundMethod = refundMethod
       }
     }
     return data
@@ -361,6 +365,25 @@ export default function AdminWarrantyDetailPage() {
                       </label>
                       <input id="a-refund" type="number" min={0} className="input-field font-mono" value={refundAmount} onChange={(event) => setRefundAmount(event.target.value)} />
                     </div>
+                  )}
+                  {resolution === 'REFUNDED' && (
+                    <div>
+                      <label htmlFor="a-refund-method" className="mb-1 block text-sm font-semibold">
+                        Hình thức hoàn *
+                      </label>
+                      <select
+                        id="a-refund-method"
+                        className="input-field"
+                        value={refundMethod}
+                        onChange={(event) => setRefundMethod(readReceiptMethod(event.target.value))}
+                      >
+                        <option value="CASH">Tiền mặt (cần mở ca)</option>
+                        <option value="BANK_TRANSFER">Chuyển khoản</option>
+                      </select>
+                    </div>
+                  )}
+                  {resolution === 'REFUNDED' && (
+                    <p className="text-sm text-muted md:col-span-2">Hệ thống tự lập phiếu hoàn tiền cho đơn. Không hoàn quá số tiền đơn đã thu.</p>
                   )}
                   {resolution === 'REPLACED_FROM_STOCK' && (
                     <p className="text-sm text-muted md:col-span-2">Hệ thống sẽ trừ 1 sản phẩm trong kho để đổi cho khách.</p>
