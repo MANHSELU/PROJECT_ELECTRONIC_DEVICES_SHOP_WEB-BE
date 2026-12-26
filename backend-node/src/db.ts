@@ -35,7 +35,7 @@ export const pool = mysql.createPool({
       if (text === null) {
         return null
       }
-      return text.replace(' ', 'T')
+      return text.replace(' ', 'T').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
     }
     return next()
   },

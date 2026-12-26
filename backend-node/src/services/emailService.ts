@@ -54,3 +54,30 @@ export async function sendVerifyEmail(to: string, subject: string, link: string)
     '</div>'
   await sendHtml(to, subject, html)
 }
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
+export function buildOtpBody(shopName: string, otp: string): string {
+  return (
+    "<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #e0e0e0;'>" +
+    "<div style='background:#0F2A43;color:#ffffff;padding:16px 24px;'>" +
+    "<div style='font-size:20px;font-weight:bold;'>" + escapeHtml(shopName) + '</div>' +
+    "<div style='font-size:14px;'>Mã xác nhận OTP</div></div>" +
+    "<div style='padding:24px;color:#333333;font-size:14px;'>" +
+    '<p>Mã OTP đặt lại mật khẩu của bạn là:</p>' +
+    "<p style='text-align:center;font-size:32px;font-weight:bold;letter-spacing:8px;color:#0F2A43;'>" + escapeHtml(otp) + '</p>' +
+    '<p>Mã có hiệu lực trong 2 phút. Không chia sẻ mã này cho bất kỳ ai.</p>' +
+    "<p style='color:#999999;font-size:12px;'>Email tự động, vui lòng không trả lời.</p></div></div>"
+  )
+}
+
+export async function sendOtpEmail(to: string, otp: string): Promise<void> {
+  await sendHtml(to, '[' + config.shop.name + '] Mã xác nhận OTP', buildOtpBody(config.shop.name, otp))
+}

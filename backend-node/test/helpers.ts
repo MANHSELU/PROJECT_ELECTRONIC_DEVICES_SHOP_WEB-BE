@@ -208,7 +208,7 @@ export function orderJson(extra: Record<string, unknown> = {}): Record<string, u
 }
 
 export async function addToCart(user: Row, product: Row, quantity: number): Promise<void> {
-  expectStatus(await post('/api/cart/items', user, { productId: product.product_id, quantity: quantity }), 200)
+  expectStatus(await post('/api/cart/items', user, { productId: product.product_id, quantity: quantity }), 201)
 }
 
 export async function withQuote(order: Record<string, any>): Promise<Record<string, any>> {
