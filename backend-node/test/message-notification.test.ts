@@ -131,3 +131,11 @@ test('phân trang thông báo được kiểm tra', async () => {
   expectStatus(await get('/api/notifications?size=0', member), 400)
   expectStatus(await get('/api/notifications', null), 401)
 })
+
+test('khách gửi được tin dài đúng 1000 ký tự', async () => {
+  await createUser('admin-dai@test.com', 'ADMIN')
+  const customer = await createUser('khach-dai@test.com', 'MEMBER')
+  expectStatus(await post('/api/messages', customer, { content: 'x'.repeat(1000) }), 201)
+  expectStatus(await post('/api/messages', customer, { content: 'x'.repeat(1001) }), 400)
+  assert.equal((await get('/api/messages', customer)).body[0].content.length, 1000)
+})

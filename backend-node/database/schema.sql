@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS `images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE IF NOT EXISTS `messages` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `content` varchar(255) DEFAULT NULL,
+  `content` varchar(1000) DEFAULT NULL,
   `create_at` datetime(6) DEFAULT NULL,
   `reciever_id` int DEFAULT NULL,
   `sender_id` int DEFAULT NULL,
