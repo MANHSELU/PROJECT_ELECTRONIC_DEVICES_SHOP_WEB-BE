@@ -4,6 +4,7 @@ export interface ChatMessage {
   content: string
   createdAt: string
   fromMe: boolean
+  senderName?: string
 }
 
 // Một hội thoại trong danh sách của admin

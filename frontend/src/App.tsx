@@ -136,7 +136,7 @@ export default function App() {
         <Route path="procurements" element={<RequireRole roles={['SALE']}><AdminProcurementsPage /></RequireRole>} />
         <Route path="assembly" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminAssemblyBoardPage /></RequireRole>} />
         <Route path="users" element={<RequireRole roles={['ADMIN']}><AdminUsersPage /></RequireRole>} />
-        <Route path="messages" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminMessagesPage /></RequireRole>} />
+        <Route path="messages" element={<RequireRole roles={['ADMIN', 'SALE', 'TECHNICIAN']}><AdminMessagesPage /></RequireRole>} />
         <Route path="reviews" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminReviewsPage /></RequireRole>} />
         <Route path="vouchers" element={<RequireRole roles={['ADMIN', 'SALE']}><AdminVouchersPage /></RequireRole>} />
         <Route path="settings" element={<RequireRole roles={['ADMIN']}><AdminSettingsPage /></RequireRole>} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getAdminUnreadCount, getMyUnreadCount } from '../api/messages'
+import { getChatUnread } from '../api/staffChat'
 
 const POLL_MS = 30000
 
@@ -7,18 +8,26 @@ export default function UnreadMessagesBadge({ admin }: { admin: boolean }) {
   const [count, setCount] = useState<number>(0)
 
   async function load() {
-    try {
-      let data = null
-      if (admin) {
-        data = await getAdminUnreadCount()
-      } else {
-        data = await getMyUnreadCount()
+    let total = 0
+    if (admin) {
+      try {
+        const data = await getAdminUnreadCount()
+        total = total + data.count
+      } catch (err) {
       }
-      if (data !== null) {
-        setCount(data.count)
+      try {
+        const data = await getChatUnread()
+        total = total + data.count
+      } catch (err) {
       }
-    } catch (err) {
+    } else {
+      try {
+        const data = await getMyUnreadCount()
+        total = data.count
+      } catch (err) {
+      }
     }
+    setCount(total)
   }
 
   useEffect(() => {
