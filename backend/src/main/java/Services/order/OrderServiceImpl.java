@@ -227,6 +227,7 @@ public class OrderServiceImpl implements OrderService {
             detail.setProduct(product);
             detail.setQuantity(quantity);
             detail.setPrice(unitPrice);
+            detail.setWarrantyMonths(product.getWarrantyMonths());
             detail.setLineType(OrderDetail.LineType.STOCK);
             detail.setName(product.getProduct_name());
             detail.setFulfillment(OrderDetail.Fulfillment.RESERVED);

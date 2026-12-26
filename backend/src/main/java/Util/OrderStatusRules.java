@@ -33,7 +33,9 @@ public class OrderStatusRules {
                     || to == Order.Status.CANCELLED;
         }
         if (from == Order.Status.SHIPPING) {
-            return to == Order.Status.DELIVERED;
+            return to == Order.Status.DELIVERED
+                    || to == Order.Status.READY
+                    || to == Order.Status.CANCELLED;
         }
         return false;
     }

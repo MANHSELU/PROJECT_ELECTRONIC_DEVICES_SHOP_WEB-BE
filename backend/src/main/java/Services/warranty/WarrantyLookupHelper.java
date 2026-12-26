@@ -52,8 +52,12 @@ public class WarrantyLookupHelper {
         line.setSoldAt(soldAt);
         if (product != null) {
             line.setProductId(product.getProduct_id());
-            line.setWarrantyMonths(product.getWarrantyMonths());
         }
+        Integer warrantyMonths = detail.getWarrantyMonths();
+        if (warrantyMonths == null && product != null) {
+            warrantyMonths = product.getWarrantyMonths();
+        }
+        line.setWarrantyMonths(warrantyMonths);
         LocalDateTime warrantyUntil = dateCalculator.calcWarrantyUntil(soldAt, line.getWarrantyMonths());
         line.setWarrantyUntil(warrantyUntil);
         line.setInWarranty(dateCalculator.checkInWarranty(warrantyUntil, now));

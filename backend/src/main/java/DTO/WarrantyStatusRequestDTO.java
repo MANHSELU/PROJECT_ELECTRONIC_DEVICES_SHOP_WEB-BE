@@ -1,9 +1,11 @@
 package DTO;
 
+import Model.PaymentReceipt;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class WarrantyStatusRequestDTO {
+    private PaymentReceipt.Method refundMethod;
     private String status;
     private String note;
     private Integer supplierId;
@@ -60,5 +62,13 @@ public class WarrantyStatusRequestDTO {
 
     public void setRefundAmount(BigDecimal refundAmount) {
         this.refundAmount = refundAmount;
+    }
+
+    public PaymentReceipt.Method getRefundMethod() {
+        return refundMethod;
+    }
+
+    public void setRefundMethod(PaymentReceipt.Method refundMethod) {
+        this.refundMethod = refundMethod;
     }
 }

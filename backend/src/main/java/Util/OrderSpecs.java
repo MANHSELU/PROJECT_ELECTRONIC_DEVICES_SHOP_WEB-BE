@@ -1,5 +1,6 @@
 package Util;
 
+import java.math.BigDecimal;
 import Model.Order;
 import Model.Users;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -41,6 +42,18 @@ public class OrderSpecs {
             // Đơn mới nhất lên đầu
             sortNewestFirst(root, query, cb);
             return cb.and(conditions.toArray(new Predicate[0]));
+        };
+    }
+
+    public static Specification<Order> needRefund() {
+        return (root, query, cb) -> {
+            Predicate cancelled = cb.equal(root.get("status"), Order.Status.CANCELLED);
+            Predicate notRefunded = cb.notEqual(root.get("paymentStatus"), Order.PaymentStatus.REFUNDED);
+            Predicate paidFull = cb.equal(root.get("paymentStatus"), Order.PaymentStatus.PAID);
+            Predicate paidSome = cb.greaterThan(root.<BigDecimal>get("paidAmount"), BigDecimal.ZERO);
+            Predicate oldDeposit = cb.and(cb.isNull(root.get("paidAmount")),
+                    cb.greaterThan(root.<BigDecimal>get("depositAmount"), BigDecimal.ZERO));
+            return cb.and(cancelled, notRefunded, cb.or(paidFull, paidSome, oldDeposit));
         };
     }
 

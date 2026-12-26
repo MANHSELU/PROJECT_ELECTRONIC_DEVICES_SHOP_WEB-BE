@@ -185,6 +185,10 @@ PENDING ──xác nhận──> CONFIRMED ──giao cho ĐVVC──> SHIPPING 
 - Chỉ cho phép các bước chuyển hợp lệ ở trên; chuyển sai trả lỗi 400.
 - Mọi lần đổi trạng thái ghi vào **lịch sử** (ai đổi, lúc nào, từ → sang), chỉ thêm, không sửa.
 - Đơn đã `SHIPPING` thì Member không tự hủy được; nhân viên bán hàng xử lý tay.
+- Giao không thành công (`SHIPPING`): nhân viên ghi lý do rồi chọn **giao lại** (về `READY`, vẫn giữ hàng) hoặc **hủy đơn** (hàng về kho).
+- Đơn hủy mà đã thu tiền thì hiện số tiền cần hoàn cho tới khi lập phiếu hoàn đủ.
+- Số tháng bảo hành được chốt vào dòng hàng lúc bán; sửa sản phẩm sau đó không ảnh hưởng đơn cũ.
+- Hoàn tiền bảo hành phải gắn với đơn, không vượt số tiền đã thu và tự lập phiếu hoàn.
 
 **Quy tắc tồn kho (đề xuất):**
 - Thêm vào giỏ **không** trừ kho.

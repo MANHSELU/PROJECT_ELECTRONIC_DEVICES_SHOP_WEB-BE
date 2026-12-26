@@ -20,7 +20,7 @@ class OrderStatusRulesTest {
     @Test
     void invalidTransitions() {
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.PENDING, Order.Status.SHIPPING));
-        assertFalse(OrderStatusRules.isValidTransition(Order.Status.SHIPPING, Order.Status.CANCELLED));
+        assertFalse(OrderStatusRules.isValidTransition(Order.Status.SHIPPING, Order.Status.PENDING));
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.DELIVERED, Order.Status.PENDING));
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.CANCELLED, Order.Status.READY));
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.PENDING, null));
@@ -47,7 +47,8 @@ class OrderStatusRulesTest {
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.ASSEMBLING, Order.Status.DELIVERED));
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.READY, Order.Status.WAITING_STOCK));
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.READY, Order.Status.PENDING));
-        assertFalse(OrderStatusRules.isValidTransition(Order.Status.SHIPPING, Order.Status.READY));
+        assertTrue(OrderStatusRules.isValidTransition(Order.Status.SHIPPING, Order.Status.READY));
+        assertTrue(OrderStatusRules.isValidTransition(Order.Status.SHIPPING, Order.Status.CANCELLED));
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.DELIVERED, Order.Status.CANCELLED));
         assertFalse(OrderStatusRules.isValidTransition(Order.Status.CANCELLED, Order.Status.WAITING_STOCK));
     }

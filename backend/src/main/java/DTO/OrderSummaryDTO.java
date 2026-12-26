@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class OrderSummaryDTO {
+    private BigDecimal refundDue;
     private int orderId;
     private String orderCode;
     private Order.Status status;
@@ -125,5 +126,13 @@ public class OrderSummaryDTO {
 
     public void setNeedsAssembly(boolean needsAssembly) {
         this.needsAssembly = needsAssembly;
+    }
+
+    public BigDecimal getRefundDue() {
+        return refundDue;
+    }
+
+    public void setRefundDue(BigDecimal refundDue) {
+        this.refundDue = refundDue;
     }
 }

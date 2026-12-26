@@ -1,5 +1,6 @@
 package Services.order;
 
+import Util.InputRules;
 import DTO.OrderDTO;
 import DTO.OrderPageDTO;
 import DTO.UpdateOrderStatusDTO;
@@ -45,8 +46,11 @@ public class AdminOrderServiceImpl implements AdminOrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public OrderPageDTO searchOrders(Order.Status status, String keyword, LocalDate fromDate, LocalDate toDate, int page, int size) {
+    public OrderPageDTO searchOrders(Order.Status status, String keyword, LocalDate fromDate, LocalDate toDate, boolean needRefund, int page, int size) {
         Specification<Order> spec = OrderSpecs.search(status, keyword, fromDate, toDate);
+        if (needRefund) {
+            spec = spec.and(OrderSpecs.needRefund());
+        }
         Pageable pageable = PageRequest.of(fixPage(page), fixSize(size));
         Page<Order> orderPage = orderRepository.findAll(spec, pageable);
         return orderMapper.toPageDTO(orderPage);
@@ -70,16 +74,23 @@ public class AdminOrderServiceImpl implements AdminOrderService {
         if (request == null || !OrderStatusRules.isValidTransition(order.getStatus(), request.getStatus())) {
             throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
         }
+        String note = InputRules.optionalText(request.getNote(), "Ghi chú", InputRules.MAX_LINE_TEXT);
+        boolean failedDelivery = order.getStatus() == Order.Status.SHIPPING && request.getStatus() != Order.Status.DELIVERED;
+        if (failedDelivery && note == null) {
+            throw new AppException(ErrorCode.ORDER_RETURN_NOTE_REQUIRED);
+        }
         // Lưu mã vận đơn và đơn vị vận chuyển nếu admin có nhập
-        if (!isAdmin) {
+        if (failedDelivery) {
+            order.setTrackingCode(null);
+        } else if (!isAdmin) {
             saveShippingInfo(order, request);
         }
         if (request.getStatus() == Order.Status.CANCELLED) {
-            orderCancelService.cancelOrder(orderId, adminEmail, request.getNote());
+            orderCancelService.cancelOrder(orderId, adminEmail, note);
         } else {
-            changeStatus(order, request.getStatus(), adminEmail, request.getNote());
+            changeStatus(order, request.getStatus(), adminEmail, note);
             // Gửi email báo đổi trạng thái (xác nhận, giao hàng, đã giao)
-            orderEmailService.sendStatusChanged(order, request.getNote());
+            orderEmailService.sendStatusChanged(order, note);
         }
         return toOrderDTO(findOrder(orderId));
     }

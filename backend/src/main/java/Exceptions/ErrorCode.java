@@ -215,7 +215,11 @@ public enum ErrorCode {
     CHAT_MESSAGE_INVALID(32004, "Tin nhắn phải từ 1 đến 1000 ký tự", HttpStatus.BAD_REQUEST),
     CHAT_NOT_OWNER(32005, "Chỉ người tạo nhóm được thêm hoặc bớt thành viên", HttpStatus.FORBIDDEN),
     CHAT_ROOM_FIXED(32006, "Chat 1-1 không đổi được thành viên", HttpStatus.BAD_REQUEST),
-    CHAT_OWNER_CANNOT_LEAVE(32007, "Người tạo nhóm không rời nhóm được", HttpStatus.BAD_REQUEST);
+    CHAT_OWNER_CANNOT_LEAVE(32007, "Người tạo nhóm không rời nhóm được", HttpStatus.BAD_REQUEST),
+
+    ORDER_RETURN_NOTE_REQUIRED(33000, "Phải ghi lý do giao không thành công", HttpStatus.BAD_REQUEST),
+    WARRANTY_REFUND_NEEDS_ORDER(33001, "Phiếu bảo hành không gắn với đơn hàng nên không hoàn tiền trên hệ thống được", HttpStatus.BAD_REQUEST),
+    WARRANTY_REFUND_METHOD_REQUIRED(33002, "Phải chọn hình thức hoàn tiền", HttpStatus.BAD_REQUEST);
 
 
     private final int code;

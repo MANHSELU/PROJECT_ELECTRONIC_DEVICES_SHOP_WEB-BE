@@ -25,6 +25,8 @@ public class OrderDetail {
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "line_type", length = 20)
     private LineType lineType = LineType.STOCK;
+    @Column(name = "warranty_months")
+    private Integer warrantyMonths;
     @Column(name = "name")
     private String name;
     @Column(name = "spec", length = 2000)
@@ -115,5 +117,13 @@ public class OrderDetail {
 
     public void setFulfillment(Fulfillment fulfillment) {
         this.fulfillment = fulfillment;
+    }
+
+    public Integer getWarrantyMonths() {
+        return warrantyMonths;
+    }
+
+    public void setWarrantyMonths(Integer warrantyMonths) {
+        this.warrantyMonths = warrantyMonths;
     }
 }
