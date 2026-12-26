@@ -1,4 +1,4 @@
-import { execute, findOne, insert, transaction } from '../db.ts'
+import { execute, findOne, insert, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { now } from '../utils/dates.ts'
@@ -11,6 +11,7 @@ const OPEN_PROCUREMENT_STATUSES = ['NEED_ORDER', 'ASKED', 'ORDERED']
 
 export async function cancelOrder(orderId: number, changedBy: string | null, note: string | null): Promise<void> {
   await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findOne('SELECT * FROM orders WHERE order_id = ?', [orderId])
     if (order === null) {
       throw new AppException('ORDER_NOT_FOUND')

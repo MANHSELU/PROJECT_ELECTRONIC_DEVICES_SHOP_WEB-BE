@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, insert, transaction } from '../db.ts'
+import { execute, findAll, findOne, insert, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { addDays, now, toDateText } from '../utils/dates.ts'
@@ -281,6 +281,7 @@ export async function createReceipt(orderId: number, request: ReceiptRequest, ac
       throw new AppException('PAYMENT_RECEIPT_AMOUNT_INVALID')
     }
     requireBigMoney(amount, 'Số tiền')
+    await lockRow('orders', 'order_id', orderId)
     const order = await findOrder(orderId)
     const note = optionalText(request.note, 'Ghi chú', MAX_NOTE)
     if (type === 'REFUND') {
@@ -307,6 +308,7 @@ export async function addDeposit(orderId: number, amount: number, method: Receip
 
 export async function collectRemaining(orderId: number, method: ReceiptMethod | null, note: string | null, actorEmail: string): Promise<void> {
   await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findOrder(orderId)
     const remaining = await calculateRemaining(order)
     if (remaining <= 0) {
@@ -327,6 +329,7 @@ export async function cancelReceipt(id: number, reasonText: string | null, actor
     if (reason === null) {
       throw new AppException('PAYMENT_RECEIPT_CANCEL_REASON_REQUIRED')
     }
+    await lockRow('payment_receipt', 'receipt_id', id)
     const receipt = await findReceipt(id)
     if (receipt.cancelled === true) {
       throw new AppException('PAYMENT_RECEIPT_ALREADY_CANCELLED')

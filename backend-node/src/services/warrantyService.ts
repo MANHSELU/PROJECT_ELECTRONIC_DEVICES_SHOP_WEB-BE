@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, insert, transaction } from '../db.ts'
+import { execute, findAll, findOne, insert, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { booleanBody, dateBody, intBody, textBody } from '../utils/bodyValues.ts'
@@ -423,6 +423,7 @@ async function applyTarget(ticket: Row, target: WarrantyStatus, request: StatusR
 export async function changeStatus(id: number, actor: Row, body: any) {
   const request = readStatusRequest(body)
   return await transaction(async () => {
+    await lockRow('warranty_ticket', 'ticket_id', id)
     const ticket = await findTicket(id)
     if (request.status === null || isBlank(request.status)) {
       throw new AppException('WARRANTY_STATUS_INVALID')

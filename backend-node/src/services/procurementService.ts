@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, transaction } from '../db.ts'
+import { execute, findAll, findOne, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import type { ErrorName } from '../errors/errorCodes.ts'
@@ -101,6 +101,7 @@ export async function listProcurements(status: string | null, supplierId: number
 
 export async function updateProcurement(id: number, request: ProcurementUpdate, actor: Row) {
   return await transaction(async () => {
+    await lockRow('procurement_item', 'procurement_id', id)
     const item = await findItem(id)
     if (!OPEN_STATUSES.includes(item.status)) {
       throw new AppException('PROCUREMENT_CLOSED')
@@ -159,6 +160,7 @@ async function moveOrderForwardIfComplete(order: Row, actor: Row): Promise<void>
 
 export async function arrive(id: number, actor: Row) {
   return await transaction(async () => {
+    await lockRow('procurement_item', 'procurement_id', id)
     const item = await findItem(id)
     if (!OPEN_STATUSES.includes(item.status)) {
       throw new AppException('PROCUREMENT_CLOSED')

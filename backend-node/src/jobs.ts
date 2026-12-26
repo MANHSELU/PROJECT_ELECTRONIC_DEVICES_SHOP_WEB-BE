@@ -1,4 +1,4 @@
-import { findAll } from './db.ts'
+import { findAll, findOne, lockRow, transaction } from './db.ts'
 import { cancelOrder } from './services/orderCancelService.ts'
 import { expireOverdueQuotes } from './services/quoteService.ts'
 import { addMinutes, toDateTimeText } from './utils/dates.ts'
@@ -7,6 +7,16 @@ const BANK_TRANSFER_MINUTES = 24 * 60
 const VNPAY_MINUTES = 15
 const ORDER_JOB_INTERVAL = 60 * 1000
 const QUOTE_JOB_INTERVAL = 5 * 60 * 1000
+
+async function cancelIfStillUnpaid(orderId: number, note: string): Promise<void> {
+  await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
+    const order = await findOne('SELECT status, payment_status FROM orders WHERE order_id = ?', [orderId])
+    if (order !== null && order.status === 'PENDING' && order.payment_status === 'UNPAID') {
+      await cancelOrder(orderId, 'system', note)
+    }
+  })
+}
 
 async function cancelExpired(method: string, minutes: number, note: string): Promise<void> {
   const limit = toDateTimeText(addMinutes(new Date(), -minutes))
@@ -19,7 +29,7 @@ async function cancelExpired(method: string, minutes: number, note: string): Pro
       continue
     }
     try {
-      await cancelOrder(order.order_id, 'system', note)
+      await cancelIfStillUnpaid(order.order_id, note)
     } catch (error: any) {
       console.error('Không hủy được đơn ' + order.order_code + ': ' + error.message)
     }

@@ -1,5 +1,5 @@
 import { config } from '../config.ts'
-import { execute, findOne, insert, transaction } from '../db.ts'
+import { execute, findOne, insert, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { addMinutes, now } from '../utils/dates.ts'
@@ -66,6 +66,7 @@ export async function handleIpn(params: VnpayParams) {
       if (!verifySignature(params, config.vnpay.hashSecret)) {
         return ipnResponse('97', 'Invalid signature')
       }
+      await lockRow('orders', 'order_code', params.vnp_TxnRef ?? null)
       const order = await findOrderByCode(params.vnp_TxnRef)
       if (order === null) {
         return ipnResponse('01', 'Order not found')

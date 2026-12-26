@@ -185,13 +185,13 @@ export async function resetPassword(request: ResetPassRequest): Promise<void> {
 
 export async function changePassword(user: Row, request: ChangePassRequest): Promise<void> {
   if (request.oldPassword === null) {
-    throw new Error('Thiếu mật khẩu cũ')
+    throw new AppException('INPUT_INVALID', 'Hãy nhập mật khẩu cũ')
   }
   if (!(await matchPassword(request.oldPassword, user.password))) {
     throw new AppException('OLD_PASS_IS_INVALID')
   }
   if (request.newPassword === null) {
-    throw new Error('Thiếu mật khẩu mới')
+    throw new AppException('INPUT_INVALID', 'Hãy nhập mật khẩu mới')
   }
   if (await matchPassword(request.newPassword, user.password)) {
     throw new AppException('PASS_IS_DUPLICATED')

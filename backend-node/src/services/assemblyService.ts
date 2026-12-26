@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, transaction } from '../db.ts'
+import { execute, findAll, findOne, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { now } from '../utils/dates.ts'
@@ -97,6 +97,7 @@ export async function listJobs() {
 
 export async function claim(orderId: number, actor: Row) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findAssemblyOrder(orderId)
     if (order.assigned_technician_id !== null) {
       throw new AppException('ASSEMBLY_ALREADY_CLAIMED')
@@ -111,6 +112,7 @@ export async function claim(orderId: number, actor: Row) {
 
 export async function start(orderId: number, actor: Row) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findAssemblyOrder(orderId)
     checkCanWork(order, actor)
     if (order.status !== 'WAITING_ASSEMBLY') {
@@ -126,6 +128,7 @@ export async function start(orderId: number, actor: Row) {
 
 export async function finish(orderId: number, noteInput: string | null, actor: Row) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findAssemblyOrder(orderId)
     checkCanWork(order, actor)
     if (order.status !== 'ASSEMBLING') {
@@ -143,6 +146,7 @@ export async function finish(orderId: number, noteInput: string | null, actor: R
 
 export async function reportIssue(orderId: number, request: AssemblyIssue | null, actor: Row) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findAssemblyOrder(orderId)
     checkCanWork(order, actor)
     if (order.status !== 'ASSEMBLING' && order.status !== 'WAITING_ASSEMBLY') {

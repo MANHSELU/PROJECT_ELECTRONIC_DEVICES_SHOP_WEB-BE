@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, insert, transaction } from '../db.ts'
+import { execute, findAll, findOne, insert, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { now, toDateText } from '../utils/dates.ts'
@@ -123,6 +123,7 @@ export async function getMyOrder(email: string, orderId: number) {
 
 export async function cancelMyOrder(email: string, orderId: number) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findOwnOrder(email, orderId)
     if (order.source === 'STAFF' || order.status !== 'PENDING') {
       throw new AppException('ORDER_CANNOT_CANCEL')

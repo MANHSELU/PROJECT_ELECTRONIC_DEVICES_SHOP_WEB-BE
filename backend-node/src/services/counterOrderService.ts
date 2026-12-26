@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, insert, transaction } from '../db.ts'
+import { execute, findAll, findOne, insert, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { now } from '../utils/dates.ts'
@@ -133,6 +133,7 @@ async function reserveLine(orderId: number, orderCode: string, line: Row, actor:
 export async function createCounterOrder(request: CounterOrderRequest, actor: Row) {
   return await transaction(async () => {
     validateRequest(request)
+    await lockRow('quote', 'quote_id', request.quoteId)
     const quote = await findOne('SELECT * FROM quote WHERE quote_id = ?', [request.quoteId])
     if (quote === null) {
       throw new AppException('QUOTE_NOT_FOUND')
@@ -247,6 +248,7 @@ async function changeDeposit(order: Row, deposit: number): Promise<void> {
 
 export async function updateCounterOrder(orderId: number, request: UpdateCounterOrderRequest, actor: Row) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findOne('SELECT * FROM orders WHERE order_id = ?', [orderId])
     if (order === null) {
       throw new AppException('ORDER_NOT_FOUND')

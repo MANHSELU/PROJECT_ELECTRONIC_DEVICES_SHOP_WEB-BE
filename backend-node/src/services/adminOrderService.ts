@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, transaction } from '../db.ts'
+import { execute, findAll, findOne, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { addDays, toDateText } from '../utils/dates.ts'
@@ -71,6 +71,7 @@ export async function getOrder(orderId: number) {
 
 export async function updateStatus(orderId: number, request: UpdateStatusRequest, actor: Row) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findOrder(orderId)
     const isAdmin = actor.role === 'ADMIN'
     if (isAdmin && request.status !== 'CANCELLED') {
@@ -102,6 +103,7 @@ export async function updateStatus(orderId: number, request: UpdateStatusRequest
 
 export async function updatePayment(orderId: number, request: UpdatePaymentRequest, actorEmail: string) {
   return await transaction(async () => {
+    await lockRow('orders', 'order_id', orderId)
     const order = await findOrder(orderId)
     if (request.paymentStatus === null) {
       throw new AppException('INVALID_PAYMENT_STATUS')

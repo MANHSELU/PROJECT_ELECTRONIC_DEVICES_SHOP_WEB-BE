@@ -1,4 +1,4 @@
-import { execute, findAll, findOne, insert, transaction } from '../db.ts'
+import { execute, findAll, findOne, insert, lockRow, transaction } from '../db.ts'
 import type { Row } from '../db.ts'
 import { AppException } from '../errors/AppException.ts'
 import { addDays, now, toDateText } from '../utils/dates.ts'
@@ -100,6 +100,7 @@ export async function openShift(staff: Row, openingCashInput: number | null) {
       throw new AppException('CASH_SHIFT_AMOUNT_INVALID')
     }
     requireMoney(openingCash, 'Tiền đầu ca')
+    await lockRow('users', 'user_id', staff.user_id)
     if ((await findOpenShift(staff.user_id)) !== null) {
       throw new AppException('CASH_SHIFT_ALREADY_OPEN')
     }

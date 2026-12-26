@@ -74,12 +74,17 @@ export async function insert(table: string, data: Row): Promise<number> {
   return result.insertId
 }
 
+export async function lockRow(table: string, idColumn: string, id: number | string | null): Promise<void> {
+  await findOne('SELECT ?? FROM ?? WHERE ?? = ? FOR UPDATE', [idColumn, table, idColumn, id])
+}
+
 export async function transaction<T>(work: () => Promise<T>): Promise<T> {
   if (currentConnection.getStore() !== undefined) {
     return await work()
   }
   const connection = await pool.getConnection()
   try {
+    await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED')
     await connection.beginTransaction()
     const result = await currentConnection.run(connection, work)
     await connection.commit()
