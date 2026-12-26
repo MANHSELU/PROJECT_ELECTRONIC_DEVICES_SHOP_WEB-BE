@@ -9,7 +9,7 @@ import Model.Order;
 import java.time.LocalDate;
 
 public interface AdminOrderService {
-    OrderPageDTO searchOrders(Order.Status status, String keyword, LocalDate fromDate, LocalDate toDate, int page, int size);
+    OrderPageDTO searchOrders(Order.Status status, String keyword, LocalDate fromDate, LocalDate toDate, boolean needRefund, int page, int size);
 
     OrderDTO getOrder(int orderId);
 

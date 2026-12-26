@@ -1,6 +1,7 @@
 package DTO;
 
 public class TodoDTO {
+    private long ordersNeedRefund;
     private long webOrdersPending;
     private long ordersWaitingStock;
     private long procurementsOpen;
@@ -48,5 +49,13 @@ public class TodoDTO {
 
     public void setAssemblyQueue(long assemblyQueue) {
         this.assemblyQueue = assemblyQueue;
+    }
+
+    public long getOrdersNeedRefund() {
+        return ordersNeedRefund;
+    }
+
+    public void setOrdersNeedRefund(long ordersNeedRefund) {
+        this.ordersNeedRefund = ordersNeedRefund;
     }
 }

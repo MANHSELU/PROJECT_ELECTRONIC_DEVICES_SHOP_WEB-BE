@@ -147,6 +147,7 @@ export interface OrderSummary {
   receiverName: string
   receiverPhone: string
   totalPrice: number
+  refundDue: number | null
   createdAt: string
   source: OrderSource | null
   customerName: string | null
@@ -206,6 +207,7 @@ export interface OrderDetail {
   depositAmount: number | null
   remaining: number | null
   paidAmount?: number | null
+  refundDue: number | null
   needsAssembly: boolean
   pickupAtStore: boolean
   note: string | null

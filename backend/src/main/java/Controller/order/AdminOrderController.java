@@ -28,9 +28,10 @@ public class AdminOrderController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(defaultValue = "false") boolean needRefund,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(adminOrderService.searchOrders(status, keyword, fromDate, toDate, page, size));
+        return ResponseEntity.ok(adminOrderService.searchOrders(status, keyword, fromDate, toDate, needRefund, page, size));
     }
 
     @GetMapping("/{id}")

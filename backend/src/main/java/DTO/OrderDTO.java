@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class OrderDTO {
+    private BigDecimal refundDue;
     private int orderId;
     private String orderCode;
     private Order.Status status;
@@ -315,5 +316,13 @@ public class OrderDTO {
 
     public void setAssemblyFinishedAt(LocalDateTime assemblyFinishedAt) {
         this.assemblyFinishedAt = assemblyFinishedAt;
+    }
+
+    public BigDecimal getRefundDue() {
+        return refundDue;
+    }
+
+    public void setRefundDue(BigDecimal refundDue) {
+        this.refundDue = refundDue;
     }
 }

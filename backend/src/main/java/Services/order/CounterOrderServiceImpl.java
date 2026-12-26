@@ -1,5 +1,6 @@
 package Services.order;
 
+import Util.OrderSpecs;
 import DTO.CounterOrderRequestDTO;
 import DTO.CustomerLookupDTO;
 import DTO.OrderDTO;
@@ -238,6 +239,7 @@ public class CounterOrderServiceImpl implements CounterOrderService {
         dto.setOrdersWaitingStock(orderRepository.countByStatuses(waitingStock));
         dto.setProcurementsOpen(procurementItemRepository.countByStatuses(open));
         dto.setOrdersReady(orderRepository.countByStatuses(ready));
+        dto.setOrdersNeedRefund(orderRepository.count(OrderSpecs.needRefund()));
         dto.setAssemblyQueue(orderRepository.countByStatuses(assembly));
         return dto;
     }
@@ -316,6 +318,7 @@ public class CounterOrderServiceImpl implements CounterOrderService {
             line.setSpec(quoteLine.getSpec());
             line.setQuantity(quoteLine.getQuantity());
             line.setPrice(quoteLine.getUnitPrice());
+            line.setWarrantyMonths(quoteLine.getWarrantyMonths());
             lines.add(line);
         }
         return lines;

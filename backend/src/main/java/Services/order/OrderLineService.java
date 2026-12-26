@@ -27,6 +27,7 @@ public class OrderLineService {
         line.setName(source.getName());
         line.setSpec(source.getSpec());
         line.setPrice(price);
+        line.setWarrantyMonths(source.getWarrantyMonths());
         line.setQuantity(quantity);
         line.setFulfillment(fulfillment);
         orderDetailRepository.save(line);

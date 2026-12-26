@@ -1,5 +1,8 @@
 package Services.warranty;
 
+import Model.PaymentReceipt;
+import Interface.PaymentReceiptService;
+import DTO.ReceiptRequestDTO;
 import DTO.WarrantyStatusRequestDTO;
 import Exceptions.AppException;
 import Exceptions.ErrorCode;
@@ -22,6 +25,8 @@ public class WarrantyStatusHandler {
     private SupplierRepository supplierRepository;
     @Autowired
     private StockLedgerService stockLedgerService;
+    @Autowired
+    private PaymentReceiptService paymentReceiptService;
 
     public void applyTarget(WarrantyTicket ticket, WarrantyTicket.Status target, WarrantyStatusRequestDTO request,
                             String note, String actorEmail, LocalDateTime now) {
@@ -58,6 +63,7 @@ public class WarrantyStatusHandler {
             if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
                 throw new AppException(ErrorCode.WARRANTY_RESOLUTION_INVALID);
             }
+            createRefundReceipt(ticket, request, amount, actorEmail);
             ticket.setRefundAmount(amount);
         }
         if (resolution == WarrantyTicket.Resolution.REPLACED_FROM_STOCK) {
@@ -65,6 +71,22 @@ public class WarrantyStatusHandler {
         }
         ticket.setResolution(resolution);
         ticket.setResolutionNote(note);
+    }
+
+    private void createRefundReceipt(WarrantyTicket ticket, WarrantyStatusRequestDTO request, BigDecimal amount,
+                                     String actorEmail) {
+        if (ticket.getOrder() == null) {
+            throw new AppException(ErrorCode.WARRANTY_REFUND_NEEDS_ORDER);
+        }
+        if (request.getRefundMethod() == null) {
+            throw new AppException(ErrorCode.WARRANTY_REFUND_METHOD_REQUIRED);
+        }
+        ReceiptRequestDTO receipt = new ReceiptRequestDTO();
+        receipt.setType(PaymentReceipt.Type.REFUND);
+        receipt.setMethod(request.getRefundMethod());
+        receipt.setAmount(amount);
+        receipt.setNote("Hoàn tiền bảo hành phiếu " + ticket.getCode());
+        paymentReceiptService.createReceipt(ticket.getOrder().getOrder_id(), receipt, actorEmail);
     }
 
     private void takeReplacementFromStock(WarrantyTicket ticket, String actorEmail) {

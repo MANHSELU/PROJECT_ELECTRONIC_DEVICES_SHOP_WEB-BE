@@ -36,6 +36,13 @@ public class SchemaMigrationRunner implements ApplicationRunner {
         statements.add("UPDATE order_status_history SET to_status = 'READY' WHERE to_status = 'CONFIRMED'");
         statements.add("UPDATE order_detail SET line_type = 'STOCK' WHERE line_type IS NULL");
         statements.add("UPDATE order_detail SET fulfillment = 'RESERVED' WHERE fulfillment IS NULL");
+        statements.add("UPDATE order_detail d JOIN orders o ON d.order_id = o.order_id"
+                + " JOIN quote_line q ON q.quote_id = o.quote_id AND q.name = d.name AND q.line_type = 'CUSTOM'"
+                + " SET d.warranty_months = q.warranty_months"
+                + " WHERE d.warranty_months IS NULL AND d.line_type = 'CUSTOM' AND q.warranty_months IS NOT NULL");
+        statements.add("UPDATE order_detail d JOIN products p ON d.product_id = p.product_id"
+                + " SET d.warranty_months = p.warranty_months"
+                + " WHERE d.warranty_months IS NULL AND p.warranty_months IS NOT NULL");
         statements.add("ALTER TABLE users MODIFY role VARCHAR(20)");
         statements.add("ALTER TABLE payments MODIFY method VARCHAR(20)");
         statements.add("ALTER TABLE stock_movement MODIFY movement_type VARCHAR(30)");

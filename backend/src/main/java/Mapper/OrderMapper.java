@@ -55,6 +55,7 @@ public class OrderMapper {
         BigDecimal paidAmount = calculatePaidAmount(order, deposit);
         dto.setPaidAmount(paidAmount);
         dto.setRemaining(calculateRemaining(order, paidAmount));
+        dto.setRefundDue(calculateRefundDue(order));
         dto.setNeedsAssembly(order.isNeedsAssembly());
         dto.setPickupAtStore(order.isPickupAtStore());
         dto.setNote(order.getNote());
@@ -84,10 +85,22 @@ public class OrderMapper {
         if (total == null) {
             return paid;
         }
-        if (order.getPaymentStatus() == Order.PaymentStatus.PAID && paid.compareTo(total) < 0) {
+        boolean noPaidAmount = order.getPaidAmount() == null || order.getPaidAmount().signum() == 0;
+        if (order.getPaymentStatus() == Order.PaymentStatus.PAID && noPaidAmount) {
             return total;
         }
         return paid;
+    }
+
+    private BigDecimal calculateRefundDue(Order order) {
+        if (order.getStatus() != Order.Status.CANCELLED || order.getPaymentStatus() == Order.PaymentStatus.REFUNDED) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal deposit = order.getDepositAmount();
+        if (deposit == null) {
+            deposit = BigDecimal.ZERO;
+        }
+        return calculatePaidAmount(order, deposit);
     }
 
     private BigDecimal calculateRemaining(Order order, BigDecimal paidAmount) {
@@ -107,6 +120,7 @@ public class OrderMapper {
 
     public OrderSummaryDTO toSummaryDTO(Order order) {
         OrderSummaryDTO dto = new OrderSummaryDTO();
+        dto.setRefundDue(calculateRefundDue(order));
         dto.setOrderId(order.getOrder_id());
         dto.setOrderCode(order.getOrderCode());
         dto.setStatus(order.getStatus());

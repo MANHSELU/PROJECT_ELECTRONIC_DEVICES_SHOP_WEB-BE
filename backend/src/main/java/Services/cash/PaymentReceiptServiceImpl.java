@@ -32,6 +32,7 @@ import java.util.List;
 @Service
 public class PaymentReceiptServiceImpl implements PaymentReceiptService {
     private static final String LEGACY_DEPOSIT_NOTE = "Tiền cọc ghi nhận trước khi có phiếu thu";
+    private static final String PAID_BEFORE_NOTE = "Đã thanh toán trước đó";
     private static final String COLLECT_NOTE = "Thu đủ tiền đơn hàng";
 
     @Autowired
@@ -228,6 +229,9 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
     private BigDecimal calculateReceiptPaid(Order order) {
         List<PaymentReceipt> receipts = receiptRepository.findByOrderId(order.getOrder_id());
         if (receipts.isEmpty()) {
+            if (order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+                return zeroIfNull(order.getTotal_price());
+            }
             return zeroIfNull(order.getDepositAmount());
         }
         BigDecimal paid = BigDecimal.ZERO;
@@ -245,6 +249,12 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
     }
 
     private void convertLegacyDeposit(Order order, Users actor) {
+        boolean noReceipts = receiptRepository.countByOrderId(order.getOrder_id()) == 0;
+        if (noReceipts && order.getPaymentStatus() == Order.PaymentStatus.PAID) {
+            saveReceipt(order, PaymentReceipt.Type.COLLECT, defaultMethodOf(order), zeroIfNull(order.getTotal_price()),
+                    PAID_BEFORE_NOTE, null, actor);
+            return;
+        }
         BigDecimal legacyDeposit = zeroIfNull(order.getDepositAmount());
         if (legacyDeposit.compareTo(BigDecimal.ZERO) <= 0) {
             return;
@@ -284,6 +294,7 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
         List<PaymentReceipt> receipts = receiptRepository.findByOrderId(order.getOrder_id());
         BigDecimal deposit = BigDecimal.ZERO;
         BigDecimal paid = BigDecimal.ZERO;
+        BigDecimal collected = BigDecimal.ZERO;
         boolean hasRefund = false;
         for (PaymentReceipt receipt : receipts) {
             if (receipt.isCancelledReceipt()) {
@@ -292,8 +303,10 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
             if (receipt.getType() == PaymentReceipt.Type.DEPOSIT) {
                 deposit = deposit.add(receipt.getAmount());
                 paid = paid.add(receipt.getAmount());
+                collected = collected.add(receipt.getAmount());
             } else if (receipt.getType() == PaymentReceipt.Type.COLLECT) {
                 paid = paid.add(receipt.getAmount());
+                collected = collected.add(receipt.getAmount());
             } else {
                 paid = paid.subtract(receipt.getAmount());
                 hasRefund = true;
@@ -301,11 +314,11 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
         }
         order.setDepositAmount(deposit);
         order.setPaidAmount(paid);
-        updatePaymentStatus(order, paid, hasRefund);
+        updatePaymentStatus(order, paid, collected, hasRefund);
         orderRepository.save(order);
     }
 
-    private void updatePaymentStatus(Order order, BigDecimal paid, boolean hasRefund) {
+    private void updatePaymentStatus(Order order, BigDecimal paid, BigDecimal collected, boolean hasRefund) {
         BigDecimal total = zeroIfNull(order.getTotal_price());
         boolean paidEnough = total.compareTo(BigDecimal.ZERO) > 0 && paid.compareTo(total) >= 0;
         if (paidEnough) {
@@ -314,6 +327,10 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
         }
         if (paid.compareTo(BigDecimal.ZERO) <= 0 && hasRefund) {
             order.setPaymentStatus(Order.PaymentStatus.REFUNDED);
+            return;
+        }
+        if (order.getStatus() == Order.Status.DELIVERED && hasRefund && collected.compareTo(total) >= 0) {
+            order.setPaymentStatus(Order.PaymentStatus.PAID);
             return;
         }
         if (order.getPaymentStatus() == Order.PaymentStatus.PAID

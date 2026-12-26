@@ -17,6 +17,8 @@ import { getCustomerProfilePath } from '../../utils/customerLinks'
 import { formatDateTime } from '../../utils/formatDate'
 import { canDoSales } from '../../utils/roles'
 import { fulfillmentClass, fulfillmentLabel, sourceLabel } from '../../utils/orderLabels'
+import { numberOrZero } from '../../utils/cashLabels'
+import { formatPrice } from '../../utils/formatPrice'
 
 function getPaymentMethodText(method: string): string {
   if (method === 'COD') {
@@ -52,7 +54,7 @@ function getNextStatuses(order: OrderDetail): OrderStatus[] {
     return ['SHIPPING', 'CANCELLED']
   }
   if (status === 'SHIPPING') {
-    return ['DELIVERED']
+    return ['DELIVERED', 'READY', 'CANCELLED']
   }
   return []
 }
@@ -67,7 +69,13 @@ function getAutoStepText(status: OrderStatus): string {
   return ''
 }
 
-function getButtonText(next: OrderStatus): string {
+function getButtonText(current: OrderStatus, next: OrderStatus): string {
+  if (current === 'SHIPPING' && next === 'READY') {
+    return 'Giao không được, giao lại'
+  }
+  if (current === 'SHIPPING' && next === 'CANCELLED') {
+    return 'Giao không được, hủy đơn'
+  }
   if (next === 'CANCELLED') {
     return 'Hủy đơn'
   }
@@ -126,7 +134,23 @@ export default function AdminOrderDetailPage() {
       showToast('error', 'Hãy nhập mã vận đơn và đơn vị vận chuyển')
       return
     }
-    if (next === 'CANCELLED' && !window.confirm('Hủy đơn hàng này?')) {
+    const failedDelivery = order.status === 'SHIPPING' && next !== 'DELIVERED'
+    if (failedDelivery && note.trim() === '') {
+      showToast('error', 'Hãy ghi lý do giao không thành công vào ô Ghi chú')
+      return
+    }
+    let question = ''
+    if (next === 'CANCELLED') {
+      question = 'Hủy đơn hàng này?'
+    }
+    if (failedDelivery) {
+      question = 'Hàng đã về lại cửa hàng chưa? Chỉ bấm OK khi đã nhận lại hàng.'
+    }
+    const paid = numberOrZero(order.paidAmount)
+    if (next === 'CANCELLED' && paid > 0) {
+      question = question + '\n\nĐơn đã thu ' + formatPrice(paid) + '. Sau khi hủy phải hoàn lại tiền cho khách.'
+    }
+    if (question !== '' && !window.confirm(question)) {
       return
     }
     setWorking(true)
@@ -138,6 +162,7 @@ export default function AdminOrderDetailPage() {
         note: note.trim(),
       })
       setOrder(result)
+      setTrackingCode(result.trackingCode || '')
       setNote('')
       showToast('success', 'Đã chuyển sang: ' + getStatusLabel(next))
     } catch (err) {
@@ -330,20 +355,20 @@ export default function AdminOrderDetailPage() {
               )}
               <div>
                 <label htmlFor="status-note" className="mb-1 block text-sm font-semibold">
-                  Ghi chú
+                  {order.status === 'SHIPPING' ? 'Ghi chú (bắt buộc nếu giao không được)' : 'Ghi chú'}
                 </label>
-                <input id="status-note" className="input-field" value={note} onChange={(e) => setNote(e.target.value)} />
+                <input id="status-note" className="input-field" maxLength={255} value={note} onChange={(e) => setNote(e.target.value)} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {nextStatuses.map((next) => (
                   <Button
                     key={next}
                     type="button"
-                    variant={next === 'CANCELLED' ? 'secondary' : 'primary'}
+                    variant={next === 'CANCELLED' || (order.status === 'SHIPPING' && next === 'READY') ? 'secondary' : 'primary'}
                     disabled={working}
                     onClick={() => handleChangeStatus(next)}
                   >
-                    {getButtonText(next)}
+                    {getButtonText(order.status, next)}
                   </Button>
                 ))}
               </div>

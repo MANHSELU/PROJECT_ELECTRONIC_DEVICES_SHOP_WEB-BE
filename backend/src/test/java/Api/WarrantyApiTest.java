@@ -282,11 +282,13 @@ class WarrantyApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.rejectReason").value("Roi vo"));
 
         Order order = createDeliveredOrder(member, cpu, LocalDateTime.now().minusMonths(1));
+        order.setPaymentStatus(Order.PaymentStatus.PAID);
+        orderRepository.save(order);
         int refundId = createTicket(sale, ticketJson(firstDetailId(order)));
         moveTo(refundId, sale, "{\"status\":\"CHECKING\"}").andExpect(status().isOk());
         moveTo(refundId, sale, "{\"status\":\"DONE\",\"resolution\":\"REFUNDED\"}")
                 .andExpect(status().isBadRequest());
-        moveTo(refundId, sale, "{\"status\":\"DONE\",\"resolution\":\"REFUNDED\",\"refundAmount\":4790000}")
+        moveTo(refundId, sale, "{\"status\":\"DONE\",\"resolution\":\"REFUNDED\",\"refundAmount\":4790000,\"refundMethod\":\"BANK_TRANSFER\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.refundAmount").value(4790000));
     }
