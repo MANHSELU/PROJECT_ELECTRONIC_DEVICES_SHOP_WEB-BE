@@ -51,10 +51,14 @@ export function booleanQuery(req: Request, name: string): boolean | null {
   if (text === null || text === '') {
     return null
   }
-  if (text !== 'true' && text !== 'false') {
-    throw new BadParam('Tham số ' + name + ' phải là true hoặc false')
+  const value = text.trim().toLowerCase()
+  if (['true', '1', 'yes', 'on'].includes(value)) {
+    return true
   }
-  return text === 'true'
+  if (['false', '0', 'no', 'off'].includes(value)) {
+    return false
+  }
+  throw new BadParam('Tham số ' + name + ' phải là true hoặc false')
 }
 
 export function enumQuery<T extends string>(req: Request, name: string, values: readonly T[]): T | null {
@@ -72,12 +76,17 @@ export function checkEnum<T extends string>(value: unknown, name: string, values
   return value as T
 }
 
+export function isRealDate(text: string): boolean {
+  const date = new Date(text + 'T00:00:00Z')
+  return !Number.isNaN(date.getTime()) && date.toISOString().substring(0, 10) === text
+}
+
 export function dateQuery(req: Request, name: string): string | null {
   const text = textQuery(req, name)
   if (text === null || text === '') {
     return null
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(Date.parse(text))) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || !isRealDate(text)) {
     throw new BadParam('Tham số ' + name + ' phải có dạng yyyy-MM-dd')
   }
   return text

@@ -1,5 +1,5 @@
 import type { Request } from 'express'
-import { numberBody, numberQuery } from './params.ts'
+import { isRealDate, numberBody, numberQuery } from './params.ts'
 
 const MAX_INT = 2147483647
 
@@ -65,11 +65,6 @@ export function intQueryOrNull(req: Request, name: string): number | null {
 
 export function badParam(message: string): Error {
   return Object.assign(new Error(message), { code: 'BAD_PARAM' })
-}
-
-function isRealDate(text: string): boolean {
-  const date = new Date(text + 'T00:00:00Z')
-  return !Number.isNaN(date.getTime()) && date.toISOString().substring(0, 10) === text
 }
 
 export function dateTimeBody(value: unknown, name: string): string | null {

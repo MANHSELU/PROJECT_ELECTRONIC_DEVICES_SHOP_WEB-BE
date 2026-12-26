@@ -462,7 +462,7 @@ CREATE TABLE IF NOT EXISTS `stock_movement` (
   KEY `FKhj6nusfm483wy67vt7v7hjdma` (`product_id`),
   CONSTRAINT `FKhj6nusfm483wy67vt7v7hjdma` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`),
   CONSTRAINT `FKnx83m5v2f9lf3cvp10wky26u` FOREIGN KEY (`created_by`) REFERENCES `users` (`user_id`),
-  CONSTRAINT `stock_movement_chk_1` CHECK ((`movement_type` in (_utf8mb4'RECEIPT',_utf8mb4'SALE',_utf8mb4'ORDER_CANCEL_RETURN',_utf8mb4'DEFECT',_utf8mb4'ADJUSTMENT',_utf8mb4'RECEIPT_CANCEL')))
+  CONSTRAINT `stock_movement_chk_1` CHECK ((`movement_type` in (_utf8mb4'RECEIPT',_utf8mb4'SALE',_utf8mb4'ORDER_CANCEL_RETURN',_utf8mb4'DEFECT',_utf8mb4'ADJUSTMENT',_utf8mb4'RECEIPT_CANCEL',_utf8mb4'WARRANTY_REPLACE')))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE IF NOT EXISTS `stock_receipt` (
   `receipt_id` int NOT NULL AUTO_INCREMENT,
