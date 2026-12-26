@@ -25,6 +25,7 @@ adminOrderRoutes.get('/api/admin/orders', allow('ADMIN', 'SALE'), async (req, re
     fromDate: dateQuery(req, 'fromDate'),
     toDate: dateQuery(req, 'toDate'),
     needRefund: booleanQuery(req, 'needRefund') ?? false,
+    source: enumQuery(req, 'source', ['WEB', 'STAFF']),
   }
   res.json(await searchOrders(filter, intQuery(req, 'page', 0), intQuery(req, 'size', 10)))
 })

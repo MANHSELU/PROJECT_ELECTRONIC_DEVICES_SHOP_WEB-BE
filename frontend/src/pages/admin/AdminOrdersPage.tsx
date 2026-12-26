@@ -43,6 +43,7 @@ export default function AdminOrdersPage() {
       try {
         const result = await getAdminOrders(
           filters.status,
+          filters.source,
           filters.keyword,
           filters.fromDate,
           filters.toDate,
@@ -69,18 +70,9 @@ export default function AdminOrdersPage() {
     setFilters({ status: status, source: source, keyword: keyword.trim(), fromDate: fromDate, toDate: toDate })
   }
 
-  const visibleOrders: OrderSummary[] = []
+  let orders: OrderSummary[] = []
   if (data !== null) {
-    for (let i = 0; i < data.items.length; i++) {
-      const order = data.items[i]
-      let orderSource = 'WEB'
-      if (order.source === 'STAFF') {
-        orderSource = 'STAFF'
-      }
-      if (filters.source === '' || filters.source === orderSource) {
-        visibleOrders.push(order)
-      }
-    }
+    orders = data.items
   }
 
   return (
@@ -137,9 +129,9 @@ export default function AdminOrdersPage() {
 
       {error !== '' && <Alert type="error" text={error} />}
       {loading && <p className="text-muted">Đang tải...</p>}
-      {!loading && data !== null && visibleOrders.length === 0 && <p className="text-muted">Không có đơn hàng nào.</p>}
+      {!loading && data !== null && orders.length === 0 && <p className="text-muted">Không có đơn hàng nào.</p>}
 
-      {visibleOrders.length > 0 && (
+      {orders.length > 0 && (
         <div className="notch overflow-x-auto border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-soft">
@@ -154,7 +146,7 @@ export default function AdminOrdersPage() {
               </tr>
             </thead>
             <tbody>
-              {visibleOrders.map((order) => (
+              {orders.map((order) => (
                 <tr key={order.orderId} className="row-glow border-b border-line even:bg-soft/40">
                   <td className="p-3 font-mono">
                     <Link to={'/admin/orders/' + order.orderId} className="text-brand underline">

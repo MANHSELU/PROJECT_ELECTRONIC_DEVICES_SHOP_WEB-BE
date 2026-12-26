@@ -20,6 +20,7 @@ export interface OrderFilter {
   fromDate: string | null
   toDate: string | null
   needRefund: boolean
+  source: 'WEB' | 'STAFF' | null
 }
 
 export interface UpdateStatusRequest {
@@ -54,6 +55,12 @@ export async function searchOrders(filter: OrderFilter, page: number, size: numb
   if (filter.toDate !== null) {
     where += ' AND created_at < ?'
     params.push(toDateText(addDays(new Date(filter.toDate + 'T00:00:00'), 1)))
+  }
+  if (filter.source === 'STAFF') {
+    where += " AND source = 'STAFF'"
+  }
+  if (filter.source === 'WEB') {
+    where += " AND (source IS NULL OR source <> 'STAFF')"
   }
   if (filter.needRefund) {
     where += ' AND ' + NEED_REFUND_SQL

@@ -4,6 +4,7 @@ import { clearCart, getCart, removeCartItem, updateCartItem } from '../api/cart'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
 import ButtonLink from '../components/ButtonLink'
+import ConfirmDialog from '../components/ConfirmDialog'
 import Price from '../components/Price'
 import Skeleton from '../components/Skeleton'
 import { useCart } from '../context/CartContext'
@@ -19,6 +20,8 @@ export default function CartPage() {
   const redirectOn401 = useRedirectOn401()
   const [cart, setCart] = useState<Cart | null>(null)
   const [error, setError] = useState<string>('')
+  const [confirmClear, setConfirmClear] = useState<boolean>(false)
+  const [clearing, setClearing] = useState<boolean>(false)
 
   async function loadCart() {
     try {
@@ -60,14 +63,22 @@ export default function CartPage() {
   }
 
   async function handleClear() {
+    setClearing(true)
     try {
       await clearCart()
       await loadCart()
+      showToast('info', 'Đã xóa toàn bộ giỏ hàng')
     } catch (err) {
       if (!redirectOn401(err)) {
         showToast('error', getErrorText(err))
       }
     }
+    setClearing(false)
+    setConfirmClear(false)
+  }
+
+  function closeConfirm() {
+    setConfirmClear(false)
   }
 
   function getMinQty(item: CartItem): number {
@@ -138,7 +149,7 @@ export default function CartPage() {
               </Link>
               <p>
                 <Price value={item.unitPrice} className="text-sm text-muted" />
-                <span className="ml-2 text-xs text-muted">(đặt tối thiểu {item.minOrderQty})</span>
+                {item.minOrderQty > 1 && <span className="ml-2 text-xs text-muted">(mua tối thiểu {item.minOrderQty})</span>}
               </p>
               {nextTierHint(item)}
               {!item.available && (
@@ -173,7 +184,7 @@ export default function CartPage() {
       </ul>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <Button type="button" onClick={handleClear}>
+        <Button type="button" onClick={() => setConfirmClear(true)}>
           Xóa toàn bộ giỏ
         </Button>
         <div className="notch-sm border border-line bg-card p-4 text-right">
@@ -193,6 +204,18 @@ export default function CartPage() {
           </ButtonLink>
         )}
       </div>
+
+      {confirmClear && (
+        <ConfirmDialog
+          title="Xóa toàn bộ giỏ hàng"
+          message={'Bỏ hết ' + cart.totalItems + ' sản phẩm trong giỏ? Bạn sẽ phải chọn lại từ đầu.'}
+          confirmLabel="Xóa hết"
+          cancelLabel="Giữ lại"
+          busy={clearing}
+          onConfirm={handleClear}
+          onCancel={closeConfirm}
+        />
+      )}
     </div>
   )
 }

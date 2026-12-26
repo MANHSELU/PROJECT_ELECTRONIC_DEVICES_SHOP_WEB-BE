@@ -3,6 +3,7 @@ import AdminLayout from './components/admin/AdminLayout'
 import RequireAdmin from './components/admin/RequireAdmin'
 import RequireRole from './components/admin/RequireRole'
 import Layout from './components/Layout'
+import PageTitle from './components/PageTitle'
 import AdminAssemblyBoardPage from './pages/admin/AdminAssemblyBoardPage'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminCounterOrderFormPage from './pages/admin/AdminCounterOrderFormPage'
@@ -61,6 +62,8 @@ import ShiftPrintPage from './pages/ShiftPrintPage'
 // Danh sách đường dẫn. Các trang "coming soon" sẽ được thay bằng trang thật sau
 export default function App() {
   return (
+    <>
+    <PageTitle />
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
@@ -159,5 +162,6 @@ export default function App() {
       <Route path="/admin/receipts/:id/print" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><ReceiptPrintPage /></RequireRole></RequireAdmin>} />
       <Route path="/admin/shifts/:id/print" element={<RequireAdmin><RequireRole roles={['ADMIN', 'SALE']}><ShiftPrintPage /></RequireRole></RequireAdmin>} />
     </Routes>
+    </>
   )
 }

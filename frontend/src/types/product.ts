@@ -58,6 +58,7 @@ export interface ProductDetail {
   quantity: number
   stockStatus: StockStatus
   minOrderQty: number
+  warrantyMonths: number | null
   priceTiers: PriceTier[]
   images: ProductImage[]
   attributes: ProductAttribute[]

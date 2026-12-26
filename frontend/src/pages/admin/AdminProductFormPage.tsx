@@ -227,7 +227,7 @@ export default function AdminProductFormPage() {
       list.push('Hãy chọn danh mục')
     }
     if (datasheetUrl.trim() !== '' && !/^https?:\/\/\S+$/i.test(datasheetUrl.trim())) {
-      list.push('Link datasheet phải bắt đầu bằng http:// hoặc https://')
+      list.push('Link tài liệu kỹ thuật phải bắt đầu bằng http:// hoặc https://')
     }
     for (let i = 0; i < tierRows.length; i++) {
       if (canManage && checkPrice(tierRows[i].unitPrice) !== '') {
@@ -435,7 +435,7 @@ export default function AdminProductFormPage() {
               </div>
               <div>
                 <label htmlFor="p-part" className="mb-1 block text-sm font-semibold">
-                  Mã linh kiện (part number)
+                  Mã nhà sản xuất (part number)
                 </label>
                 <input id="p-part" className="input-field font-mono" maxLength={100} value={partNumber} onChange={(e) => setPartNumber(e.target.value)} />
               </div>
@@ -447,13 +447,13 @@ export default function AdminProductFormPage() {
               </div>
               <div>
                 <label htmlFor="p-pack" className="mb-1 block text-sm font-semibold">
-                  Kiểu đóng gói
+                  Quy cách đóng gói
                 </label>
-                <input id="p-pack" className="input-field" maxLength={50} value={packageType} onChange={(e) => setPackageType(e.target.value)} />
+                <input id="p-pack" className="input-field" maxLength={50} placeholder="Ví dụ: Hộp, Tray" value={packageType} onChange={(e) => setPackageType(e.target.value)} />
               </div>
               <div>
                 <label htmlFor="p-ds" className="mb-1 block text-sm font-semibold">
-                  Link datasheet
+                  Link tài liệu kỹ thuật
                 </label>
                 <input id="p-ds" className="input-field" maxLength={500} value={datasheetUrl} onChange={(e) => setDatasheetUrl(e.target.value)} placeholder="https://..." />
               </div>

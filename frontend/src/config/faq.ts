@@ -10,7 +10,7 @@ export const HOME_FAQ: FaqItem[] = [
   },
   {
     question: 'Giao hàng mất bao lâu và phí ship là bao nhiêu?',
-    answer: 'Đơn hàng được đóng gói chống sốc và giao trên toàn quốc, thường từ 1 đến 4 ngày tùy khu vực. Phí ship và mức đơn được miễn phí giao hàng hiển thị ở mục ưu đãi trên trang chủ và ở bước thanh toán.',
+    answer: 'Đơn hàng được đóng gói chống sốc và giao trên toàn quốc, từ 1 đến 5 ngày làm việc tùy khu vực. Phí ship và mức đơn được miễn phí giao hàng hiển thị ở mục ưu đãi trên trang chủ và ở bước thanh toán.',
   },
   {
     question: 'Tôi có thể thanh toán bằng những cách nào?',

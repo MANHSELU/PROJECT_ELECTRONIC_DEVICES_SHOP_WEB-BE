@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { setPageTitle } from '../hooks/usePageTitle'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { getPublicQuote } from '../api/quotes'
@@ -39,7 +40,7 @@ export default function PublicQuotePage() {
 
   useEffect(() => {
     if (quote !== null) {
-      document.title = 'Báo giá ' + quote.quoteCode
+      setPageTitle('Báo giá ' + quote.quoteCode)
     }
   }, [quote])
 

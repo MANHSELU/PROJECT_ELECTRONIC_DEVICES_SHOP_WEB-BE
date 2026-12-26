@@ -65,7 +65,7 @@ export default function Header() {
 
         <form onSubmit={handleSearch} className="order-last flex w-full md:order-none md:w-auto md:flex-1" role="search">
           <label htmlFor="header-search" className="sr-only">
-            Tìm theo tên hoặc mã linh kiện
+            Tìm theo tên hoặc mã sản phẩm
           </label>
           <input
             id="header-search"

@@ -90,7 +90,7 @@ export default function HomePage() {
     { label: 'Sản phẩm', value: totalProducts },
     { label: 'Danh mục', value: categories.length },
     { label: 'Chính hãng', value: 100, suffix: '%' },
-    { label: 'Hỗ trợ', value: 24, suffix: '/7' },
+    { label: 'Mở cửa mỗi ngày', value: 13, suffix: ' giờ' },
   ]
 
   function getTabClass(name: TabName): string {
@@ -213,7 +213,7 @@ export default function HomePage() {
                 Sẵn sàng nâng cấp bộ máy của bạn?
               </h2>
               <p className="max-w-xl text-muted">
-                Chọn linh kiện tương thích, so sánh thông số và đặt hàng chỉ trong vài bước.
+                Chọn linh kiện theo thông số và đặt hàng chỉ trong vài bước. Chưa chắc có lắp vừa nhau không thì nhắn cho shop.
               </p>
               <ButtonLink to="/products" variant="primary" className="px-6 py-3">
                 Mua sắm ngay

@@ -170,6 +170,7 @@ export async function getProductDetail(productId: number) {
     quantity: product.quantity,
     stockStatus: toStockStatus(product.quantity, await getLowStockThreshold()),
     minOrderQty: product.min_order_qty,
+    warrantyMonths: product.warranty_months,
     images: images.map((image) => ({ id: image.image_id, url: image.img_url })),
     attributes: attributes.map((attribute) => ({ name: attribute.attr_name, value: attribute.attr_value, unit: attribute.unit })),
     category: breadcrumb[breadcrumb.length - 1] ?? null,
