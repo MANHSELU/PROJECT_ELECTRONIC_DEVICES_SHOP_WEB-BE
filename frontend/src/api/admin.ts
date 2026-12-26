@@ -114,6 +114,7 @@ export function deleteProductImage(productId: number, imageId: number): Promise<
 // ===== Đơn hàng =====
 export function getAdminOrders(
   status: string,
+  source: string,
   keyword: string,
   fromDate: string,
   toDate: string,
@@ -125,6 +126,9 @@ export function getAdminOrders(
     url = url + '&needRefund=true'
   } else if (status !== '') {
     url = url + '&status=' + status
+  }
+  if (source !== '') {
+    url = url + '&source=' + source
   }
   if (keyword !== '') {
     url = url + '&keyword=' + encodeURIComponent(keyword)

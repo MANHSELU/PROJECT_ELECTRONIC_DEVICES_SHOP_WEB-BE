@@ -8,11 +8,14 @@ import Button from '../components/Button'
 import ImageGallery from '../components/ImageGallery'
 import Price from '../components/Price'
 import PriceTierTable from '../components/PriceTierTable'
+import PurchaseInfo from '../components/PurchaseInfo'
+import RelatedProducts from '../components/RelatedProducts'
 import ReviewSection from '../components/ReviewSection'
 import Skeleton from '../components/Skeleton'
 import StockBadge from '../components/StockBadge'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { usePageTitle } from '../hooks/usePageTitle'
 import type { ProductDetail } from '../types/product'
 import { getErrorText, useRedirectOn401 } from '../utils/errors'
 import { formatPrice } from '../utils/formatPrice'
@@ -75,6 +78,8 @@ export default function ProductDetailPage() {
       }
     }
   }
+
+  usePageTitle(product === null ? '' : product.name)
 
   if (error !== '') {
     return (
@@ -141,21 +146,21 @@ export default function ProductDetailPage() {
         <div className="space-y-4">
           <h1 className="font-display text-2xl font-bold tracking-wide text-heading md:text-3xl">{product.name}</h1>
           <p className="font-mono text-sm text-muted">
-            Mã linh kiện: <span className="text-heading">{product.partNumber}</span> | SKU: {product.sku}
+            SKU: <span className="text-heading">{product.sku}</span>
+            {product.manufacturer && <span> | Hãng: {product.manufacturer}</span>}
           </p>
           <Price value={product.price} className="text-gradient block text-4xl" />
           <div className="flex items-center gap-3">
             <StockBadge status={product.stockStatus} />
             <span className="font-mono text-sm text-muted">Còn {product.quantity}</span>
           </div>
-          <p className="text-sm text-muted">
-            Đặt tối thiểu (MOQ): <span className="font-mono">{minQty}</span>
-          </p>
+          {minQty > 1 && <p className="text-sm text-muted">Mua tối thiểu {minQty} sản phẩm.</p>}
           <PriceTierTable basePrice={product.price} tiers={tiers} quantity={quantity} />
-          <p className="notch-sm border border-line bg-card p-3 text-sm text-ink">
-            Đơn giá áp dụng: <span className="font-mono font-semibold">{formatPrice(appliedPrice)}</span> | Tạm tính:{' '}
-            <span className="font-mono font-semibold text-heading">{formatPrice(totalPrice)}</span>
-          </p>
+          {quantity > 1 && (
+            <p className="text-sm text-ink">
+              Tạm tính {quantity} x {formatPrice(appliedPrice)} = <span className="font-mono font-semibold text-heading">{formatPrice(totalPrice)}</span>
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-sm text-ink">
@@ -171,15 +176,18 @@ export default function ProductDetailPage() {
                 className="input-field w-24 font-mono"
               />
             </label>
+            <AddToCartButton productId={product.id} quantity={quantity} disabled={outOfStock} buyNow={true} />
             <AddToCartButton productId={product.id} quantity={quantity} disabled={outOfStock} />
             <Button type="button" onClick={handleFavourite} aria-pressed={isFavourite} className={isFavourite ? "text-hot" : ""}>
               {isFavourite ? 'Bỏ yêu thích' : 'Yêu thích'}
             </Button>
           </div>
 
+          <PurchaseInfo warrantyMonths={product.warrantyMonths} orderTotal={totalPrice} />
+
           {product.datasheetUrl && (
             <a href={product.datasheetUrl} target="_blank" rel="noreferrer" className="inline-block text-accent underline hover:text-accent-hover">
-              Xem datasheet
+              Xem tài liệu kỹ thuật
             </a>
           )}
         </div>
@@ -190,9 +198,15 @@ export default function ProductDetailPage() {
         <table className="notch w-full max-w-2xl border-collapse border border-line bg-card text-sm">
           <tbody>
             <tr className="row-glow border-b border-line">
-              <th className="w-1/3 p-2 text-left font-semibold text-heading">Mã linh kiện</th>
-              <td className="p-2 font-mono">{product.partNumber}</td>
+              <th className="w-1/3 p-2 text-left font-semibold text-heading">Mã sản phẩm (SKU)</th>
+              <td className="p-2 font-mono">{product.sku}</td>
             </tr>
+            {product.partNumber && (
+              <tr className="row-glow border-b border-line">
+                <th className="p-2 text-left font-semibold text-heading">Mã nhà sản xuất</th>
+                <td className="p-2 font-mono">{product.partNumber}</td>
+              </tr>
+            )}
             {product.manufacturer && (
               <tr className="row-glow border-b border-line">
                 <th className="p-2 text-left font-semibold text-heading">Hãng sản xuất</th>
@@ -201,8 +215,14 @@ export default function ProductDetailPage() {
             )}
             {product.packageType && (
               <tr className="row-glow border-b border-line">
-                <th className="p-2 text-left font-semibold text-heading">Kiểu chân / package</th>
+                <th className="p-2 text-left font-semibold text-heading">Quy cách đóng gói</th>
                 <td className="p-2 font-mono">{product.packageType}</td>
+              </tr>
+            )}
+            {product.warrantyMonths !== null && product.warrantyMonths > 0 && (
+              <tr className="row-glow border-b border-line">
+                <th className="p-2 text-left font-semibold text-heading">Bảo hành</th>
+                <td className="p-2 text-ink">{product.warrantyMonths} tháng</td>
               </tr>
             )}
             {product.attributes.map((attribute) => (
@@ -225,6 +245,7 @@ export default function ProductDetailPage() {
       )}
 
       <ReviewSection productId={product.id} />
+      {product.category !== null && <RelatedProducts productId={product.id} categoryId={product.category.id} />}
     </div>
   )
 }

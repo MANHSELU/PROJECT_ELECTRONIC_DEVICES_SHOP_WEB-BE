@@ -63,7 +63,7 @@ export default function AboutPage() {
             <SectionTitle title="Câu chuyện" />
             <p className="leading-relaxed text-ink">
               Chúng tôi tin rằng một bộ máy tốt bắt đầu từ việc chọn đúng linh kiện. Vì vậy mỗi sản phẩm trên NeonRig đều có thông số
-              kỹ thuật đầy đủ, mã nhà sản xuất và tài liệu đi kèm để bạn so sánh dễ dàng.
+              kỹ thuật đầy đủ, mã nhà sản xuất và tài liệu đi kèm để bạn dễ chọn.
             </p>
             <p className="mt-4 leading-relaxed text-ink">
               Đội ngũ kỹ thuật luôn sẵn sàng giúp bạn kiểm tra tương thích giữa CPU, mainboard, RAM và nguồn trước khi đặt hàng.

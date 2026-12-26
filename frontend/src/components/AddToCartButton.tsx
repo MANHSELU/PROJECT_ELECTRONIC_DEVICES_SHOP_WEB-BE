@@ -12,13 +12,14 @@ interface AddToCartButtonProps {
   productId: number
   quantity: number
   disabled: boolean
+  buyNow?: boolean
 }
 
 type ButtonState = 'idle' | 'loading' | 'done'
 
-export default function AddToCartButton({ productId, quantity, disabled }: AddToCartButtonProps) {
+export default function AddToCartButton({ productId, quantity, disabled, buyNow = false }: AddToCartButtonProps) {
   const { user } = useAuth()
-  const { refreshCart } = useCart()
+  const { count, refreshCart } = useCart()
   const { showToast } = useToast()
   const navigate = useNavigate()
   const [state, setState] = useState<ButtonState>('idle')
@@ -29,9 +30,14 @@ export default function AddToCartButton({ productId, quantity, disabled }: AddTo
       return
     }
     setState('loading')
+    const cartWasEmpty = count === 0
     try {
       await addCartItem(productId, quantity)
       await refreshCart()
+      if (buyNow) {
+        navigate(cartWasEmpty ? '/checkout' : '/cart')
+        return
+      }
       setState('done')
       showToast('success', 'Đã thêm vào giỏ hàng')
       setTimeout(() => setState('idle'), 1500)
@@ -52,9 +58,12 @@ export default function AddToCartButton({ productId, quantity, disabled }: AddTo
   if (state === 'done') {
     label = 'Đã thêm'
   }
+  if (buyNow) {
+    label = state === 'loading' ? 'Đang xử lý...' : 'Mua ngay'
+  }
 
   return (
-    <Button type="button" variant="primary" disabled={disabled || state === 'loading'} onClick={handleClick}>
+    <Button type="button" variant={buyNow ? 'primary' : 'secondary'} disabled={disabled || state === 'loading'} onClick={handleClick}>
       {state === 'done' && (
         <span className="check-pop mr-1 inline-block" aria-hidden="true">
           &#10003;

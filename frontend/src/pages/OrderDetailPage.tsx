@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { cancelOrder, getOrder, getPaymentInfo, getVnpayUrl } from '../api/orders'
 import Alert from '../components/Alert'
 import Button from '../components/Button'
+import ConfirmDialog from '../components/ConfirmDialog'
 import OrderSteps from '../components/OrderSteps'
 import OrderTimeline from '../components/OrderTimeline'
 import OrderWarrantySection from '../components/OrderWarrantySection'
@@ -10,6 +11,7 @@ import Price from '../components/Price'
 import ProductThumb from '../components/ProductThumb'
 import Skeleton from '../components/Skeleton'
 import { useToast } from '../context/ToastContext'
+import { usePageTitle } from '../hooks/usePageTitle'
 import type { Order, PaymentInfo } from '../types/order'
 import { getErrorText, useRedirectOn401 } from '../utils/errors'
 import { formatDateTime, paymentMethodLabel, paymentStatusLabel, statusLabel } from '../utils/orderLabels'
@@ -25,6 +27,7 @@ export default function OrderDetailPage() {
   const [paymentInfo, setPaymentInfo] = useState<PaymentInfo | null>(null)
   const [error, setError] = useState<string>('')
   const [busy, setBusy] = useState<boolean>(false)
+  const [confirmCancel, setConfirmCancel] = useState<boolean>(false)
 
   const justCreated = searchParams.get('created') === '1'
   const paymentResult = searchParams.get('payment')
@@ -50,6 +53,7 @@ export default function OrderDetailPage() {
 
   async function handleCancel() {
     setBusy(true)
+    setConfirmCancel(false)
     try {
       const data = await cancelOrder(orderId)
       setOrder(data)
@@ -60,6 +64,10 @@ export default function OrderDetailPage() {
       }
     }
     setBusy(false)
+  }
+
+  function closeConfirm() {
+    setConfirmCancel(false)
   }
 
   async function handlePayVnpay() {
@@ -75,6 +83,8 @@ export default function OrderDetailPage() {
     }
   }
 
+  usePageTitle(order === null ? '' : 'Đơn hàng ' + order.orderCode)
+
   if (order === null) {
     return (
       <div className="mx-auto max-w-4xl space-y-3 px-4 py-8">
@@ -88,6 +98,10 @@ export default function OrderDetailPage() {
   const canPayVnpay = order.paymentMethod === 'VNPAY' && order.paymentStatus !== 'PAID' && order.status === 'PENDING'
   const discountAmount = order.discountAmount ?? 0
   const subtotal = order.totalPrice - order.shippingFee + discountAmount
+  let cancelMessage = 'Đơn ' + order.orderCode + ' sẽ bị hủy và không mở lại được. Muốn mua tiếp bạn phải đặt đơn mới.'
+  if (order.paymentStatus === 'PAID') {
+    cancelMessage = cancelMessage + ' Đơn đã thanh toán, shop sẽ liên hệ để hoàn tiền.'
+  }
   const isStaffOrder = order.source === 'STAFF'
   let depositAmount = 0
   if (order.depositAmount !== undefined && order.depositAmount !== null) {
@@ -213,7 +227,7 @@ export default function OrderDetailPage() {
           </Button>
         )}
         {order.status === 'PENDING' && !isStaffOrder && (
-          <Button type="button" disabled={busy} onClick={handleCancel}>
+          <Button type="button" disabled={busy} onClick={() => setConfirmCancel(true)}>
             Hủy đơn hàng
           </Button>
         )}
@@ -221,6 +235,18 @@ export default function OrderDetailPage() {
           Xem tất cả đơn hàng
         </Link>
       </div>
+
+      {confirmCancel && (
+        <ConfirmDialog
+          title="Hủy đơn hàng"
+          message={cancelMessage}
+          confirmLabel="Hủy đơn"
+          cancelLabel="Giữ đơn"
+          busy={busy}
+          onConfirm={handleCancel}
+          onCancel={closeConfirm}
+        />
+      )}
     </div>
   )
 }
